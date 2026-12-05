@@ -1,0 +1,27 @@
+name = "LeanCOMB"
+version = "0.1.0"
+defaultTargets = ["COMB"]
+buildDir = ".lake/build-COMB"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "COMB"
+
+# The roadmap drafts are available as a separate, non-default build target.
+[[lean_lib]]
+name = "COMBRoadmaps"
+roots = ["Roadmaps"]
+globs = ["Roadmaps.+"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "v4.36.0"
