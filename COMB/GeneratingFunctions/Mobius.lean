@@ -42,7 +42,7 @@ used here) and Weisner's theorem.
   `μ(S, T) = (-1) ^ |T \ S|` for `S ⊆ T`.
 * `COMB.PNatDvd.mu_apply`: on the divisor order, `μ(m, n)` is the number-theoretic Möbius
   function of `n / m` when `m ∣ n`.
-* `COMB.Finpartition.sum_setPartition_muWeight`: `∑_π ∏_{B ∈ π} (-1)^{|B|-1} (|B|-1)!` over the
+* `COMB.Finpartition.setPartitionSumOn_muWeight`: `∑_π ∏_{B ∈ π} (-1)^{|B|-1} (|B|-1)!` over the
   set partitions `π` of a set `B` is `1` if `|B| ≤ 1` and `0` otherwise.
 * `COMB.Finpartition.mu_bot_eq_muProd`: on the lattice of set partitions of a finite set,
   `μ(0̂, π) = ∏_{B ∈ π} (-1)^{|B|-1} (|B|-1)!`.

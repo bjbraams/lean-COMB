@@ -24,7 +24,7 @@ import Mathlib.FieldTheory.Finite.Basic
 This file relates Mathlib's Bell numbers `Nat.bell n`, defined by the recurrence
 `ϖ_{n+1} = ∑ᵢ (n choose i) ϖ_{n-i}`, to the Stirling numbers of the second kind, and proves their
 exponential generating function, Dobiński's formula and Touchard's congruence (synopsis items
-8.1 and 8.7). The count of set partitions is `COMB.card_finpartition` in
+8.1 and 8.7). The count of set partitions is `COMB.card_finpartition_eq_bell` in
 `COMB.Stirling.Counting`.
 
 ## Main results
