@@ -1,6 +1,7 @@
 module -- shake: keep-all
 
 public import COMB.LagrangeInversion
+public import COMB.Partitions
 
 /-!
 # COMB
