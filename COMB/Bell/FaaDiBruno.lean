@@ -8,6 +8,7 @@ module
 public import COMB.Bell.Polynomial
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.RingTheory.PowerSeries.Log
+import COMB.FormalSeries.Order
 import COMB.Stirling.GeneratingFunction
 
 /-!
@@ -24,6 +25,8 @@ and the second part of 8.6).
 
 * `COMB.PowerSeries.mk_aeval_partialBell`: `∑ₙ B_{n,k}(x₁, x₂, …) tⁿ/n! = (∑_{m ≥ 1} xₘ tᵐ/m!)ᵏ/k!`
   for every sequence `x` in `A`.
+* `COMB.PowerSeries.aeval_partialBell_eq_of_mk_eq`: a sequence with exponential generating
+  function `(∑_{m ≥ 1} xₘ tᵐ/m!)ᵏ/k!` is `B_{n,k}(x₁, x₂, …)`.
 * `COMB.PowerSeries.factorial_mul_coeff_subst`: `hₙ = ∑ₖ fₖ B_{n,k}(g₁, g₂, …)`.
 * `COMB.PowerSeries.aeval_partialBell_subst`:
   `B_{n,k}(h₁, h₂, …) = ∑ⱼ B_{n,j}(g₁, g₂, …) B_{j,k}(f₁, f₂, …)`.
@@ -100,6 +103,19 @@ theorem mk_aeval_partialBell (x : ℕ → A) (k : ℕ) :
   simp only [coeff_mk, map_rat_smul] at this
   exact this
 
+/-- **Identifying evaluated partial Bell polynomials.** Over a `ℚ`-algebra, if a sequence `(aₙ)`
+has the exponential generating function `(∑_{m ≥ 1} xₘ tᵐ/m!)ᵏ/k!`, then
+`aₙ = B_{n,k}(x₁, x₂, …)` for every `n`. -/
+theorem aeval_partialBell_eq_of_mk_eq {x a : ℕ → A} {k : ℕ}
+    (h : mk (fun n ↦ (n.factorial : ℚ)⁻¹ • a n) = (k.factorial : ℚ)⁻¹ • egfFromOne x ^ k)
+    (n : ℕ) : MvPolynomial.aeval x (MvPolynomial.partialBell A n k) = a n := by
+  have h2 := congrArg (coeff n) ((mk_aeval_partialBell x k).trans h.symm)
+  rw [coeff_mk, coeff_mk] at h2
+  have h3 := congrArg ((n.factorial : ℚ) • ·) h2
+  simp only [smul_inv_smul₀ (Nat.cast_ne_zero.mpr n.factorial_ne_zero : (n.factorial : ℚ) ≠ 0)]
+    at h3
+  exact h3
+
 /-- The coefficient `[tⁿ] gᵏ` of a power of a series `g` without constant term is
 `(k!/n!) B_{n,k}(g₁, g₂, …)`, where `gₘ = m! [tᵐ] g`. -/
 theorem coeff_pow_eq_partialBell {g : A⟦X⟧} (hg : constantCoeff g = 0) (n k : ℕ) :
@@ -110,12 +126,6 @@ theorem coeff_pow_eq_partialBell {g : A⟦X⟧} (hg : constantCoeff g = 0) (n k 
   rw [egfFromOne_factorial_mul_coeff hg, coeff_mk, coeff_smul,
     eq_inv_smul_iff₀ (by positivity)] at h
   rw [← h, smul_smul, div_eq_mul_inv]
-
-/-- The coefficient `[tⁿ] gᵏ` vanishes for `k > n` when `g` has no constant term. -/
-theorem coeff_pow_eq_zero_of_lt {g : A⟦X⟧} (hg : constantCoeff g = 0) {n k : ℕ} (h : n < k) :
-    coeff n (g ^ k) = 0 := by
-  rw [coeff_pow_eq_partialBell hg, MvPolynomial.partialBell_eq_zero_of_lt A h, map_zero,
-    smul_zero]
 
 /-- **Faà di Bruno formula.** Over a `ℚ`-algebra, let `f = ∑ₙ fₙ tⁿ/n!` be a power series and
 `g = ∑_{m ≥ 1} gₘ tᵐ/m!` a power series without constant term. Then `h = f ∘ g` has the

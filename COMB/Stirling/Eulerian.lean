@@ -29,11 +29,16 @@ counts permutations by descents, and proves Worpitzky's identity, the expansion 
 ## Main definitions
 
 * `COMB.Equiv.Perm.descents σ`: the set of descents of a permutation `σ` of `Fin n`.
+* `COMB.Fin.descents f`: the set of descents of a word `f : Fin n → α`.
+* `COMB.Equiv.Perm.insertLast n`: the bijection `Fin (n + 1) × Sₙ ≃ Sₙ₊₁` inserting the largest
+  letter into a one-line word.
 * `COMB.eulerian n k`: the Eulerian number `⟨n k⟩`, defined by `⟨0 0⟩ = 1`, `⟨0 (k+1)⟩ = 0`,
   `⟨(n+1) 0⟩ = 1` and `⟨(n+1) (k+1)⟩ = (k + 2) ⟨n (k+1)⟩ + (n - k) ⟨n k⟩`.
 
 ## Main results
 
+* `COMB.Fin.card_descents_insertNth`: inserting a largest letter creates one new descent, except
+  at the end of the word or just after a descent.
 * `COMB.card_descents_eq_eulerian`: `⟨n k⟩` is the number of permutations with `k` descents.
 * `COMB.pow_eq_sum_eulerian_mul_choose`: Worpitzky's identity `xⁿ = ∑ₖ ⟨n k⟩ (x + k choose n)`.
 * `COMB.factorial_mul_stirlingSecond_eq_sum_eulerian`:
@@ -118,12 +123,288 @@ theorem mul_choose_add_eq {R : Type*} [CommRing R] [BinomialRing R] (x : R) {n k
   push_cast at h
   linear_combination -h
 
+section Descents
+
+variable {α : Type*} [LinearOrder α]
+
+/-- The set of descents of a word `f : Fin n → α`: the indices `i` with `i + 1 < n` and
+`f (i + 1) < f i`. -/
+def Fin.descents {n : ℕ} (f : Fin n → α) : Finset (Fin n) :=
+  {i | ∃ h : i.1 + 1 < n, f ⟨i.1 + 1, h⟩ < f i}
+
+/-- Membership in the descent set of a word. -/
+theorem Fin.mem_descents {n : ℕ} {f : Fin n → α} {i : Fin n} :
+    i ∈ Fin.descents f ↔ ∃ h : i.1 + 1 < n, f ⟨i.1 + 1, h⟩ < f i := by
+  simp [Fin.descents]
+
+/-- The descents of a permutation are the descents of its one-line word. -/
+theorem Equiv.Perm.descents_eq_fin_descents {n : ℕ} (σ : _root_.Equiv.Perm (Fin n)) :
+    Equiv.Perm.descents σ = Fin.descents σ := by
+  ext i
+  rw [Equiv.Perm.mem_descents, Fin.mem_descents]
+
+/-- A word of length at most one has no descents. -/
+theorem Fin.descents_eq_empty_of_le_one {n : ℕ} (hn : n ≤ 1) (f : Fin n → α) :
+    Fin.descents f = ∅ :=
+  eq_empty_of_forall_notMem fun i hi ↦ by
+    obtain ⟨h, -⟩ := Fin.mem_descents.mp hi
+    omega
+
+/-- Relabelling the letters of a word by a strictly monotone map preserves its descents. -/
+theorem Fin.descents_comp_strictMono {β : Type*} [LinearOrder β] {n : ℕ} (f : Fin n → α)
+    {g : α → β} (hg : StrictMono g) : Fin.descents (g ∘ f) = Fin.descents f := by
+  ext i
+  simp only [Fin.mem_descents, Function.comp_apply, hg.lt_iff_lt]
+
+/-- The word `a :: g` has a descent at `0` if and only if `g` is nonempty and its first letter is
+smaller than `a`. -/
+theorem Fin.zero_mem_descents_cons_iff {n : ℕ} (a : α) (g : Fin n → α) :
+    (0 : Fin (n + 1)) ∈ Fin.descents (Fin.cons a g : Fin (n + 1) → α) ↔
+      ∃ h : 0 < n, g ⟨0, h⟩ < a := by
+  rw [Fin.mem_descents]
+  constructor
+  · rintro ⟨h, hlt⟩
+    exact ⟨by simpa using h, hlt⟩
+  · rintro ⟨h, hlt⟩
+    exact ⟨by simpa using h, hlt⟩
+
+/-- The word `a :: g` has a descent at `j + 1` if and only if `g` has a descent at `j`. -/
+theorem Fin.succ_mem_descents_cons_iff {n : ℕ} (a : α) (g : Fin n → α) (j : Fin n) :
+    j.succ ∈ Fin.descents (Fin.cons a g : Fin (n + 1) → α) ↔ j ∈ Fin.descents g := by
+  rw [Fin.mem_descents, Fin.mem_descents]
+  constructor
+  · rintro ⟨h, hlt⟩
+    have h' : j.1 + 1 < n := by simp only [Fin.val_succ] at h; omega
+    have e : (⟨j.succ.1 + 1, h⟩ : Fin (n + 1)) = (⟨j.1 + 1, h'⟩ : Fin n).succ := Fin.ext (by simp)
+    rw [e, Fin.cons_succ, Fin.cons_succ] at hlt
+    exact ⟨h', hlt⟩
+  · rintro ⟨h, hlt⟩
+    have h' : j.succ.1 + 1 < n + 1 := by simp only [Fin.val_succ]; omega
+    have e : (⟨j.succ.1 + 1, h'⟩ : Fin (n + 1)) = (⟨j.1 + 1, h⟩ : Fin n).succ := Fin.ext (by simp)
+    refine ⟨h', ?_⟩
+    rw [e, Fin.cons_succ, Fin.cons_succ]
+    exact hlt
+
+/-- The descents of `a :: g` are the shifted descents of `g`, together with `0` when the first
+letter of `g` is smaller than `a`. -/
+theorem Fin.card_descents_cons {n : ℕ} (a : α) (g : Fin n → α) :
+    #(Fin.descents (Fin.cons a g : Fin (n + 1) → α)) =
+      (if ∃ h : 0 < n, g ⟨0, h⟩ < a then 1 else 0) + #(Fin.descents g) := by
+  simp only [Fin.descents, card_filter]
+  rw [Fin.sum_univ_succ]
+  congr 1
+  · exact if_congr (Fin.mem_descents.symm.trans (Fin.zero_mem_descents_cons_iff a g)) rfl rfl
+  · exact sum_congr rfl fun j _ ↦ if_congr (Fin.mem_descents.symm.trans
+      ((Fin.succ_mem_descents_cons_iff a g j).trans Fin.mem_descents)) rfl rfl
+
+/-- The positions `p` at which inserting into the word `f` a letter larger than all of its letters
+creates no new descent: the end of the word and the positions just after a descent of `f`. -/
+def Fin.descentSlots {n : ℕ} (f : Fin n → α) : Finset (Fin (n + 1)) :=
+  insert (Fin.last n) ((Fin.descents f).map (Fin.succEmb n))
+
+/-- A word with `d` descents has `d + 1` descent slots. -/
+theorem Fin.card_descentSlots {n : ℕ} (f : Fin n → α) :
+    #(Fin.descentSlots f) = #(Fin.descents f) + 1 := by
+  rw [Fin.descentSlots, card_insert_of_notMem, card_map]
+  simp only [mem_map, Fin.coe_succEmb, not_exists, not_and]
+  intro i hi h
+  obtain ⟨hi1, -⟩ := Fin.mem_descents.mp hi
+  have := congrArg Fin.val h
+  simp only [Fin.val_succ, Fin.val_last] at this
+  omega
+
+/-- The initial position is a descent slot only for the empty word. -/
+theorem Fin.zero_mem_descentSlots_iff {n : ℕ} (f : Fin n → α) :
+    (0 : Fin (n + 1)) ∈ Fin.descentSlots f ↔ n = 0 := by
+  simp only [Fin.descentSlots, mem_insert, mem_map, Fin.coe_succEmb, Fin.succ_ne_zero,
+    and_false, exists_false, or_false]
+  constructor
+  · intro h
+    simpa using (congrArg Fin.val h).symm
+  · rintro rfl
+    rfl
+
+/-- The position `x + 1` is a descent slot of `f` if and only if `x` is the last position or a
+descent of `f`. -/
+theorem Fin.succ_mem_descentSlots_iff {n : ℕ} (f : Fin (n + 1) → α) (x : Fin (n + 1)) :
+    x.succ ∈ Fin.descentSlots f ↔ x = Fin.last n ∨ x ∈ Fin.descents f := by
+  simp only [Fin.descentSlots, mem_insert, mem_map, Fin.coe_succEmb, Fin.succ_inj,
+    exists_eq_right, ← Fin.succ_last]
+
+/-- **Inserting a maximal letter.** Inserting into a word `f` of length `n`, at position `p`, a
+letter `M` larger than all letters of `f` creates exactly one new descent, unless `p` is the end of
+the word or the position just after a descent of `f`. -/
+theorem Fin.card_descents_insertNth {n : ℕ} (f : Fin n → α) {M : α} (hM : ∀ i, f i < M)
+    (p : Fin (n + 1)) :
+    #(Fin.descents (Fin.insertNth p M f : Fin (n + 1) → α)) =
+      #(Fin.descents f) + if p ∈ Fin.descentSlots f then 0 else 1 := by
+  induction n with
+  | zero =>
+    obtain rfl : p = 0 := Subsingleton.elim (α := Fin 1) p 0
+    rw [Fin.descents_eq_empty_of_le_one le_rfl, Fin.descents_eq_empty_of_le_one (Nat.zero_le 1),
+      ite_eq_left ((Fin.zero_mem_descentSlots_iff f).mpr rfl), add_zero, card_empty, card_empty]
+  | succ m ih =>
+    obtain ⟨a, g, rfl⟩ : ∃ a g, f = Fin.cons a g := ⟨f 0, Fin.tail f, (Fin.cons_self_tail f).symm⟩
+    have ha : a < M := by simpa using hM 0
+    have hg : ∀ i, g i < M := fun i ↦ by simpa using hM i.succ
+    induction p using Fin.cases with
+    | zero =>
+      rw [Fin.insertNth_zero', Fin.card_descents_cons, ite_eq_left ⟨m.succ_pos, ha⟩,
+        ite_eq_right (by rw [Fin.zero_mem_descentSlots_iff]; omega), add_comm]
+    | succ q =>
+      rw [Fin.insertNth_succ_cons, Fin.card_descents_cons, ih g hg q, Fin.card_descents_cons]
+      simp only [Fin.succ_mem_descentSlots_iff]
+      induction q using Fin.cases with
+      | zero =>
+        have e1 : ¬ ∃ h : 0 < m + 1,
+            (Fin.insertNth 0 M g : Fin (m + 1) → α) ⟨0, h⟩ < a := by
+          rintro ⟨h, hlt⟩
+          rw [Fin.insertNth_zero'] at hlt
+          exact lt_asymm ha hlt
+        rw [ite_eq_right e1, zero_add]
+        simp only [Fin.zero_mem_descentSlots_iff, Fin.zero_mem_descents_cons_iff]
+        rcases m with _ | m
+        · simp
+        · have hl : (0 : Fin (m + 2)) ≠ Fin.last (m + 1) := fun h ↦ by
+            simpa using congrArg Fin.val h
+          by_cases hP : g 0 < a
+          · simp [hP, hl, add_comm]
+          · simp [hP, hl]
+      | succ r =>
+        rcases m with _ | m
+        · exact r.elim0
+        obtain ⟨b, g', rfl⟩ : ∃ b g', g = Fin.cons b g' :=
+          ⟨g 0, Fin.tail g, (Fin.cons_self_tail g).symm⟩
+        rw [Fin.insertNth_succ_cons]
+        simp only [Fin.succ_mem_descentSlots_iff, Fin.succ_mem_descents_cons_iff, ← Fin.succ_last,
+          Fin.succ_inj]
+        have e : (∃ h : 0 < m + 1 + 1,
+            (Fin.cons b (Fin.insertNth r M g') : Fin (m + 2) → α) ⟨0, h⟩ < a) ↔
+            ∃ h : 0 < m + 1, (Fin.cons b g' : Fin (m + 1) → α) ⟨0, h⟩ < a :=
+          ⟨fun ⟨_, h⟩ ↦ ⟨m.succ_pos, h⟩, fun ⟨_, h⟩ ↦ ⟨(m + 1).succ_pos, h⟩⟩
+        rw [if_congr e rfl rfl, add_assoc]
+
+end Descents
+
+/-- Inserting the letter `n` at position `p` into the one-line word of a permutation of `Fin n`
+gives the one-line word of a permutation of `Fin (n + 1)`. -/
+theorem insertLastAux (n : ℕ) (p : Fin (n + 1)) (τ : _root_.Equiv.Perm (Fin n)) :
+    Function.Bijective
+      (Fin.insertNth p (Fin.last n) (Fin.castSucc ∘ τ) : Fin (n + 1) → Fin (n + 1)) :=
+  Finite.surjective_iff_bijective.mp fun y ↦ by
+    induction y using Fin.lastCases with
+    | last => exact ⟨p, Fin.insertNth_apply_same _ _ _⟩
+    | cast z =>
+      refine ⟨p.succAbove (τ.symm z), ?_⟩
+      rw [Fin.insertNth_apply_succAbove, Function.comp_apply, _root_.Equiv.apply_symm_apply]
+
+/-- **Inserting the largest letter.** The permutation of `Fin (n + 1)` whose one-line word is
+obtained from that of a permutation `τ` of `Fin n` by inserting the largest letter `n` at
+position `p`. Every permutation of `Fin (n + 1)` arises from exactly one pair `(p, τ)`. -/
+noncomputable def Equiv.Perm.insertLast (n : ℕ) :
+    Fin (n + 1) × _root_.Equiv.Perm (Fin n) ≃ _root_.Equiv.Perm (Fin (n + 1)) where
+  toFun x := _root_.Equiv.ofBijective
+    (Fin.insertNth x.1 (Fin.last n) (Fin.castSucc ∘ x.2) : Fin (n + 1) → Fin (n + 1))
+    (insertLastAux n x.1 x.2)
+  invFun σ := (σ.symm (Fin.last n), _root_.Equiv.ofBijective
+    (fun i ↦ (σ ((σ.symm (Fin.last n)).succAbove i)).castPred fun h ↦
+      Fin.succAbove_ne _ i (σ.injective (h.trans (σ.apply_symm_apply _).symm)))
+    (Finite.injective_iff_bijective.mp fun i j h ↦
+      Fin.succAbove_right_injective (σ.injective (Fin.castPred_inj.mp h))))
+  left_inv := by
+    rintro ⟨p, τ⟩
+    have hp : (_root_.Equiv.ofBijective
+        (Fin.insertNth p (Fin.last n) (Fin.castSucc ∘ τ) : Fin (n + 1) → Fin (n + 1))
+        (insertLastAux n p τ)).symm (Fin.last n) = p :=
+      (_root_.Equiv.symm_apply_eq _).mpr (by
+        rw [_root_.Equiv.ofBijective_apply, Fin.insertNth_apply_same])
+    refine Prod.ext hp (_root_.Equiv.ext fun i ↦ Fin.castSucc_injective _ ?_)
+    simp only [_root_.Equiv.ofBijective_apply, Fin.castSucc_castPred, hp,
+      Fin.insertNth_apply_succAbove, Function.comp_apply]
+  right_inv σ := by
+    refine _root_.Equiv.ext fun j ↦ ?_
+    dsimp only
+    rw [_root_.Equiv.ofBijective_apply]
+    revert j
+    rw [← funext_iff, Fin.insertNth_eq_iff]
+    refine ⟨(σ.apply_symm_apply _).symm, funext fun i ↦ ?_⟩
+    simp [Fin.removeNth]
+
+/-- The one-line word of `insertLast n (p, τ)` is that of `τ` with the letter `n` inserted at
+position `p`. -/
+theorem Equiv.Perm.insertLast_apply (n : ℕ) (x : Fin (n + 1) × _root_.Equiv.Perm (Fin n)) :
+    ⇑(Equiv.Perm.insertLast n x) =
+      (Fin.insertNth x.1 (Fin.last n) (Fin.castSucc ∘ x.2) : Fin (n + 1) → Fin (n + 1)) := by
+  rw [Equiv.Perm.insertLast]
+  rfl
+
+/-- For a permutation `τ` of `Fin n` with `d` descents, the number of positions `p` at which
+inserting the letter `n` gives a permutation with `k` descents is `d + 1` if `k = d`, `n - d` if
+`k = d + 1`, and `0` otherwise. -/
+theorem card_insertLast_descents (n k : ℕ) (τ : _root_.Equiv.Perm (Fin n)) :
+    #{p : Fin (n + 1) | #(Equiv.Perm.descents (Equiv.Perm.insertLast n (p, τ))) = k} =
+      (if #(Equiv.Perm.descents τ) = k then #(Equiv.Perm.descents τ) + 1 else 0) +
+        if #(Equiv.Perm.descents τ) + 1 = k then n - #(Equiv.Perm.descents τ) else 0 := by
+  set d := #(Equiv.Perm.descents τ) with hd
+  set S := Fin.descentSlots (Fin.castSucc ∘ τ) with hS
+  have hdS : #(Fin.descents (Fin.castSucc ∘ τ)) = d := by
+    rw [Fin.descents_comp_strictMono _ Fin.strictMono_castSucc, hd,
+      Equiv.Perm.descents_eq_fin_descents]
+  have hcardS : #S = d + 1 := by rw [hS, Fin.card_descentSlots, hdS]
+  have hdes : ∀ p, #(Equiv.Perm.descents (Equiv.Perm.insertLast n (p, τ))) =
+      d + if p ∈ S then 0 else 1 := fun p ↦ by
+    rw [Equiv.Perm.descents_eq_fin_descents, Equiv.Perm.insertLast_apply, ← hdS]
+    exact Fin.card_descents_insertNth (Fin.castSucc ∘ τ) (fun i ↦ Fin.castSucc_lt_last _) p
+  have hcompl : #(univ.filter fun p : Fin (n + 1) ↦ p ∉ S) = n - d := by
+    have := card_filter_add_card_filter_not (s := (univ : Finset (Fin (n + 1)))) (· ∈ S)
+    rw [filter_mem_eq_inter, univ_inter, card_univ, Fintype.card_fin, hcardS] at this
+    omega
+  have hterm : ∀ p ∈ (univ : Finset (Fin (n + 1))),
+      (if #(Equiv.Perm.descents (Equiv.Perm.insertLast n (p, τ))) = k then 1 else 0) =
+        if p ∈ S then (if d = k then 1 else 0) else (if d + 1 = k then 1 else 0) := by
+    intro p _
+    rw [hdes p]
+    split_ifs <;> omega
+  rw [card_filter, sum_congr rfl hterm, sum_ite, sum_const, sum_const, filter_mem_eq_inter,
+    univ_inter, hcardS, hcompl, smul_eq_mul, smul_eq_mul]
+  split_ifs <;> omega
+
 /-- **Eulerian numbers count permutations by descents.** For `n, k ≥ 0`, the number of
 permutations of `Fin n` with exactly `k` descents is `⟨n k⟩`. (Stanley, *EC1*, p. 32;
 Graham–Knuth–Patashnik, p. 267.) -/
 theorem card_descents_eq_eulerian (n k : ℕ) :
     #{σ : _root_.Equiv.Perm (Fin n) | #(Equiv.Perm.descents σ) = k} = eulerian n k := by
-  sorry
+  induction n generalizing k with
+  | zero =>
+    have h : ∀ σ : _root_.Equiv.Perm (Fin 0), #(Equiv.Perm.descents σ) = 0 := fun σ ↦ by
+      rw [Equiv.Perm.descents_eq_fin_descents, Fin.descents_eq_empty_of_le_one (Nat.zero_le 1),
+        card_empty]
+    rcases k with _ | k
+    · simp [h]
+    · simp [h]
+  | succ n ih =>
+    rw [card_equiv (Equiv.Perm.insertLast n).symm
+        (t := univ.filter fun x ↦ #(Equiv.Perm.descents (Equiv.Perm.insertLast n x)) = k)
+        (fun σ ↦ by simp),
+      ← univ_product_univ, card_filter, sum_product, sum_comm]
+    rw [sum_congr rfl fun τ _ ↦ by rw [← card_filter, card_insertLast_descents]]
+    rcases k with _ | k
+    · have h : ∀ τ ∈ (univ : Finset (_root_.Equiv.Perm (Fin n))),
+          ((if #(Equiv.Perm.descents τ) = 0 then #(Equiv.Perm.descents τ) + 1 else 0) +
+            if #(Equiv.Perm.descents τ) + 1 = 0 then n - #(Equiv.Perm.descents τ) else 0) =
+          if #(Equiv.Perm.descents τ) = 0 then 1 else 0 := fun τ _ ↦ by
+        by_cases hd : #(Equiv.Perm.descents τ) = 0 <;> simp [hd]
+      rw [sum_congr rfl h, ← card_filter, ih, eulerian_zero_right, eulerian_zero_right]
+    · have h : ∀ τ ∈ (univ : Finset (_root_.Equiv.Perm (Fin n))),
+          ((if #(Equiv.Perm.descents τ) = k + 1 then #(Equiv.Perm.descents τ) + 1 else 0) +
+            if #(Equiv.Perm.descents τ) + 1 = k + 1 then n - #(Equiv.Perm.descents τ) else 0) =
+          (if #(Equiv.Perm.descents τ) = k + 1 then k + 2 else 0) +
+            if #(Equiv.Perm.descents τ) = k then n - k else 0 := fun τ _ ↦ by
+        split_ifs <;> omega
+      rw [sum_congr rfl h, sum_add_distrib]
+      simp only [sum_ite, sum_const, smul_eq_mul, add_zero, mul_zero]
+      rw [ih, ih, eulerian_succ_succ]
+      ring
 
 /-- **Worpitzky's identity.** For `n ≥ 0` and every element `x` of a binomial ring,
 `xⁿ = ∑ₖ ⟨n k⟩ (x + k choose n)`. (Graham–Knuth–Patashnik, equation (6.37), p. 269; Comtet,
