@@ -12,6 +12,8 @@ public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 
+import TauCeti.RingTheory.Polynomial.Pochhammer
+
 /-!
 # Zeilberger's creative telescoping
 
@@ -42,6 +44,8 @@ the telescoping relation divided by `F(n, k)` becomes the identity of rational f
 ## Main results
 
 * `COMB.ProperHypergeometricTerm.exists_telescoper`: existence of a telescoper.
+* `COMB.ProperHypergeometricTerm.factorialRatio_natCast_add`, `shift_comp_shift`: the cocycle
+  identities for factorial ratios and shifts.
 * `COMB.sum_mul_finsum_eq_zero_of_telescoping`: the recurrence for the sums `f(n) = ∑_k F(n, k)`.
 
 ## References
@@ -103,6 +107,58 @@ noncomputable def shiftRatio (F : ProperHypergeometricTerm K) (s t : ℕ) :
       (abc.1 * s + abc.2.1 * t)).prod *
     algebraMap K _ F.base ^ t
 
+/-- `(ℓ + 0)! / ℓ! = 1`. -/
+@[simp]
+theorem factorialRatio_zero {L : Type*} [Field L] (ℓ : L) : factorialRatio ℓ 0 = 1 := by
+  simp [factorialRatio]
+
+/-- For `d ∈ ℕ`, `(ℓ + d)! / ℓ!` is the rising factorial `(ℓ + 1)_d`. -/
+theorem factorialRatio_natCast {L : Type*} [Field L] (ℓ : L) (d : ℕ) :
+    factorialRatio ℓ d = (ascPochhammer L d).eval (ℓ + 1) := by
+  simp [factorialRatio]
+
+/-- The cocycle identity `(ℓ + d + e)! / ℓ! = ((ℓ + d)! / ℓ!) ((ℓ + d + e)! / (ℓ + d)!)` for
+`d, e ∈ ℕ`. -/
+theorem factorialRatio_natCast_add {L : Type*} [Field L] (ℓ : L) (d e : ℕ) :
+    factorialRatio ℓ (d + e : ℕ) = factorialRatio ℓ d * factorialRatio (ℓ + d) e := by
+  rw [factorialRatio_natCast, factorialRatio_natCast, factorialRatio_natCast,
+    TauCeti.ascPochhammer_add_eval, add_right_comm]
+
+/-- The shift by `(0, 0)` is the identity. -/
+@[simp]
+theorem shift_zero_zero : shift (K := K) 0 0 = AlgHom.id K _ := by
+  ext i : 2
+  fin_cases i <;> simp [shift]
+
+/-- Shifts compose additively: `P(n + s', k + t')` shifted by `(s, t)` is
+`P(n + s + s', k + t + t')`. -/
+theorem shift_comp_shift (s t s' t' : ℕ) :
+    (shift (K := K) s t).comp (shift s' t') = shift (s + s') (t + t') := by
+  ext i : 2
+  fin_cases i <;> simp [shift] <;> ring
+
+/-- `F(n, k) / F(n, k) = 1` for a proper hypergeometric term with nonzero polynomial factor. -/
+theorem shiftRatio_zero_zero (F : ProperHypergeometricTerm K) (hF : F.poly ≠ 0) :
+    F.shiftRatio 0 0 = 1 := by
+  simp [shiftRatio, hF]
+
+/-- All shift ratios vanish when the polynomial factor `P` is zero. -/
+theorem shiftRatio_of_poly_eq_zero (F : ProperHypergeometricTerm K) (hF : F.poly = 0)
+    (s t : ℕ) : F.shiftRatio s t = 0 := by
+  simp [shiftRatio, hF]
+
+/-- Zeilberger's theorem in the degenerate case `P = 0`, where every shift ratio vanishes: the
+telescoper `a₀ = 1` with `R = 0` works. -/
+theorem exists_telescoper_of_poly_eq_zero (F : ProperHypergeometricTerm K) (hF : F.poly = 0) :
+    ∃ (J : ℕ) (a : Fin (J + 1) → Polynomial K), (∃ j, a j ≠ 0) ∧
+      ∃ u v : MvPolynomial (Fin 2) K, v ≠ 0 ∧
+        ∑ j, algebraMap _ (FractionRing (MvPolynomial (Fin 2) K))
+            (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) K) (a j)) * F.shiftRatio j 0 =
+          algebraMap _ _ (shift 0 1 u) / algebraMap _ _ (shift 0 1 v) * F.shiftRatio 0 1 -
+            algebraMap _ _ u / algebraMap _ _ v :=
+  ⟨0, fun _ ↦ 1, ⟨0, one_ne_zero⟩, 0, 1, one_ne_zero, by
+    simp [shiftRatio_of_poly_eq_zero F hF]⟩
+
 /-- **Zeilberger's theorem** (existence of the telescoped recurrence). Over a field of
 characteristic zero, every proper hypergeometric term `F(n, k)` has a telescoper: there are
 `J ≥ 0`, polynomials `a₀(n), …, a_J(n)`, not all zero, and a rational function `R = u / v` of
@@ -117,6 +173,8 @@ theorem exists_telescoper [CharZero K] (F : ProperHypergeometricTerm K) :
             (Polynomial.aeval (X 0 : MvPolynomial (Fin 2) K) (a j)) * F.shiftRatio j 0 =
           algebraMap _ _ (shift 0 1 u) / algebraMap _ _ (shift 0 1 v) * F.shiftRatio 0 1 -
             algebraMap _ _ u / algebraMap _ _ v := by
+  by_cases hF : F.poly = 0
+  · exact F.exists_telescoper_of_poly_eq_zero hF
   sorry
 
 end ProperHypergeometricTerm
