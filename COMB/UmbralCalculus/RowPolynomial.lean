@@ -345,7 +345,6 @@ theorem shefferPoly_X_mul_succ (g : K⟦X⟧) {f : K⟦X⟧} (hf : constantCoeff
   · rw [smul_zero]
 
 /-- `shefferPoly (t g) f 0 = 0`. -/
-@[simp]
 theorem shefferPoly_X_mul_zero (g f : K⟦X⟧) : shefferPoly (PowerSeries.X * g) f 0 = 0 := by
   simp
 

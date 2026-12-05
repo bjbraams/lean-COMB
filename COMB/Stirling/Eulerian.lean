@@ -80,7 +80,7 @@ def eulerian : ℕ → ℕ → ℕ
   | _ + 1, 0 => 1
   | n + 1, k + 1 => (k + 2) * eulerian n (k + 1) + (n - k) * eulerian n k
 
-@[simp]
+/-- The Eulerian number `⟨0, 0⟩` is `1`. -/
 theorem eulerian_zero_zero : eulerian 0 0 = 1 := by
   simp only [eulerian]
 
@@ -99,7 +99,7 @@ theorem eulerian_succ_succ (n k : ℕ) :
 /-- `⟨n 0⟩ = 1`: the identity is the only permutation without descents. -/
 @[simp]
 theorem eulerian_zero_right (n : ℕ) : eulerian n 0 = 1 := by
-  cases n <;> simp
+  cases n <;> simp [eulerian_zero_zero]
 
 /-- The Eulerian number `⟨n k⟩` vanishes for `n < k`. -/
 theorem eulerian_eq_zero_of_lt : ∀ {n k : ℕ}, n < k → eulerian n k = 0

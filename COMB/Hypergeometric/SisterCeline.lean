@@ -83,7 +83,6 @@ theorem toPolyInK_X_one : toPolyInK (X 1 : MvPolynomial (Fin 2) K) = Polynomial.
   simp [toPolyInK_def]
 
 /-- `toPolyInK` on constants. -/
-@[simp]
 theorem toPolyInK_C (a : K) :
     toPolyInK (C a : MvPolynomial (Fin 2) K) = Polynomial.C (Polynomial.C a) := by
   simp [toPolyInK_def]

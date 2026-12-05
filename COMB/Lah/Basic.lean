@@ -64,7 +64,7 @@ def lahNumber : ℕ → ℕ → ℕ
   | _ + 1, 0 => 0
   | n + 1, k + 1 => (n + k + 1) * lahNumber n (k + 1) + lahNumber n k
 
-@[simp]
+/-- `L(0, 0) = 1`. -/
 theorem lahNumber_zero : lahNumber 0 0 = 1 := by
   simp only [lahNumber]
 

@@ -84,7 +84,7 @@ theorem signedStirlingFirst_def (n k : ℕ) :
 theorem signedStirlingFirst_eq_zero_of_lt {n k : ℕ} (h : n < k) : signedStirlingFirst n k = 0 := by
   simp [signedStirlingFirst, Nat.stirlingFirst_eq_zero_of_lt h]
 
-@[simp]
+/-- `s(0, 0) = 1`. -/
 theorem signedStirlingFirst_zero : signedStirlingFirst 0 0 = 1 := by
   simp [signedStirlingFirst]
 
