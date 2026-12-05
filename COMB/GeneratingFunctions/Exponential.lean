@@ -66,6 +66,13 @@ theorem factorial_mul_coeff_egf (a : ℕ → A) (n : ℕ) : (n ! : A) * coeff n 
   rw [coeff_egf, ← mul_assoc, ← map_natCast (algebraMap ℚ A), ← map_mul,
     mul_inv_cancel₀ (by exact_mod_cast n.factorial_ne_zero), map_one, one_mul]
 
+/-- Every power series over a `ℚ`-algebra is the exponential generating function of the
+sequence `n ↦ n! [Xⁿ] P`. -/
+theorem egf_factorial_mul_coeff (P : A⟦X⟧) : egf (fun n ↦ (n ! : A) * coeff n P) = P := by
+  ext n
+  rw [coeff_egf, ← mul_assoc, ← map_natCast (algebraMap ℚ A), ← map_mul,
+    inv_mul_cancel₀ (by exact_mod_cast n.factorial_ne_zero), map_one, one_mul]
+
 /-- A sequence is determined by its exponential generating function. -/
 theorem egf_injective : Function.Injective (egf : (ℕ → A) → A⟦X⟧) := by
   intro a b h

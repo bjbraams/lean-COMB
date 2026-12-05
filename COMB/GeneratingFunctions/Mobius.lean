@@ -10,7 +10,10 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.Order.Partition.Finpartition
 public import Mathlib.Data.PNat.Basic
 public import Mathlib.Data.Finset.Interval
+public import COMB.GeneratingFunctions.ExponentialFormula
+public import Mathlib.RingTheory.PowerSeries.Log
 import TauCeti.Combinatorics.Enumerative.IncidenceAlgebra
+import TauCeti.Order.Partition.Finpartition
 
 /-!
 # Möbius inversion and three classical Möbius functions
@@ -27,6 +30,8 @@ used here) and Weisner's theorem.
 ## Main definitions
 
 * `COMB.PNatDvd`: the positive integers ordered by divisibility, a locally finite order.
+* `COMB.Finpartition.muWeight k = (-1) ^ (k - 1) (k - 1)!` and
+  `COMB.Finpartition.muProd π = ∏_{B ∈ π} muWeight |B|`.
 
 ## Main results
 
@@ -37,8 +42,20 @@ used here) and Weisner's theorem.
   `μ(S, T) = (-1) ^ |T \ S|` for `S ⊆ T`.
 * `COMB.PNatDvd.mu_apply`: on the divisor order, `μ(m, n)` is the number-theoretic Möbius
   function of `n / m` when `m ∣ n`.
+* `COMB.Finpartition.sum_setPartition_muWeight`: `∑_π ∏_{B ∈ π} (-1)^{|B|-1} (|B|-1)!` over the
+  set partitions `π` of a set `B` is `1` if `|B| ≤ 1` and `0` otherwise.
+* `COMB.Finpartition.mu_bot_eq_muProd`: on the lattice of set partitions of a finite set,
+  `μ(0̂, π) = ∏_{B ∈ π} (-1)^{|B|-1} (|B|-1)!`.
 * `COMB.Finpartition.mu_bot_top`: on the lattice of set partitions of an `(n + 1)`-element set,
   `μ(0̂, 1̂) = (-1) ^ n n!`.
+
+## Implementation notes
+
+The Möbius function of the partition lattice is computed from the exponential formula
+`exp (log (1 + x)) = 1 + x` (`COMB.PowerSeries.setPartitionSumOn_eq_factorial_mul_coeff`), which
+evaluates `∑_{σ ≤ π} muProd σ` as a product over the blocks of `π`; the interval below `π` is
+identified with the families of set partitions of its blocks through TauCeti's
+`Finpartition.bind_restrict`, `Finpartition.restrict_bind` and `Finpartition.prod_parts_bind`.
 
 ## References
 
@@ -51,6 +68,7 @@ used here) and Weisner's theorem.
 public section
 
 open Finset
+open scoped Nat
 
 namespace COMB
 
@@ -256,6 +274,104 @@ noncomputable instance instLocallyFiniteOrder {α : Type*} [DecidableEq α] (s :
     LocallyFiniteOrder (Finpartition s) :=
   Fintype.toLocallyFiniteOrder
 
+/-- The weight `(-1) ^ (k - 1) (k - 1)!` of a block of size `k ≥ 1` in the Möbius function of
+the partition lattice. -/
+def muWeight (k : ℕ) : ℤ := (-1) ^ (k - 1) * ((k - 1)! : ℤ)
+
+/-- The exponential generating function of the block weights, without its constant term, is
+`log (1 + x)`. -/
+theorem egf_muWeight_sub :
+    PowerSeries.egf (fun k => (muWeight k : ℚ)) - PowerSeries.C ((muWeight 0 : ℤ) : ℚ) =
+      _root_.PowerSeries.log ℚ := by
+  ext n
+  rcases n with _ | n
+  · simp [muWeight]
+  · rw [map_sub, PowerSeries.coeff_egf, PowerSeries.coeff_C, ite_eq_right n.succ_ne_zero, sub_zero,
+      PowerSeries.coeff_log, ite_eq_right n.succ_ne_zero, muWeight, Nat.add_sub_cancel,
+      Nat.factorial_succ]
+    simp only [Algebra.algebraMap_self, RingHom.id_apply]
+    push_cast
+    have : (n ! : ℚ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+    field_simp
+    ring
+
+/-- For a finite set `B`, the sum `∑_π ∏_{b ∈ π} (-1)^{|b|-1} (|b|-1)!` over the set partitions
+`π` of `B` is `1` if `|B| ≤ 1` and `0` otherwise, by the exponential formula
+`exp (log (1 + x)) = 1 + x`. -/
+theorem setPartitionSumOn_muWeight {α : Type*} [DecidableEq α] (B : Finset α) :
+    setPartitionSumOn 1 muWeight B = if #B ≤ 1 then 1 else 0 := by
+  have h := PowerSeries.setPartitionSumOn_eq_factorial_mul_coeff
+    (fun k => (muWeight k : ℚ)) #B 1 B rfl
+  rw [egf_muWeight_sub, PowerSeries.egf_one, _root_.PowerSeries.subst_exp_log] at h
+  have hc : ((setPartitionSumOn 1 muWeight B : ℤ) : ℚ) =
+      setPartitionSumOn 1 (fun k => (muWeight k : ℚ)) B := by
+    simp [setPartitionSumOn_def]
+  apply Int.cast_injective (α := ℚ)
+  rw [hc, h, map_add, PowerSeries.coeff_one, PowerSeries.coeff_X]
+  generalize #B = m
+  rcases m with _ | _ | m <;> simp
+
+
+/-- The product `∏_{B ∈ π} (-1)^{|B|-1} (|B|-1)!` over the blocks of a set partition `π`. -/
+def muProd {α : Type*} [DecidableEq α] {s : Finset α} (y : _root_.Finpartition s) : ℤ :=
+  ∏ B ∈ y.parts, muWeight #B
+
+/-- The sum of `muProd σ` over the set partitions `σ` refining `π` is `1` if `π` is the partition
+into singletons and `0` otherwise. -/
+theorem sum_Icc_bot_muProd {α : Type*} [DecidableEq α] {s : Finset α}
+    [LocallyFiniteOrder (_root_.Finpartition s)] (x : _root_.Finpartition s) :
+    ∑ y ∈ Icc ⊥ x, muProd y = if x = ⊥ then 1 else 0 := by
+  classical
+  have h1 : ∑ y ∈ Icc ⊥ x, muProd y = ∑ Q ∈ x.parts.pi
+      (fun B => (univ : Finset (_root_.Finpartition B))), muProd (x.bind Q) := by
+    symm
+    refine sum_bij' (fun Q _ => x.bind Q) (fun y _ B hB => y.restrict (x.le hB))
+      (fun Q _ => ?_) (fun y _ => ?_) (fun Q _ => ?_) (fun y hy => ?_) (fun _ _ => rfl)
+    · rw [mem_Icc]
+      exact ⟨bot_le, _root_.Finpartition.bind_le x Q⟩
+    · rw [mem_pi]
+      exact fun _ _ => mem_univ _
+    · funext B hB
+      exact _root_.Finpartition.restrict_bind hB
+    · exact _root_.Finpartition.bind_restrict (mem_Icc.1 hy).2
+  have h2 : ∀ Q : ∀ B ∈ x.parts, _root_.Finpartition B, muProd (x.bind Q) =
+      ∏ A ∈ x.parts.attach, ∏ b ∈ (Q A.1 A.2).parts, muWeight #b := fun Q =>
+    _root_.Finpartition.prod_parts_bind x Q _
+  rw [h1, sum_congr rfl fun Q _ => h2 Q, ← Finset.prod_sum x.parts
+    (fun B => (univ : Finset (_root_.Finpartition B))) fun B π => ∏ b ∈ π.parts, muWeight #b]
+  have h3 : ∀ B ∈ x.parts, ∑ π ∈ (univ : Finset (_root_.Finpartition B)),
+      ∏ b ∈ π.parts, muWeight #b = if #B = 1 then 1 else 0 := fun B hB => by
+    have h := setPartitionSumOn_muWeight B
+    simp only [setPartitionSumOn_def, Pi.one_apply, one_mul] at h
+    rw [h]
+    have := card_pos.2 (x.nonempty_of_mem_parts hB)
+    by_cases h1 : #B = 1
+    · simp [h1]
+    · rw [ite_eq_right (by omega), ite_eq_right h1]
+  rw [prod_congr rfl h3, prod_boole]
+  exact if_congr _root_.Finpartition.eq_bot_iff_forall_card_eq_one.symm rfl rfl
+
+/-- **Möbius function of the partition lattice, lower intervals.** On the lattice of set
+partitions of a finite set ordered by refinement, `μ(0̂, π) = ∏_{B ∈ π} (-1)^{|B|-1} (|B|-1)!`,
+where `0̂` is the partition into singletons. -/
+theorem mu_bot_eq_muProd {α : Type*} [DecidableEq α] {s : Finset α} {𝕜 : Type*} [Ring 𝕜]
+    [DecidableEq (_root_.Finpartition s)] [LocallyFiniteOrder (_root_.Finpartition s)]
+    (x : _root_.Finpartition s) :
+    _root_.IncidenceAlgebra.mu 𝕜 ⊥ x = (muProd x : 𝕜) := by
+  induction x using WellFoundedLT.induction with
+  | _ x ih =>
+    by_cases hx : ⊥ = x
+    · subst hx
+      rw [_root_.IncidenceAlgebra.mu_self, muProd, prod_eq_one, Int.cast_one]
+      intro B hB
+      rw [(_root_.Finpartition.eq_bot_iff_forall_card_eq_one).1 rfl B hB]
+      rfl
+    · rw [_root_.IncidenceAlgebra.mu_eq_neg_sum_Ico_of_ne hx,
+        sum_congr rfl fun y hy => ih y (mem_Ico.1 hy).2]
+      have h := sum_Icc_bot_muProd x
+      rw [ite_eq_right (Ne.symm hx), Icc_eq_cons_Ico bot_le, sum_cons] at h
+      rw [← Int.cast_sum, ← Int.cast_neg, eq_neg_of_add_eq_zero_right h, neg_neg]
+
 open Classical in
 /-- **Möbius function of the partition lattice.** On the lattice of set partitions of an
 `(n + 1)`-element set ordered by refinement, `μ(0̂, 1̂) = (-1) ^ n n!`, where `0̂` is the
@@ -263,7 +379,10 @@ partition into singletons and `1̂` the partition with one block. -/
 theorem mu_bot_top {𝕜 : Type*} [Ring 𝕜] (n : ℕ) :
     _root_.IncidenceAlgebra.mu 𝕜 (⊥ : Finpartition (univ : Finset (Fin (n + 1)))) ⊤ =
       (-1) ^ n * n.factorial := by
-  sorry
+  rw [mu_bot_eq_muProd, muProd, _root_.Finpartition.parts_top univ_nonempty.ne_empty,
+    prod_singleton, card_univ, Fintype.card_fin, muWeight, Nat.add_sub_cancel]
+  push_cast
+  rfl
 
 end Finpartition
 
