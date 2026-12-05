@@ -22,6 +22,7 @@ power series in `q`, the symbol `(q; q)ₙ = (1 - q)(1 - q²) ⋯ (1 - qⁿ)` ha
 ## Main results
 
 * `COMB.qPochhammer_succ`, `COMB.qPochhammer_succ'`: the two recursions of `(a; q)ₙ₊₁`.
+* `COMB.qPochhammer_add`: `(a; q)ₘ₊ₙ = (a; q)ₘ (a qᵐ; q)ₙ`.
 * `COMB.map_qPochhammer`: compatibility with ring homomorphisms.
 * `COMB.PowerSeries.inverse_qPochhammer_succ_mul`: `(1 - Xⁿ⁺¹) / (X; X)ₙ₊₁ = 1 / (X; X)ₙ`.
 * `COMB.PowerSeries.isUnit_qPochhammer`: `(a; q)ₙ` is a unit of `R⟦X⟧` when `a` has
@@ -73,6 +74,21 @@ theorem qPochhammer_zero_left (q : A) (n : ℕ) : qPochhammer 0 q n = 1 := by
 @[simp]
 theorem qPochhammer_one (a q : A) : qPochhammer a q 1 = 1 - a := by
   simp [qPochhammer]
+
+/-- The splitting `(a; q)ₘ₊ₙ = (a; q)ₘ (a qᵐ; q)ₙ`. -/
+theorem qPochhammer_add (a q : A) (m n : ℕ) :
+    qPochhammer a q (m + n) = qPochhammer a q m * qPochhammer (a * q ^ m) q n := by
+  simp only [qPochhammer, prod_range_add, mul_assoc, ← pow_add]
+
+/-- If `d` divides `a` then `d` divides `(a; q)ₙ - 1`. -/
+theorem dvd_qPochhammer_sub_one {a d : A} (h : d ∣ a) (q : A) (n : ℕ) :
+    d ∣ qPochhammer a q n - 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [qPochhammer_succ, show qPochhammer a q n * (1 - a * q ^ n) - 1 =
+      (qPochhammer a q n - 1) * (1 - a * q ^ n) - a * q ^ n by ring]
+    exact dvd_sub (dvd_mul_of_dvd_left ih _) (dvd_mul_of_dvd_left h _)
 
 /-- A ring homomorphism maps `(a; q)ₙ` to `(f a; f q)ₙ`. -/
 theorem map_qPochhammer (f : A →+* B) (a q : A) (n : ℕ) :

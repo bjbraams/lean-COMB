@@ -6,6 +6,7 @@ public import COMB.Partitions.GaussianBinomial
 public import COMB.Partitions.JacobiTripleProduct
 public import COMB.Partitions.QBinomialTheorem
 public import COMB.Partitions.QPochhammer
+public import COMB.Partitions.QVandermonde
 public import COMB.Partitions.RogersRamanujan
 public import COMB.Partitions.SelfConjugate
 
