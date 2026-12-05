@@ -4,6 +4,8 @@ public import COMB.LagrangeInversion
 public import COMB.Partitions
 public import COMB.FormalSeries
 public import COMB.DFinite
+public import COMB.GeneratingFunctions
+public import COMB.Asymptotics
 
 /-!
 # COMB
