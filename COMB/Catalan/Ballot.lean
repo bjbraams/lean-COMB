@@ -13,6 +13,9 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 public import Mathlib.Order.Interval.Finset.Nat
 public import TauCeti.Combinatorics.NoncrossingPartition.Narayana
 public import TauCeti.Combinatorics.NoncrossingPartition.Catalan
+import COMB.Catalan.PlaneTree
+import COMB.LagrangeInversion.General
+import Mathlib.RingTheory.PowerSeries.WellKnown
 
 /-!
 # Ballot numbers and Narayana numbers
@@ -192,13 +195,205 @@ down step. -/
 def DyckWord.numPeaks (p : DyckWord) : ℕ :=
   (p.toList.zip p.toList.tail).count (DyckStep.U, DyckStep.D)
 
+/-- The number of occurrences of `U` immediately followed by `D` in a list of steps. -/
+private def peaksList (l : List DyckStep) : ℕ := (l.zip l.tail).count (DyckStep.U, DyckStep.D)
+
+/-- The empty list has no peaks. -/
+private theorem peaksList_nil : peaksList [] = 0 := rfl
+
+/-- A one-letter list has no peaks. -/
+private theorem peaksList_singleton (a : DyckStep) : peaksList [a] = 0 := rfl
+
+/-- Peaks of `a :: b :: l`. -/
+private theorem peaksList_cons_cons (a b : DyckStep) (l : List DyckStep) :
+    peaksList (a :: b :: l) =
+      peaksList (b :: l) + if a = DyckStep.U ∧ b = DyckStep.D then 1 else 0 := by
+  simp only [peaksList, List.tail_cons, List.zip_cons_cons, List.count_cons, beq_iff_eq,
+    Prod.mk.injEq]
+
+/-- Peaks of a concatenation: those of the parts, and possibly one at the junction. -/
+private theorem peaksList_append (x y : List DyckStep) :
+    peaksList (x ++ y) = peaksList x + peaksList y +
+      if x.getLast? = some DyckStep.U ∧ y.head? = some DyckStep.D then 1 else 0 := by
+  induction x with
+  | nil => simp [peaksList_nil]
+  | cons a x ih =>
+    rcases x with _ | ⟨c, x⟩
+    · rcases y with _ | ⟨b, y⟩
+      · simp [peaksList_singleton, peaksList_nil]
+      · simp [peaksList_cons_cons, peaksList_singleton]
+    · rw [List.cons_append, List.cons_append, peaksList_cons_cons, ← List.cons_append, ih,
+        peaksList_cons_cons, List.getLast?_cons_cons]
+      ring
+
+/-- Peaks of `U L D R` for a Dyck word `L`: one peak `UD` if `L` is empty. -/
+private theorem peaksList_nest_append (L R : List DyckStep) (hL : L = [] ∨
+    (L.head? = some DyckStep.U ∧ L.getLast? = some DyckStep.D)) :
+    peaksList (DyckStep.U :: (L ++ [DyckStep.D]) ++ R) =
+      (if L = [] then 1 else peaksList L) + peaksList R := by
+  rw [peaksList_append, List.getLast?_cons, List.getLast?_append, List.getLast?_singleton]
+  rcases hL with rfl | ⟨h1, h2⟩
+  · simp [peaksList_cons_cons, peaksList_singleton]
+  · obtain _ | ⟨b, L'⟩ := L
+    · simp at h1
+    simp only [List.head?_cons, Option.some.injEq] at h1
+    subst h1
+    rw [List.cons_append, peaksList_cons_cons, ← List.cons_append, peaksList_append, h2]
+    simp [peaksList_singleton]
+
+/-- A Dyck word is empty, or starts with `U` and ends with `D`. -/
+private theorem toList_eq_nil_or (q : DyckWord) : q.toList = [] ∨
+    (q.toList.head? = some DyckStep.U ∧ q.toList.getLast? = some DyckStep.D) := by
+  by_cases h : q.toList = []
+  · exact Or.inl h
+  · exact Or.inr ⟨by rw [List.head?_eq_some_head h, q.head_eq_U h],
+      by rw [List.getLast?_eq_some_getLast h, q.getLast_eq_D h]⟩
+
+/-- The number of nodes of a binary tree with empty left subtree; under the rotation
+correspondence these are the leaves of the plane forest. -/
+private def leftLeaves : BinaryTree Unit → ℕ
+  | .nil => 0
+  | .node _ l r => (if l = .nil then 1 else 0) + leftLeaves l + leftLeaves r
+
+/-- The peaks of the Dyck word of a binary tree are its nodes with empty left subtree. -/
+private theorem numPeaks_ofTree : ∀ b, DyckWord.numPeaks (DyckWord.ofTree b) = leftLeaves b
+  | .nil => rfl
+  | .node _ l r => by
+    have h := peaksList_nest_append (DyckWord.ofTree l).toList (DyckWord.ofTree r).toList
+      (toList_eq_nil_or _)
+    have hnil : (DyckWord.ofTree l).toList = [] ↔ l = .nil := by
+      rw [DyckWord.toList_eq_nil, ← DyckWord.equivTree_symm_apply,
+        Equiv.symm_apply_eq, DyckWord.equivTree_apply]
+      simp [DyckWord.toTree]
+    rw [leftLeaves, ← numPeaks_ofTree l, ← numPeaks_ofTree r]
+    refine h.trans ?_
+    by_cases hl : l = .nil
+    · subst hl
+      rfl
+    · simp only [mt hnil.mp hl, hl, ↓reduceIte, zero_add]
+      rfl
+
+/-- The weight `y^{#leaves}` of the plane forest encoded by a binary tree. -/
+private theorem prod_weight_binaryTreeToForest {M : Type*} [CommMonoid M] (y : M) :
+    ∀ b, ((PlaneTree.binaryTreeToForest b).map
+      (PlaneTree.weight fun i ↦ if i = 0 then y else 1)).prod = y ^ leftLeaves b
+  | .nil => by simp [PlaneTree.binaryTreeToForest_nil, leftLeaves]
+  | .node _ l r => by
+    rw [PlaneTree.binaryTreeToForest_node, List.map_cons, List.prod_cons, PlaneTree.weight_node,
+      prod_weight_binaryTreeToForest y l, prod_weight_binaryTreeToForest y r, leftLeaves]
+    cases l <;> simp [PlaneTree.binaryTreeToForest_nil, PlaneTree.binaryTreeToForest_node,
+      pow_add, mul_comm]
+
+/-- The weight `y^{#leaves}` of the plane tree encoded by a nonempty binary tree. -/
+private theorem weight_ofBinaryTree {M : Type*} [CommMonoid M] (y : M) {b : BinaryTree Unit}
+    (hb : b ≠ .nil) :
+    (PlaneTree.ofBinaryTree b).weight (fun i ↦ if i = 0 then y else 1) = y ^ leftLeaves b := by
+  rw [PlaneTree.ofBinaryTree_def, PlaneTree.weight_node, prod_weight_binaryTreeToForest]
+  cases b
+  · exact absurd rfl hb
+  · simp [PlaneTree.binaryTreeToForest_node]
+
+/-- Dyck paths with `k` peaks correspond to binary trees with `n` nodes, `k` of which have an
+empty left subtree. -/
+private theorem card_filter_numPeaks_eq_card_leftLeaves (n k : ℕ) :
+    ((univ : Finset {p : DyckWord // p.semilength = n}).filter
+      fun p ↦ DyckWord.numPeaks p.1 = k).card =
+      ((BinaryTree.treesOfNumNodesEq n).filter fun b ↦ leftLeaves b = k).card := by
+  have hs : ∀ b : BinaryTree Unit, (DyckWord.ofTree b).semilength = b.numNodes := fun b ↦ by
+    rw [← DyckWord.numNodes_toTree, DyckWord.toTree_ofTree]
+  refine card_bij' (fun p _ ↦ p.1.toTree) (fun b hb ↦ ⟨DyckWord.ofTree b, ?_⟩) ?_ ?_ ?_ ?_
+  · rw [mem_filter, BinaryTree.mem_treesOfNumNodesEq] at hb
+    rw [hs, hb.1]
+  · intro p hp
+    rw [mem_filter] at hp ⊢
+    rw [BinaryTree.mem_treesOfNumNodesEq, DyckWord.numNodes_toTree, ← numPeaks_ofTree,
+      DyckWord.ofTree_toTree]
+    exact ⟨p.2, hp.2⟩
+  · intro b hb
+    rw [mem_filter] at hb ⊢
+    exact ⟨mem_univ _, by rw [numPeaks_ofTree, hb.2]⟩
+  · intro p _
+    exact Subtype.ext (DyckWord.ofTree_toTree p.1)
+  · intro b _
+    exact DyckWord.toTree_ofTree b
+
+open _root_.PowerSeries in
+/-- The coefficient of `Xⁿ` in a term of the binomial expansion of `(y + X/(1 - X))ⁿ⁺¹`. -/
+private theorem coeff_term {n j : ℕ} (hn : 1 ≤ n) (y : Polynomial ℤ) :
+    coeff n ((C y) ^ j * (X * PowerSeries.mk 1) ^ (n + 1 - j) *
+      ((n + 1).choose j : (Polynomial ℤ)⟦X⟧)) =
+      if 1 ≤ j ∧ j ≤ n then (((n + 1).choose j * (n - 1).choose (n - j) : ℕ) : Polynomial ℤ) * y ^ j
+      else 0 := by
+  rw [← map_pow, ← map_natCast C, mul_pow, mul_comm, ← mul_assoc, ← map_mul,
+    coeff_C_mul, coeff_X_pow_mul']
+  by_cases hj : 1 ≤ j ∧ j ≤ n
+  · simp only [show n + 1 - j ≤ n by omega, hj, and_self, ↓reduceIte]
+    rw [show n + 1 - j = n - j + 1 by omega, mk_one_pow_eq_mk_choose_add, coeff_mk,
+      show n - (n - j + 1) = j - 1 by omega, show n - j + (j - 1) = n - 1 by omega]
+    push_cast
+    ring
+  · simp only [hj, ↓reduceIte]
+    split_ifs with h
+    · rw [show n + 1 - j = 0 by omega]
+      simp [show n ≠ 0 by omega]
+    · rw [mul_zero]
+
+open _root_.PowerSeries in
+/-- Lagrange inversion count: `(n + 1) · #{binary trees with n nodes and k left-empty
+nodes} = C(n + 1, k) C(n - 1, n - k)`. -/
+private theorem succ_mul_card_leftLeaves {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) (hkn : k ≤ n) :
+    (n + 1) * ((BinaryTree.treesOfNumNodesEq n).filter fun b ↦ leftLeaves b = k).card =
+      (n + 1).choose k * (n - 1).choose (n - k) := by
+  set y : Polynomial ℤ := Polynomial.X
+  set w : ℕ → Polynomial ℤ := fun i ↦ if i = 0 then y else 1
+  have h := COMB.PowerSeries.natCast_mul_coeff_pow_of_eq_X_mul_subst
+    (PlaneTree.constantCoeff_weightSeries w) (PlaneTree.weightSeries_eq w) le_rfl
+    (Nat.le_add_left 1 n)
+  have hφ : PowerSeries.mk w = C y + X * PowerSeries.mk 1 := by
+    ext i
+    rcases i with _ | i
+    · simp [w]
+    · simp [w, coeff_succ_X_mul]
+  rw [pow_one, Nat.cast_one, one_mul, PlaneTree.coeff_succ_weightSeries, Nat.add_sub_cancel,
+    hφ, add_pow, map_sum] at h
+  have hL : ∀ b ∈ BinaryTree.treesOfNumNodesEq n,
+      (PlaneTree.ofBinaryTree b).weight w = y ^ leftLeaves b := fun b hb ↦ by
+    refine weight_ofBinaryTree y fun hb0 ↦ ?_
+    rw [BinaryTree.mem_treesOfNumNodesEq, hb0] at hb
+    simp [BinaryTree.numNodes] at hb
+    omega
+  rw [sum_congr rfl hL] at h
+  simp only [coeff_term hn] at h
+  have h2 := congrArg (fun p : Polynomial ℤ ↦ p.coeff k) h
+  simp only [Polynomial.coeff_natCast_mul, Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow,
+    apply_ite (fun p : Polynomial ℤ ↦ p.coeff k), y] at h2
+  simp only [Polynomial.coeff_zero, mul_ite, mul_one, mul_zero] at h2
+  rw [sum_boole, sum_eq_single_of_mem k (mem_range.mpr (by omega)) fun j _ hj ↦ by
+    simp [Ne.symm hj]] at h2
+  simp only [hk, hkn, and_self, ↓reduceIte, eq_comm (a := k)] at h2
+  exact_mod_cast h2
+
 /-- **Narayana numbers count Dyck paths by peaks** (Stanley, *Catalan Numbers*, Problem A46(a),
 pp. 124–125). For `n ≥ 1` and `1 ≤ k ≤ n`, exactly `N(n, k)` Dyck paths of semilength `n` have
 `k` peaks. -/
 theorem card_filter_numPeaks_eq_narayana {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) (hkn : k ≤ n) :
     ((univ : Finset {p : DyckWord // p.semilength = n}).filter
       fun p ↦ DyckWord.numPeaks p.1 = k).card = narayana n k := by
-  sorry
+  rw [card_filter_numPeaks_eq_card_leftLeaves]
+  have h1 := succ_mul_card_leftLeaves hn hk hkn
+  have h2 := mul_narayana (n := n) hk
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  rw [Nat.add_sub_cancel, show m + 1 - (j + 1) = m - j by omega,
+    Nat.choose_symm (by omega : j ≤ m)] at h1
+  rw [Nat.add_sub_cancel] at h2
+  have e1 := Nat.add_one_mul_choose_eq m j
+  have e2 := Nat.add_one_mul_choose_eq (m + 1) j
+  refine Nat.eq_of_mul_eq_mul_left (show 0 < (m + 1) * (m + 1 + 1) by positivity) ?_
+  zify at h1 h2 e1 e2 ⊢
+  linear_combination (m + 1 : ℤ) * h1 - (m + 1 + 1 : ℤ) * h2 +
+    ((m + 1 + 1).choose (j + 1) : ℤ) * e1 - ((m + 1).choose (j + 1) : ℤ) * e2
+
 
 /-- **The Narayana numbers sum to the Catalan number** (Stanley, *Catalan Numbers*,
 Problem A46(a), pp. 124–125). For `n ≥ 1`, `∑_{k=1}^n N(n, k) = Cₙ`. -/

@@ -9,6 +9,8 @@ public import Mathlib.Combinatorics.Enumerative.Catalan.Tree
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import COMB.LagrangeInversion.Existence
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
+import Mathlib.Algebra.MvPolynomial.Basic
+import COMB.LagrangeInversion.General
 
 /-!
 # Plane trees
@@ -80,6 +82,16 @@ def binaryTreeToForest : BinaryTree Unit → List PlaneTree
   | .nil => []
   | .node _ l r => node (binaryTreeToForest l) :: binaryTreeToForest r
 
+/-- The empty binary tree encodes the empty forest. -/
+theorem binaryTreeToForest_nil : binaryTreeToForest .nil = [] := by
+  rw [binaryTreeToForest]
+
+/-- The binary tree `node l r` encodes the forest whose first tree has the subtrees encoded by
+`l`, followed by the forest encoded by `r`. -/
+theorem binaryTreeToForest_node (a : Unit) (l r : BinaryTree Unit) :
+    binaryTreeToForest (.node a l r) = node (binaryTreeToForest l) :: binaryTreeToForest r := by
+  rw [binaryTreeToForest]
+
 /-- `forestToBinaryTree` is a left inverse of `binaryTreeToForest`. -/
 theorem forestToBinaryTree_binaryTreeToForest :
     ∀ b, forestToBinaryTree (binaryTreeToForest b) = b
@@ -109,6 +121,11 @@ theorem numNodes_forestToBinaryTree :
 /-- The plane tree whose root has the subtrees encoded by a binary tree. -/
 def ofBinaryTree (b : BinaryTree Unit) : PlaneTree :=
   node (binaryTreeToForest b)
+
+/-- Unfolding lemma for `ofBinaryTree`. -/
+theorem ofBinaryTree_def (b : BinaryTree Unit) :
+    ofBinaryTree b = node (binaryTreeToForest b) := by
+  rw [ofBinaryTree]
 
 /-- Distinct binary trees give distinct plane trees. -/
 theorem ofBinaryTree_injective : Function.Injective ofBinaryTree := by
@@ -324,6 +341,56 @@ theorem coeff_eq_sum_weight {φ f : R⟦X⟧} (hf : constantCoeff f = 0)
 
 end Weighted
 
+section OutDegrees
+
+open _root_.PowerSeries Finset
+
+/-- `∏_{i ∈ m} Xⁱ = X^{∑ m}` in a power series ring. -/
+private theorem prod_map_X_pow (m : Multiset ℕ) {R : Type*} [CommSemiring R] :
+    (m.map fun i ↦ (X : R⟦X⟧) ^ i).prod = X ^ m.sum := by
+  induction m using Multiset.induction_on with
+  | empty => simp
+  | cons a m ih => rw [Multiset.map_cons, Multiset.prod_cons, ih, Multiset.sum_cons, pow_add]
+
+/-- The product of the variables `xᵢ`, `i ∈ m`, is the monomial with exponents `count i m`. -/
+private theorem prod_map_mvX (m : Multiset ℕ) :
+    (m.map (MvPolynomial.X (R := ℤ))).prod = MvPolynomial.monomial (Multiset.toFinsupp m) 1 := by
+  induction m using Multiset.induction_on with
+  | empty => simp
+  | cons a m ih =>
+    rw [Multiset.map_cons, Multiset.prod_cons, ih, ← Multiset.singleton_add,
+      Multiset.toFinsupp_add, Multiset.toFinsupp_singleton, MvPolynomial.X,
+      MvPolynomial.monomial_mul_monomial, one_mul]
+
+/-- The product of `g` over a sum of multisets is the product of the partial products. -/
+private theorem prod_map_sum_list (L : List (Multiset ℕ)) {M : Type*} [CommMonoid M]
+    (g : ℕ → M) :
+    (L.sum.map g).prod = (L.map fun m ↦ (m.map g).prod).prod := by
+  induction L with
+  | nil => simp
+  | cons a L ih => rw [List.sum_cons, Multiset.map_add, Multiset.prod_add, ih, List.map_cons,
+      List.prod_cons]
+
+/-- The weight of a plane tree is the product of `w (deg⁺ v)` over its multiset of
+out-degrees. -/
+theorem weight_eq_prod_map {M : Type*} [CommMonoid M] (g : ℕ → M) :
+    ∀ t : PlaneTree, t.weight g = (t.outDegrees.map g).prod
+  | node cs => by
+    rw [weight_node, outDegrees_node, Multiset.map_cons, Multiset.prod_cons, prod_map_sum_list,
+      List.map_map]
+    congr 1
+    exact congrArg List.prod (List.map_congr_left fun c _ ↦ weight_eq_prod_map g c)
+
+/-- `∑_{i ∈ s} (1 - i) = |s| - ∑ s` in `ℤ`. -/
+private theorem sum_map_one_sub (s : Multiset ℕ) :
+    (s.map fun i : ℕ ↦ (1 : ℤ) - i).sum = s.card - s.sum := by
+  induction s using Multiset.induction_on with
+  | empty => simp
+  | cons a s ih =>
+    rw [Multiset.map_cons, Multiset.sum_cons, ih, Multiset.card_cons, Multiset.sum_cons]
+    push_cast
+    ring
+
 /-- **Plane trees with given out-degrees** (Stanley EC2, Theorem 5.3.10, p. 36, at `k = 1`).
 Let `s` be a multiset of natural numbers with `n` elements such that `∑_{i ∈ s} (1 - i) = 1`.
 The number of plane trees whose multiset of out-degrees is `s` (so that `nᵢ = count i s`
@@ -332,7 +399,56 @@ theorem natCast_mul_card_filter_outDegrees_eq (s : Multiset ℕ)
     (hs : (s.map fun i : ℕ ↦ (1 : ℤ) - i).sum = 1) :
     s.card * ((ofNumVertices s.card).filter fun t ↦ t.outDegrees = s).card =
       Nat.multinomial s.toFinset s.count := by
-  sorry
+  rw [sum_map_one_sub] at hs
+  have hsn : s.sum + 1 = s.card := by omega
+  set n := s.card with hn
+  have hn1 : 1 ≤ n := by omega
+  have hlt : ∀ i ∈ s, i < n := fun i hi ↦ by
+    have := Multiset.le_sum_of_mem hi
+    omega
+  set w : ℕ → MvPolynomial ℕ ℤ := MvPolynomial.X
+  have h := COMB.PowerSeries.natCast_mul_coeff_pow_of_eq_X_mul_subst
+    (constantCoeff_weightSeries w) (weightSeries_eq w) le_rfl hn1
+  set P : (MvPolynomial ℕ ℤ)⟦X⟧ := ∑ i ∈ range n, C (w i) * X ^ i
+  have htr : trunc n (mk w) = trunc n P := by
+    refine AddMonoidAlgebra.ext (Finsupp.ext fun j ↦ ?_)
+    rw [coeff_trunc, coeff_trunc]
+    simp only [P, map_sum, coeff_C_mul_X_pow, coeff_mk]
+    split_ifs with hj
+    · rw [sum_ite_eq, ite_eq_left (mem_range.mpr hj)]
+    · rfl
+  have hφ : coeff (n - 1) (mk w ^ n) = coeff (n - 1) (P ^ n) := by
+    have := congrArg (fun p : Polynomial (MvPolynomial ℕ ℤ) ↦ p.coeff (n - 1))
+      (COMB.PowerSeries.trunc_pow_eq_of_trunc_eq htr n)
+    simpa [coeff_trunc, show n - 1 < n by omega] using this
+  rw [pow_one, Nat.cast_one, one_mul, hφ, Finset.sum_pow] at h
+  have hC : ∀ m : Multiset ℕ, (m.map fun i ↦ C (w i)).prod = C ((m.map w).prod) := fun m ↦ by
+    rw [map_multiset_prod, Multiset.map_map]
+    rfl
+  have h2 := congrArg (fun p : MvPolynomial ℕ ℤ ↦ p.coeff (Multiset.toFinsupp s)) h
+  simp only [weightSeries, coeff_mk, mul_sum, map_sum, Multiset.prod_map_mul, prod_map_X_pow, hC,
+    weight_eq_prod_map, w, prod_map_mvX, MvPolynomial.coeff_sum, ← map_natCast C, ← mul_assoc,
+    ← map_mul, coeff_C_mul_X_pow, ← map_natCast MvPolynomial.C, MvPolynomial.coeff_C_mul,
+    MvPolynomial.coeff_monomial,
+    EmbeddingLike.apply_eq_iff_eq, mul_ite, mul_one, mul_zero] at h2
+  rw [← sum_filter, sum_const, nsmul_eq_mul] at h2
+  have hsym : Sym.mk s hn.symm ∈ (range n).sym n :=
+    mem_sym_iff.mpr fun i hi ↦ mem_range.mpr (hlt i hi)
+  rw [sum_eq_single_of_mem _ hsym fun x _ hx ↦ ?_] at h2
+  · dsimp only [Sym.mk] at h2
+    simp only [show n - 1 = s.sum by omega, ↓reduceIte, MvPolynomial.coeff_C_mul,
+      MvPolynomial.coeff_monomial, mul_one] at h2
+    rw [mul_comm] at h2
+    rw [Multiset.countPerms, Finsupp.multinomial_eq, Multiset.toFinsupp_support] at h2
+    exact_mod_cast h2
+  · split_ifs
+    · rw [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_monomial]
+      split_ifs with hh
+      · exact absurd (Sym.ext (Multiset.toFinsupp.injective hh)) hx
+      · rw [mul_zero]
+    · simp
+
+end OutDegrees
 
 end PlaneTree
 
