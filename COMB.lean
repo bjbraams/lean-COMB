@@ -1,6 +1,7 @@
 module -- shake: keep-all
 
 public import COMB.LagrangeInversion
+public import COMB.Catalan
 public import COMB.Partitions
 public import COMB.FormalSeries
 public import COMB.DFinite

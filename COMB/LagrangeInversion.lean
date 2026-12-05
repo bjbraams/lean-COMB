@@ -1,9 +1,16 @@
 module -- shake: keep-all
 
 public import COMB.LagrangeInversion.Basic
+public import COMB.LagrangeInversion.CycleLemma
+public import COMB.LagrangeInversion.Existence
+public import COMB.LagrangeInversion.General
+public import COMB.LagrangeInversion.Laurent
+public import COMB.LagrangeInversion.Multivariate
 
 /-! # Lagrange inversion
 
-The Lagrange inversion formula over a field, in its residue (Lagrange–Bürmann) form and in its
-classical form for the solution of `f = X φ(f)`.
+The solution of `f = X φ(f)` over a commutative ring; the Lagrange inversion formula in its
+residue (Lagrange–Bürmann) form over a field, in its two classical forms over commutative rings
+and `ℚ`-algebras, for integer powers and Laurent series; the multivariate Lagrange–Good formula;
+and the cycle lemma.
 -/
