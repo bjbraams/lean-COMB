@@ -7,6 +7,7 @@ module
 
 public import COMB.UmbralCalculus.Sheffer
 public import Mathlib.RingTheory.PowerSeries.Derivative
+import COMB.FormalSeries.Inverse
 import COMB.LagrangeInversion.General
 
 /-!

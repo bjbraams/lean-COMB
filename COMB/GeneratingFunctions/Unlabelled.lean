@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.PowerSeries.PiTopology
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.Instances.Rat
+import COMB.FormalSeries.Inverse
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.RingTheory.PowerSeries.Substitution
 import COMB.FormalSeries.Powers
@@ -220,20 +221,6 @@ theorem logOf_subst {f : ℚ⟦X⟧} (hf : constantCoeff f = 1) {b : ℚ⟦X⟧}
     logOf (f.subst b) = (logOf f).subst b := by
   have hf1 : HasSubst (f - 1) := HasSubst.of_constantCoeff_zero' (by simp [hf])
   rw [logOf_eq, logOf_eq, subst_comp_subst_apply hf1 hb, subst_sub hb, subst_one]
-
-open _root_.PowerSeries in
-/-- Substitution of a series without constant term commutes with inversion of a series with
-invertible constant coefficient. -/
-theorem subst_inv {f : ℚ⟦X⟧} (hf : constantCoeff f ≠ 0) {b : ℚ⟦X⟧} (hb : constantCoeff b = 0) :
-    (f⁻¹).subst b = (f.subst b)⁻¹ := by
-  have hs : HasSubst b := HasSubst.of_constantCoeff_zero' hb
-  have h := congrArg (subst b) (PowerSeries.inv_mul_cancel _ hf)
-  rw [subst_mul hs, subst_one] at h
-  refine (eq_inv_iff_mul_eq_one ?_).2 h
-  rw [← coeff_zero_eq_constantCoeff_apply, coeff_subst' hs, finsum_eq_single _ 0]
-  · simpa using hf
-  · intro t ht
-    rw [coeff_zero_eq_constantCoeff_apply, map_pow, hb, zero_pow ht, smul_zero]
 
 open _root_.PowerSeries in
 /-- `log (1 - x)⁻¹ = ∑_{n ≥ 1} xⁿ / n`. -/

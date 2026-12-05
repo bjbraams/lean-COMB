@@ -9,6 +9,7 @@ public import COMB.UmbralCalculus.BinomialType
 public import COMB.Euler.Basic
 public import Mathlib.NumberTheory.BernoulliPolynomials
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
+import COMB.FormalSeries.Inverse
 import TauCeti.RingTheory.Polynomial.Hermite.Derivative
 
 /-!
@@ -124,13 +125,6 @@ theorem PowerSeries.inv_inv {σ : K⟦X⟧} (hσ : constantCoeff σ ≠ 0) : σ�
   rw [_root_.PowerSeries.inv_eq_iff_mul_eq_one (by
       rw [PowerSeries.constantCoeff_inv]; exact inv_ne_zero hσ),
     _root_.PowerSeries.mul_inv_cancel σ hσ]
-
-omit [CharZero K] in
-/-- `σ⁻¹(ψ) = σ(ψ)⁻¹` for `σ(0) ≠ 0` and `ψ(0) = 0`. -/
-theorem PowerSeries.subst_inv {σ ψ : K⟦X⟧} (hσ : constantCoeff σ ≠ 0) (hφ : constantCoeff ψ = 0) :
-    σ⁻¹.subst ψ = (σ.subst ψ)⁻¹ := by
-  rw [PowerSeries.eq_inv_iff_mul_eq_one (by rwa [PowerSeries.constantCoeff_subst_eq hφ]),
-    mul_comm, PowerSeries.subst_mul_subst_eq_one hφ (PowerSeries.mul_inv_cancel σ hσ)]
 
 /-- **Generating function of `S⁻¹ pₙ`.** Let `(pₙ)` be the basic sequence of the delta operator
 `f(D)` and `σ(0) ≠ 0`. Then `sₙ = σ(D)⁻¹ pₙ` has generating function
