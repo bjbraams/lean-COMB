@@ -5,6 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
+public import COMB.GeneratingFunctions.Necklace
 public import Mathlib.Data.List.Cycle
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.RingTheory.PowerSeries.Log
@@ -15,6 +16,8 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.Instances.Rat
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.RingTheory.PowerSeries.Substitution
+import COMB.FormalSeries.Powers
+import TauCeti.RingTheory.PowerSeries.Log
 
 /-!
 # Unlabelled combinatorial classes
@@ -57,6 +60,18 @@ The product forms are proved coefficientwise: the coefficient of `x^d` only invo
 many objects of size at most `d`, and over these the coefficient of `x^d` in
 `∏_t (1 + x^{|t|})` counts subsets and in `∏_t (1 - x^{|t|})⁻¹` counts multisets of total
 size `d` (through Mathlib's `PowerSeries.coeff_prod` and `Finset.finsuppAntidiag`).
+
+The exponential forms follow from `COMB.PowerSeries.hasProd_pow_subst_X_pow`: for `f` with
+constant coefficient one, the partial products of `∏_{n ≥ 1} f(xⁿ)^{aₙ}` are exponentials of
+finite sums, since the formal logarithm turns products into sums and commutes with `x ↦ xⁿ`, and
+these finite sums agree with `∑_{k ≥ 1} [xᵏ] log f · A(xᵏ)` below degree `d + 1`. This uses
+TauCeti's formal logarithm API (`PowerSeries.logOf_mul`, `PowerSeries.logOf_prod`,
+`PowerSeries.logOf_inj`, `PowerSeries.logOf_subst_exp`, `PowerSeries.subst_exp_logOf`,
+`PowerSeries.logOf_one_sub_C_mul_X` in `TauCeti.RingTheory.PowerSeries.Log`).
+
+The cycle construction is counted by Burnside's lemma for the rotation action of `ZMod n` on
+sequences of length `n` (`COMB.Necklace.card_necklaces_mul_eq_sum_totient`), and the resulting
+double sum over `k ∣ n` is reindexed by `n = k t` (`COMB.PowerSeries.sum_necklace_reindex`).
 
 ## References
 
@@ -198,6 +213,266 @@ theorem coeff_prod_one_add_X_pow {α : Type*} (T : Finset α) (w : α → ℕ) (
   rw [sum_boole]
   simp_rw [eq_comm]
 
+open _root_.PowerSeries in
+/-- The formal logarithm commutes with substitution of a series without constant term, for a
+series with constant coefficient one. -/
+theorem logOf_subst {f : ℚ⟦X⟧} (hf : constantCoeff f = 1) {b : ℚ⟦X⟧} (hb : HasSubst b) :
+    logOf (f.subst b) = (logOf f).subst b := by
+  have hf1 : HasSubst (f - 1) := HasSubst.of_constantCoeff_zero' (by simp [hf])
+  rw [logOf_eq, logOf_eq, subst_comp_subst_apply hf1 hb, subst_sub hb, subst_one]
+
+open _root_.PowerSeries in
+/-- Substitution of a series without constant term commutes with inversion of a series with
+invertible constant coefficient. -/
+theorem subst_inv {f : ℚ⟦X⟧} (hf : constantCoeff f ≠ 0) {b : ℚ⟦X⟧} (hb : constantCoeff b = 0) :
+    (f⁻¹).subst b = (f.subst b)⁻¹ := by
+  have hs : HasSubst b := HasSubst.of_constantCoeff_zero' hb
+  have h := congrArg (subst b) (PowerSeries.inv_mul_cancel _ hf)
+  rw [subst_mul hs, subst_one] at h
+  refine (eq_inv_iff_mul_eq_one ?_).2 h
+  rw [← coeff_zero_eq_constantCoeff_apply, coeff_subst' hs, finsum_eq_single _ 0]
+  · simpa using hf
+  · intro t ht
+    rw [coeff_zero_eq_constantCoeff_apply, map_pow, hb, zero_pow ht, smul_zero]
+
+open _root_.PowerSeries in
+/-- `log (1 - x)⁻¹ = ∑_{n ≥ 1} xⁿ / n`. -/
+theorem logOf_inv_one_sub_X : logOf ((1 - X : ℚ⟦X⟧)⁻¹) = mk fun n => (n : ℚ)⁻¹ := by
+  have hc : constantCoeff (1 - X : ℚ⟦X⟧) ≠ 0 := by simp
+  have h := logOf_mul (by simp : constantCoeff ((1 - X : ℚ⟦X⟧)⁻¹) = 1)
+    (by simp : constantCoeff (1 - X : ℚ⟦X⟧) = 1)
+  have h1 := logOf_one_sub_C_mul_X (1 : ℚ)
+  rw [map_one, one_mul] at h1
+  rw [PowerSeries.inv_mul_cancel _ hc, logOf_one, eq_comm, ← eq_neg_iff_add_eq_zero, h1] at h
+  rw [h]
+  ext n
+  simp
+
+open _root_.PowerSeries in
+/-- The formal logarithm commutes with the substitution `x ↦ x^m`, `m ≥ 1`, for a series with
+constant coefficient one. -/
+theorem logOf_subst_X_pow {f : ℚ⟦X⟧} (hf : constantCoeff f = 1) {m : ℕ} (hm : m ≠ 0) :
+    logOf (f.subst (X ^ m : ℚ⟦X⟧)) = (logOf f).subst (X ^ m : ℚ⟦X⟧) :=
+  logOf_subst hf (HasSubst.X_pow hm)
+
+open _root_.PowerSeries in
+/-- If `f` has constant coefficient one, then `f(x^m) ≡ 1` modulo `x^m`. -/
+theorem X_pow_dvd_subst_X_pow_sub_one {f : ℚ⟦X⟧} (hf : constantCoeff f = 1) {m : ℕ}
+    (hm : m ≠ 0) : X ^ m ∣ f.subst (X ^ m : ℚ⟦X⟧) - 1 := by
+  have hs : HasSubst (X ^ m : ℚ⟦X⟧) := HasSubst.X_pow hm
+  obtain ⟨q, hq⟩ := X_dvd_iff.2 (show constantCoeff (f - 1) = 0 by simp [hf])
+  refine ⟨q.subst (X ^ m : ℚ⟦X⟧), ?_⟩
+  rw [← subst_one (R := ℚ) (X ^ m : ℚ⟦X⟧), ← subst_sub hs, hq, subst_mul hs, subst_X hs]
+
+open _root_.PowerSeries in
+/-- `exp (a + b) = exp a · exp b` for power series `a`, `b` without constant term. -/
+theorem subst_exp_add {a b : ℚ⟦X⟧} (ha : constantCoeff a = 0) (hb : constantCoeff b = 0) :
+    (exp ℚ).subst (a + b) = (exp ℚ).subst a * (exp ℚ).subst b := by
+  rw [← logOf_inj (constantCoeff_subst_exp (by simp [ha, hb]))
+    (by simp [constantCoeff_subst_exp ha, constantCoeff_subst_exp hb]),
+    logOf_mul (constantCoeff_subst_exp ha) (constantCoeff_subst_exp hb), logOf_subst_exp ha,
+    logOf_subst_exp hb, logOf_subst_exp (by simp [ha, hb])]
+
+open _root_.PowerSeries in
+/-- If `x^n ∣ g` with `n ≥ 1`, then `exp g ≡ 1` modulo `x^n`. -/
+theorem X_pow_dvd_subst_exp_sub_one {g : ℚ⟦X⟧} {n : ℕ} (hn : n ≠ 0) (hg : X ^ n ∣ g) :
+    X ^ n ∣ (exp ℚ).subst g - 1 := by
+  have hg0 : constantCoeff g = 0 := by
+    obtain ⟨q, rfl⟩ := hg
+    simp [zero_pow hn]
+  have hs : HasSubst g := HasSubst.of_constantCoeff_zero' hg0
+  obtain ⟨q, hq⟩ := X_dvd_iff.2 (show constantCoeff (exp ℚ - 1) = 0 by simp)
+  rw [← subst_one (R := ℚ) g, ← subst_sub hs, hq, subst_mul hs, subst_X hs]
+  exact dvd_mul_of_dvd_left hg _
+
+/-- For `0 < i ≤ d`, a sum over `n < d` restricted to `n + 1 ∣ i` is the sum over the divisors
+of `i`. -/
+theorem sum_range_ite_dvd_eq_sum_divisors (F : ℕ → ℚ) {i d : ℕ} (hi : i ≠ 0) (hid : i ≤ d) :
+    ∑ n ∈ range d, (if n + 1 ∣ i then F (n + 1) else 0) = ∑ p ∈ i.divisors, F p := by
+  rw [← sum_filter, ← sum_image (g := fun n => n + 1) (fun _ _ _ _ h => by simpa using h)]
+  refine sum_congr (ext fun p => ?_) fun _ _ => rfl
+  simp only [mem_image, mem_filter, mem_range, Nat.mem_divisors]
+  constructor
+  · rintro ⟨n, ⟨-, h⟩, rfl⟩
+    exact ⟨h, hi⟩
+  · rintro ⟨h, -⟩
+    have := Nat.le_of_dvd (Nat.pos_of_ne_zero hi) h
+    have := Nat.pos_of_dvd_of_pos h (Nat.pos_of_ne_zero hi)
+    exact ⟨p - 1, ⟨by omega, by rwa [Nat.sub_add_cancel this]⟩, by omega⟩
+
+
+/-- The involution `p ↦ i / p` of the divisors of `i` in a Dirichlet-convolution sum. -/
+theorem sum_divisors_mul_div_comm (u v : ℕ → ℚ) (i : ℕ) :
+    ∑ p ∈ i.divisors, u p * v (i / p) = ∑ p ∈ i.divisors, u (i / p) * v p := by
+  rw [← Nat.sum_div_divisors i]
+  refine sum_congr rfl fun p hp => ?_
+  rw [Nat.mem_divisors] at hp
+  rw [Nat.div_div_self hp.1 hp.2]
+
+open _root_.PowerSeries in
+/-- For `a` without constant term, `∑_{k ≥ 1} g_k a(x^k)` converges coefficientwise, and its
+coefficient of `x^i` is `∑_{p ∣ i} a_p g_{i/p}`. -/
+theorem hasSum_smul_subst_X_pow {g a : ℚ⟦X⟧} (ha : constantCoeff a = 0) :
+    HasSum (fun k : ℕ => coeff (k + 1) g • a.subst (X ^ (k + 1) : ℚ⟦X⟧))
+      (mk fun i => ∑ p ∈ i.divisors, coeff p a * coeff (i / p) g) := by
+  rw [WithPiTopology.hasSum_iff_hasSum_coeff]
+  intro i
+  rw [coeff_mk]
+  rcases eq_or_ne i 0 with rfl | hi
+  · simp [ha]
+  have hsum : ∑ p ∈ i.divisors, coeff p a * coeff (i / p) g =
+      ∑ k ∈ range i, coeff i (coeff (k + 1) g • a.subst (X ^ (k + 1) : ℚ⟦X⟧)) := by
+    simp only [coeff_smul, coeff_subst_X_pow (Nat.succ_ne_zero _), Algebra.algebraMap_self,
+      RingHom.id_apply, smul_eq_mul, mul_ite, mul_zero]
+    rw [sum_range_ite_dvd_eq_sum_divisors (fun p => coeff p g * coeff (i / p) a) hi le_rfl,
+      sum_divisors_mul_div_comm (fun p => coeff p g) (fun p => coeff p a)]
+    exact sum_congr rfl fun _ _ => mul_comm _ _
+  rw [hsum]
+  refine hasSum_sum_of_ne_finset_zero fun k hk => ?_
+  rw [mem_range, not_lt] at hk
+  rw [coeff_smul, coeff_subst_X_pow k.succ_ne_zero, ite_eq_right fun h => absurd ?_ hi, smul_zero]
+  exact Nat.eq_zero_of_dvd_of_lt h (by omega)
+
+open _root_.PowerSeries in
+/-- **Exponential form of an Euler-type product.** If `f` has constant coefficient one,
+`log f = ∑ gₖ xᵏ` and `eₙ` are natural numbers with `e₀ = 0`, then
+`∏_{n ≥ 1} f(xⁿ)^{eₙ} = exp (∑_{k ≥ 1} gₖ E(xᵏ))` with `E = ∑ eₙ xⁿ`, the product converging
+coefficientwise. -/
+theorem hasProd_pow_subst_X_pow {f : ℚ⟦X⟧} (hf : constantCoeff f = 1) (e : ℕ → ℕ)
+    (he : e 0 = 0) :
+    HasProd (fun n : ℕ => (f.subst (X ^ (n + 1) : ℚ⟦X⟧)) ^ e (n + 1))
+      ((exp ℚ).subst (∑' k : ℕ, coeff (k + 1) (logOf f) •
+        (mk fun n => (e n : ℚ)).subst (X ^ (k + 1) : ℚ⟦X⟧))) := by
+  set g := logOf f
+  set a : ℚ⟦X⟧ := mk fun n => (e n : ℚ) with ha_def
+  have hg : constantCoeff g = 0 := constantCoeff_logOf hf
+  have ha : constantCoeff a = 0 := by simp [ha_def, he]
+  rw [(hasSum_smul_subst_X_pow (g := g) ha).tsum_eq]
+  set T : ℚ⟦X⟧ := mk fun i => ∑ p ∈ i.divisors, coeff p a * coeff (i / p) g
+  have hF : ∀ n, X ^ (n + 1) ∣ f.subst (X ^ (n + 1) : ℚ⟦X⟧) - 1 := fun n =>
+    X_pow_dvd_subst_X_pow_sub_one hf n.succ_ne_zero
+  have hF1 : ∀ n, constantCoeff (f.subst (X ^ (n + 1) : ℚ⟦X⟧)) = 1 := fun n => by
+    have := (dvd_pow_self X n.succ_ne_zero).trans (hF n)
+    rwa [X_dvd_iff, map_sub, map_one, sub_eq_zero] at this
+  refine PowerSeries.hasProd_of_coeff (fun n => ?_) fun d => ?_
+  · have := sub_dvd_pow_sub_pow (f.subst (X ^ (n + 1) : ℚ⟦X⟧)) 1 (e (n + 1))
+    rw [one_pow] at this
+    exact (hF n).trans this
+  · set Sd := ∑ n ∈ range d, (e (n + 1) : ℚ) • g.subst (X ^ (n + 1) : ℚ⟦X⟧)
+    have hSd0 : constantCoeff Sd = 0 := by
+      simp [Sd, map_sum, constantCoeff_subst_X_pow, hg]
+    have hP : ∏ n ∈ range d, (f.subst (X ^ (n + 1) : ℚ⟦X⟧)) ^ e (n + 1) =
+        (exp ℚ).subst Sd := by
+      rw [← logOf_inj (by rw [map_prod]; exact prod_eq_one fun n _ => by rw [map_pow, hF1, one_pow])
+        (constantCoeff_subst_exp hSd0), logOf_subst_exp hSd0,
+        logOf_prod (fun n _ => by rw [map_pow, hF1, one_pow])]
+      refine sum_congr rfl fun n _ => ?_
+      rw [logOf_pow (hF1 n), logOf_subst_X_pow hf n.succ_ne_zero, Nat.cast_smul_eq_nsmul]
+    have hdiv : X ^ (d + 1) ∣ T - Sd := by
+      rw [X_pow_dvd_iff]
+      intro i hi
+      rw [map_sub, sub_eq_zero, coeff_mk, map_sum]
+      simp only [coeff_smul, coeff_subst_X_pow (Nat.succ_ne_zero _), Algebra.algebraMap_self,
+        RingHom.id_apply, smul_eq_mul, mul_ite, mul_zero]
+      rcases eq_or_ne i 0 with rfl | hi0
+      · simp [hg]
+      rw [sum_range_ite_dvd_eq_sum_divisors (fun p => (e p : ℚ) * coeff (i / p) g) hi0
+        (by omega)]
+      simp [ha_def]
+    have hT0 : constantCoeff T = 0 := by simp [T]
+    rw [hP, ← sub_add_cancel T Sd, subst_exp_add (by simp [hT0, hSd0]) hSd0, mul_comm,
+      coeff_mul_eq_of_X_pow_dvd_sub_one (X_pow_dvd_subst_exp_sub_one d.succ_ne_zero hdiv)]
+
+open _root_.PowerSeries in
+/-- For `a` without constant term, the coefficient of `xᵖ` in `log (1 - a)⁻¹ = ∑_{t ≥ 1} aᵗ / t`
+is `∑_{t ≤ p} [xᵖ] aᵗ / t`. -/
+theorem coeff_logOf_inv_one_sub {a : ℚ⟦X⟧} (ha : constantCoeff a = 0) (p : ℕ) :
+    coeff p (logOf (1 - a)⁻¹) = ∑ t ∈ range (p + 1), (t : ℚ)⁻¹ * coeff p (a ^ t) := by
+  have hs : HasSubst a := HasSubst.of_constantCoeff_zero' ha
+  have h : (1 - a)⁻¹ = ((1 - X : ℚ⟦X⟧)⁻¹).subst a := by
+    rw [subst_inv (by simp) ha, subst_sub hs, subst_one, subst_X hs]
+  obtain ⟨q, hq⟩ := X_dvd_iff.2 ha
+  rw [h, logOf_subst (by simp) hs, logOf_inv_one_sub_X, coeff_subst' hs,
+    finsum_eq_sum_of_support_subset _ (s := range (p + 1)) fun t ht => ?_]
+  · simp [smul_eq_mul]
+  · rw [Function.mem_support] at ht
+    rw [mem_coe, mem_range]
+    by_contra h
+    refine ht ?_
+    rw [hq, mul_pow, coeff_X_pow_mul', ite_eq_right_iff.2 fun h' => absurd h' (by omega),
+      smul_zero]
+
+/-- Reindexing of the double sum in the cycle construction by `n = k t`:
+`∑_{n ≤ i} n⁻¹ ∑_{k ∣ n, k ∣ i} φ(k) L(n / k, i / k)` equals
+`∑_{k ∣ i} ∑_{t ≤ i / k} φ(k) / k · L(t, i / k) / t`. -/
+theorem sum_necklace_reindex (L : ℕ → ℕ → ℚ) (i : ℕ) :
+    ∑ m ∈ range i, ((m + 1 : ℕ) : ℚ)⁻¹ * ∑ k ∈ (m + 1).divisors,
+      (Nat.totient k : ℚ) * (if k ∣ i then L ((m + 1) / k) (i / k) else 0) =
+    ∑ k ∈ i.divisors, ∑ t ∈ range (i / k + 1),
+      (Nat.totient k : ℚ) / k * ((t : ℚ)⁻¹ * L t (i / k)) := by
+  simp_rw [mul_sum]
+  rw [sum_sigma', sum_sigma', eq_comm]
+  have hcalc : ∀ k t : ℕ, 0 < k → 0 < t → k ∣ i →
+      (Nat.totient k : ℚ) / k * ((t : ℚ)⁻¹ * L t (i / k)) =
+        ((k * t - 1 + 1 : ℕ) : ℚ)⁻¹ * ((Nat.totient k : ℚ) *
+          (if k ∣ i then L ((k * t - 1 + 1) / k) (i / k) else 0)) := fun k t hk ht hki => by
+    have h1 : 1 ≤ k * t := Nat.one_le_iff_ne_zero.2 (mul_ne_zero hk.ne' ht.ne')
+    rw [Nat.sub_add_cancel h1, Nat.mul_div_cancel_left t hk,
+      ite_eq_left_iff.2 fun h => absurd hki h,
+      Nat.cast_mul]
+    ring
+  have key : ∀ x ∈ i.divisors.sigma fun k => range (i / k + 1),
+      (Nat.totient x.1 : ℚ) / x.1 * ((x.2 : ℚ)⁻¹ * L x.2 (i / x.1)) ≠ 0 →
+        0 < x.1 ∧ 0 < x.2 ∧ x.1 * x.2 ≤ i ∧ x.1 ∣ i := by
+    rintro ⟨k, t⟩ hx hne
+    rw [mem_sigma, Nat.mem_divisors, mem_range] at hx
+    dsimp only at hx hne ⊢
+    have ht : t ≠ 0 := by
+      rintro rfl
+      simp at hne
+    have hk : 0 < k := Nat.pos_of_dvd_of_pos hx.1.1 (Nat.pos_of_ne_zero hx.1.2)
+    exact ⟨hk, Nat.pos_of_ne_zero ht,
+      (Nat.mul_le_mul_left k (by omega : t ≤ i / k)).trans (Nat.mul_div_le i k), hx.1.1⟩
+  refine sum_bij_ne_zero (fun x _ _ => ⟨x.1 * x.2 - 1, x.1⟩) (fun x hx hne => ?_)
+    (fun x hx hne y hy hne' h => ?_) (fun y hy hne => ?_) fun x hx hne => ?_
+  · obtain ⟨hk, ht, hkt, -⟩ := key x hx hne
+    obtain ⟨k, t⟩ := x
+    dsimp only at hk ht hkt ⊢
+    have h1 : 1 ≤ k * t := Nat.one_le_iff_ne_zero.2 (mul_ne_zero hk.ne' ht.ne')
+    rw [mem_sigma, mem_range, Nat.mem_divisors]
+    dsimp only
+    rw [Nat.sub_add_cancel h1]
+    exact ⟨by omega, dvd_mul_right _ _, by omega⟩
+  · obtain ⟨hk, ht, -, -⟩ := key x hx hne
+    obtain ⟨hk', ht', -, -⟩ := key y hy hne'
+    obtain ⟨k, t⟩ := x
+    obtain ⟨k', t'⟩ := y
+    simp only [Sigma.mk.injEq, heq_eq_eq] at h
+    obtain ⟨h1, rfl⟩ := h
+    dsimp only at hk ht hk' ht' ⊢
+    have h1' : k * t = k * t' := by
+      have := Nat.one_le_iff_ne_zero.2 (mul_ne_zero hk.ne' ht.ne')
+      have := Nat.one_le_iff_ne_zero.2 (mul_ne_zero hk.ne' ht'.ne')
+      omega
+    rw [Nat.eq_of_mul_eq_mul_left hk h1']
+  · obtain ⟨m, k⟩ := y
+    rw [mem_sigma, mem_range, Nat.mem_divisors] at hy
+    dsimp only at hy hne ⊢
+    have hki : k ∣ i := by
+      by_contra h
+      simp [h] at hne
+    have hk : 0 < k := Nat.pos_of_dvd_of_pos hy.2.1 m.succ_pos
+    have ht : 0 < (m + 1) / k := Nat.div_pos (Nat.le_of_dvd m.succ_pos hy.2.1) hk
+    have hm : k * ((m + 1) / k) - 1 = m := by rw [Nat.mul_div_cancel' hy.2.1]; omega
+    refine ⟨⟨k, (m + 1) / k⟩, ?_, ?_, ?_⟩
+    · rw [mem_sigma, Nat.mem_divisors, mem_range]
+      exact ⟨⟨hki, by omega⟩, Nat.lt_succ_of_le (Nat.div_le_div_right (by omega))⟩
+    · rw [hcalc k _ hk ht hki, hm]
+      exact hne
+    · simp only [hm]
+  · obtain ⟨hk, ht, -, hki⟩ := key x hx hne
+    exact hcalc x.1 x.2 hk ht hki
+
 end PowerSeries
 
 /-- A combinatorial class: a type of objects together with a size function. -/
@@ -241,6 +516,16 @@ cycle is the sum of the sizes of its entries. -/
   ⟨{c : Cycle A.carrier // c ≠ Cycle.nil}, fun c => (c.1.toMultiset.map A.size).sum⟩
 
 variable {A}
+
+/-- The ordinary generating function as the power series of the counting sequence. -/
+theorem ogf_eq_mk : A.ogf = PowerSeries.mk fun n => (A.count n : ℚ) := by
+  ext n
+  simp
+
+/-- A class with no object of size `0` has `a₀ = 0`. -/
+theorem count_zero (h0 : ∀ a, A.size a ≠ 0) : A.count 0 = 0 := by
+  rw [count, Nat.card_eq_zero]
+  exact Or.inl ⟨fun a => h0 a.1 a.2⟩
 
 /-- Pairs `(a, b)` of total size `f a + g b = n`, split by the size of the first component: if
 the sets of pairs with `f a = j` and `g b = n - j` are finite for `j ≤ n`, then the pairs of total
@@ -402,6 +687,7 @@ theorem hasProd_ogf_mset (hA : ∀ n, Finite {a : A.carrier // A.size a = n})
       A.size d h0 fun a ha => by rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq]; exact ha).symm
 
 
+open _root_.PowerSeries in
 /-- **Multiset construction, exponential form.** For a class with finitely many objects of each
 size and no object of size `0`, the ordinary generating function of the multiset construction is
 `exp (∑_{k ≥ 1} A(xᵏ) / k)`. -/
@@ -409,7 +695,17 @@ theorem ogf_mset_eq_exp (hA : ∀ n, Finite {a : A.carrier // A.size a = n})
     (h0 : ∀ a, A.size a ≠ 0) :
     A.mset.ogf = (PowerSeries.exp ℚ).subst
       (∑' k : ℕ, ((k + 1 : ℚ)⁻¹) • A.ogf.subst (PowerSeries.X ^ (k + 1) : ℚ⟦X⟧)) := by
-  sorry
+  have hf : constantCoeff ((1 - X : ℚ⟦X⟧)⁻¹) = 1 := by simp
+  have hlog : ∀ k : ℕ, coeff (k + 1) (logOf (1 - X : ℚ⟦X⟧)⁻¹) = (k + 1 : ℚ)⁻¹ := fun k => by
+    simp [COMB.PowerSeries.logOf_inv_one_sub_X]
+  have hsub : ∀ n : ℕ, ((1 - X : ℚ⟦X⟧)⁻¹).subst (X ^ (n + 1) : ℚ⟦X⟧) =
+      (1 - X ^ (n + 1) : ℚ⟦X⟧)⁻¹ := fun n => by
+    have hs : HasSubst (X ^ (n + 1) : ℚ⟦X⟧) := HasSubst.X_pow n.succ_ne_zero
+    rw [COMB.PowerSeries.subst_inv (by simp) (by simp), subst_sub hs, subst_one, subst_X hs]
+  have := COMB.PowerSeries.hasProd_pow_subst_X_pow hf A.count (count_zero h0)
+  simp_rw [hsub, hlog] at this
+  rw [← ogf_eq_mk] at this
+  exact (hasProd_ogf_mset hA h0).unique this
 
 /-- **Powerset construction, product form.** For a class with finitely many objects of each size
 and no object of size `0`, the ordinary generating function of the powerset construction is
@@ -425,6 +721,7 @@ theorem hasProd_ogf_pset (hA : ∀ n, Finite {a : A.carrier // A.size a = n})
       PowerSeries.coeff_prod_one_add_X_pow, coeff_ogf, count_pset_eq_card_filter hA]
 
 
+open _root_.PowerSeries in
 /-- **Powerset construction, exponential form.** For a class with finitely many objects of each
 size and no object of size `0`, the ordinary generating function of the powerset construction is
 `exp (∑_{k ≥ 1} (-1)^{k-1} A(xᵏ) / k)`. -/
@@ -432,15 +729,132 @@ theorem ogf_pset_eq_exp (hA : ∀ n, Finite {a : A.carrier // A.size a = n})
     (h0 : ∀ a, A.size a ≠ 0) :
     A.pset.ogf = (PowerSeries.exp ℚ).subst
       (∑' k : ℕ, ((-1 : ℚ) ^ k / (k + 1)) • A.ogf.subst (PowerSeries.X ^ (k + 1) : ℚ⟦X⟧)) := by
-  sorry
+  have hf : constantCoeff (1 + X : ℚ⟦X⟧) = 1 := by simp
+  have hlog : ∀ k : ℕ, coeff (k + 1) (logOf (1 + X : ℚ⟦X⟧)) = (-1 : ℚ) ^ k / (k + 1) :=
+    fun k => by
+      rw [logOf_one_add_X, coeff_log]
+      simp [pow_succ]
+  have hsub : ∀ n : ℕ, (1 + X : ℚ⟦X⟧).subst (X ^ (n + 1) : ℚ⟦X⟧) = 1 + X ^ (n + 1) :=
+    fun n => by
+      have hs : HasSubst (X ^ (n + 1) : ℚ⟦X⟧) := HasSubst.X_pow n.succ_ne_zero
+      rw [subst_add hs, subst_one, subst_X hs]
+  have := COMB.PowerSeries.hasProd_pow_subst_X_pow hf A.count (count_zero h0)
+  simp_rw [hsub, hlog] at this
+  rw [← ogf_eq_mk] at this
+  exact (hasProd_ogf_pset hA h0).unique this
 
+/-- For a class with finitely many objects of each size, there are finitely many sequences
+`Fin t → A` of total size `s`, and their number is the coefficient of `xˢ` in `A(x)ᵗ`. -/
+theorem finite_and_seqCount (hA : ∀ n, Finite {a : A.carrier // A.size a = n}) (t s : ℕ) :
+    Finite {h : Fin t → A.carrier // ∑ i, A.size (h i) = s} ∧
+      (Necklace.seqCount A.size t s : ℚ) = PowerSeries.coeff s (A.ogf ^ t) := by
+  induction t generalizing s with
+  | zero =>
+    refine ⟨inferInstance, ?_⟩
+    rw [Necklace.seqCount_def, pow_zero, PowerSeries.coeff_one]
+    split_ifs with hs
+    · subst hs
+      rw [Nat.cast_eq_one, Nat.card_eq_one_iff_unique]
+      exact ⟨⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩, ⟨⟨isEmptyElim, by simp⟩⟩⟩
+    · have : IsEmpty {h : Fin 0 → A.carrier // ∑ i, A.size (h i) = s} :=
+        ⟨fun h => hs (by simpa using h.2.symm)⟩
+      rw [Nat.card_of_isEmpty, Nat.cast_zero]
+  | succ t ih =>
+    have e : {h : Fin (t + 1) → A.carrier // ∑ i, A.size (h i) = s} ≃
+        {p : A.carrier × (Fin t → A.carrier) // A.size p.1 + ∑ i, A.size (p.2 i) = s} :=
+      (Fin.consEquiv fun _ => A.carrier).symm.subtypeEquiv fun h => by
+        simp [Fin.sum_univ_succ, Fin.consEquiv, Fin.tail]
+    obtain ⟨hfin, hcard⟩ := finite_and_card_subtype_add_eq A.size
+      (fun g : Fin t → A.carrier => ∑ i, A.size (g i)) s fun j _ => by
+        have := hA j
+        have := (ih (s - j)).1
+        infer_instance
+    refine ⟨Finite.of_equiv _ e.symm, ?_⟩
+    rw [Necklace.seqCount_def, Nat.card_congr e, hcard, pow_succ', PowerSeries.coeff_mul,
+      Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    push_cast
+    refine sum_congr rfl fun j _ => ?_
+    rw [coeff_ogf, ← (ih (s - j)).2, Necklace.seqCount_def]
+    rfl
+
+/-- If no object has size `0`, the length of a cycle is at most its size. -/
+theorem length_le_sum (h0 : ∀ a, A.size a ≠ 0) (c : Cycle A.carrier) :
+    c.length ≤ (c.toMultiset.map A.size).sum := by
+  induction c using Quotient.inductionOn with
+  | h l =>
+    have := List.length_le_sum_of_one_le (l.map A.size) fun i hi => by
+      obtain ⟨a, -, rfl⟩ := List.mem_map.1 hi
+      exact Nat.one_le_iff_ne_zero.2 (h0 a)
+    simpa using this
+
+/-- If no object has size `0`, the cycles of size `d` are the necklaces of length `m + 1 ≤ d`
+and weight `d`. -/
+theorem count_cyc_eq (hA : ∀ n, Finite {a : A.carrier // A.size a = n})
+    (h0 : ∀ a, A.size a ≠ 0) (d : ℕ) :
+    A.cyc.count d = ∑ m ∈ range d, Nat.card (Necklace.Necklaces A.size (m + 1) d) := by
+  have hpos : ∀ c : Cycle A.carrier, c ≠ Cycle.nil → c.length ≠ 0 := fun c => by
+    induction c using Quotient.inductionOn with
+    | h l => simp
+  let X := {c : A.cyc.carrier // A.cyc.size c = d}
+  have hX : ∀ x : X, 1 ≤ x.1.1.length ∧ x.1.1.length ≤ d := fun x =>
+    ⟨Nat.one_le_iff_ne_zero.2 (hpos _ x.1.2), (length_le_sum h0 x.1.1).trans_eq x.2⟩
+  let f : X → Fin d := fun x => ⟨x.1.1.length - 1, by have := hX x; omega⟩
+  have e : ∀ j : Fin d, {x : X // f x = j} ≃ Necklace.Necklaces A.size (j + 1) d := fun j =>
+    { toFun := fun x => ⟨x.1.1.1, by
+          have h1 := hX x.1
+          have h2 := congrArg Fin.val x.2
+          simp only [f] at h2
+          omega, x.1.2⟩
+      invFun := fun c => ⟨⟨⟨c.1, fun h => by simpa [h] using c.2.1⟩, c.2.2⟩,
+        Fin.ext (by simp only [f, c.2.1]; omega)⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  have := fun j : Fin d => Necklace.finite_necklaces A.size hA j d
+  have : ∀ j : Fin d, Finite {x : X // f x = j} := fun j => Finite.of_equiv _ (e j).symm
+  rw [count, Nat.card_congr (Equiv.sigmaFiberEquiv f).symm, Nat.card_sigma]
+  simp_rw [Nat.card_congr (e _)]
+  exact Fin.sum_univ_eq_sum_range (fun m => Nat.card (Necklace.Necklaces A.size (m + 1) d)) d
+
+open _root_.PowerSeries in
 /-- **Cycle construction.** For a class with finitely many objects of each size and no object of
 size `0`, the ordinary generating function of the cycle construction is
 `∑_{k ≥ 1} φ(k) / k · log (1 - A(xᵏ))⁻¹`, with Euler's totient `φ`. -/
 theorem ogf_cyc (hA : ∀ n, Finite {a : A.carrier // A.size a = n}) (h0 : ∀ a, A.size a ≠ 0) :
     A.cyc.ogf = ∑' k : ℕ, ((Nat.totient (k + 1) : ℚ) / (k + 1)) •
       PowerSeries.logOf (1 - A.ogf.subst (PowerSeries.X ^ (k + 1) : ℚ⟦X⟧))⁻¹ := by
-  sorry
+  have ha : constantCoeff A.ogf = 0 := by
+    rw [← coeff_zero_eq_constantCoeff_apply, coeff_ogf, count_zero h0, Nat.cast_zero]
+  have hc : constantCoeff (1 - A.ogf) ≠ 0 := by simp [ha]
+  set ℓ := logOf (1 - A.ogf)⁻¹
+  set g : ℚ⟦X⟧ := PowerSeries.mk fun n => (Nat.totient n : ℚ) / n
+  have hℓ : constantCoeff ℓ = 0 := constantCoeff_logOf (by simp [ha])
+  have hterm : ∀ k : ℕ, ((Nat.totient (k + 1) : ℚ) / (k + 1)) •
+      logOf (1 - A.ogf.subst (X ^ (k + 1) : ℚ⟦X⟧))⁻¹ =
+        coeff (k + 1) g • ℓ.subst (X ^ (k + 1) : ℚ⟦X⟧) := fun k => by
+    have hs : HasSubst (X ^ (k + 1) : ℚ⟦X⟧) := HasSubst.X_pow k.succ_ne_zero
+    rw [← COMB.PowerSeries.logOf_subst_X_pow (by simp [ha]) k.succ_ne_zero,
+      COMB.PowerSeries.subst_inv hc (by simp), subst_sub hs, subst_one]
+    simp [g]
+  simp_rw [hterm]
+  rw [(COMB.PowerSeries.hasSum_smul_subst_X_pow hℓ).tsum_eq]
+  ext i
+  rw [coeff_ogf, PowerSeries.coeff_mk,
+    COMB.PowerSeries.sum_divisors_mul_div_comm (fun p => coeff p ℓ)
+    (fun q => coeff q g)]
+  simp only [ℓ, COMB.PowerSeries.coeff_logOf_inv_one_sub ha, g, PowerSeries.coeff_mk]
+  have hN : ∀ m, (Nat.card (Necklace.Necklaces A.size (m + 1) i) : ℚ) =
+      ((m + 1 : ℕ) : ℚ)⁻¹ * ∑ k ∈ (m + 1).divisors, (Nat.totient k : ℚ) *
+        (if k ∣ i then coeff (i / k) (A.ogf ^ ((m + 1) / k)) else 0) := fun m => by
+    rw [eq_inv_mul_iff_mul_eq₀ (Nat.cast_ne_zero.2 m.succ_ne_zero), mul_comm, ← Nat.cast_mul,
+      Necklace.card_necklaces_mul_eq_sum_totient A.size hA m i, Nat.cast_sum]
+    refine sum_congr rfl fun k _ => ?_
+    split_ifs <;> simp [(finite_and_seqCount hA _ _).2]
+  rw [count_cyc_eq hA h0, Nat.cast_sum]
+  simp_rw [hN]
+  rw [COMB.PowerSeries.sum_necklace_reindex (fun t s => coeff s (A.ogf ^ t)) i]
+  refine sum_congr rfl fun k _ => ?_
+  rw [sum_mul]
+  exact sum_congr rfl fun t _ => mul_comm _ _
 
 end CombinatorialClass
 

@@ -5,6 +5,7 @@ public import COMB.GeneratingFunctions.ExponentialFormula
 public import COMB.GeneratingFunctions.Inversion
 public import COMB.GeneratingFunctions.Labelled
 public import COMB.GeneratingFunctions.Mobius
+public import COMB.GeneratingFunctions.Necklace
 public import COMB.GeneratingFunctions.Rational
 public import COMB.GeneratingFunctions.Unlabelled
 
