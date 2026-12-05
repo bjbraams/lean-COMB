@@ -11,6 +11,8 @@ public import Mathlib.RingTheory.PowerSeries.Substitution
 public import TauCeti.RingTheory.PowerSeries.DFinite.Basic
 public import COMB.DFinite.Algebraic
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Polynomial.Taylor
+import TauCeti.Algebra.Module.Torsion.Basic
 import TauCeti.RingTheory.PowerSeries.Derivative
 import TauCeti.RingTheory.PowerSeries.Substitution
 
@@ -26,7 +28,8 @@ series are closed under sums and products (`PowerSeries.IsDFinite.add`,
 algebraic series are D-finite. This file treats the remaining closure theorems of synopsis
 item 2.6:
 
-* D-finite series are closed under Hadamard products;
+* D-finite series are closed under Hadamard products, over any field, by the closure of
+  P-recursive sequences under termwise products;
 * substituting an algebraic series with zero constant term into a D-finite series gives a
   D-finite series.
 
@@ -54,11 +57,161 @@ namespace PowerSeries
 
 variable {K : Type*} [Field K] [CharZero K]
 
-/-- **Hadamard products of D-finite series.** Over a field of characteristic zero, the Hadamard
-product of two D-finite power series is D-finite. -/
+/-! ### P-recursive sequences and Hadamard products -/
+
+section Hadamard
+
+variable {F : Type*} [Field F]
+
+/-- The `F[X]`-algebra structure on sequences `ℕ → F` in which a polynomial `p` multiplies the
+`n`-th term by `p(n)`. -/
+@[instance_reducible]
+private noncomputable def seqAlgebra : Algebra F[X] (ℕ → F) :=
+  (RingHom.pi fun n : ℕ ↦ Polynomial.evalRingHom (n : F)).toAlgebra
+
+attribute [local instance] seqAlgebra
+
+private theorem seq_smul_apply (p : F[X]) (u : ℕ → F) (n : ℕ) :
+    (p • u) n = p.eval (n : F) * u n := rfl
+
+/-- Shifting a sequence turns multiplication by `p(n)` into multiplication by `p(n + 1)`. -/
+private theorem shift_smul (p : F[X]) (u : ℕ → F) :
+    (fun n ↦ (p • u) (n + 1)) = taylor 1 p • fun n ↦ u (n + 1) := by
+  funext n
+  simp [seq_smul_apply, taylor_eval]
+
+/-- If a sequence satisfies a polynomial recurrence with nonzero leading coefficient, then nonzero
+multiples of all its shifts lie in a finitely generated `F[X]`-submodule. -/
+private theorem exists_finset_of_recurrence {a : ℕ → F} {r : ℕ} {q : Fin (r + 1) → F[X]}
+    (hq : q (Fin.last r) ≠ 0) (h : ∀ n : ℕ, ∑ i, (q i).eval (n : F) * a (n + i) = 0) :
+    ∃ s : Finset (ℕ → F), ∀ m, ∃ ρ : F[X], ρ ≠ 0 ∧
+      ρ • (fun n ↦ a (n + m)) ∈ Submodule.span F[X] (s : Set (ℕ → F)) := by
+  classical
+  set σ : ℕ → ℕ → F := fun m n ↦ a (n + m)
+  have hσ (m : ℕ) : (fun n ↦ σ m (n + 1)) = σ (m + 1) :=
+    funext fun n ↦ congrArg a (by omega)
+  set S := Submodule.span F[X] (((Finset.range r).image σ : Finset (ℕ → F)) : Set (ℕ → F))
+  have hmem (i : ℕ) (hi : i < r) : σ i ∈ S :=
+    Submodule.subset_span (Finset.mem_coe.2 (Finset.mem_image_of_mem σ (Finset.mem_range.2 hi)))
+  have hlast : q (Fin.last r) • σ r ∈ S := by
+    have h' : q (Fin.last r) • σ r = -∑ i : Fin r, q i.castSucc • σ i := by
+      funext n
+      have hn := h n
+      rw [Fin.sum_univ_castSucc] at hn
+      simp only [Pi.neg_apply, Finset.sum_apply, seq_smul_apply, σ, Fin.val_last,
+        Fin.val_castSucc] at hn ⊢
+      linear_combination hn
+    rw [h']
+    exact S.neg_mem (S.sum_mem fun i _ ↦ S.smul_mem _ (hmem i i.isLt))
+  have hle (i : ℕ) (hi : i ≤ r) : q (Fin.last r) • σ i ∈ S := by
+    rcases hi.lt_or_eq with hi | rfl
+    · exact S.smul_mem _ (hmem i hi)
+    · exact hlast
+  have hS : ∀ y ∈ S, q (Fin.last r) • (fun n ↦ y (n + 1)) ∈ S := by
+    intro y hy
+    induction hy using Submodule.span_induction with
+    | mem y hy =>
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hy)
+      rw [hσ]
+      exact hle (i + 1) (Finset.mem_range.1 hi)
+    | zero =>
+      have e : (fun n ↦ (0 : ℕ → F) (n + 1)) = 0 := rfl
+      rw [e, smul_zero]
+      exact S.zero_mem
+    | add y z _ _ hy hz =>
+      have e : (fun n ↦ (y + z) (n + 1)) = (fun n ↦ y (n + 1)) + fun n ↦ z (n + 1) := rfl
+      rw [e, smul_add]
+      exact S.add_mem hy hz
+    | smul p y _ hy =>
+      rw [shift_smul, smul_comm]
+      exact S.smul_mem _ hy
+  refine ⟨(Finset.range r).image σ, fun m ↦ ?_⟩
+  induction m with
+  | zero => exact ⟨_, hq, hle 0 (Nat.zero_le r)⟩
+  | succ m ih =>
+    obtain ⟨ρ, hρ, hm⟩ := ih
+    refine ⟨q (Fin.last r) * taylor 1 ρ, mul_ne_zero hq (by rwa [Ne, taylor_eq_zero]), ?_⟩
+    have := hS _ hm
+    rwa [shift_smul, smul_smul, hσ] at this
+
+/-- If nonzero multiples of all shifts of a sequence lie in a finitely generated
+`F[X]`-submodule, then the sequence satisfies a nontrivial polynomial recurrence. -/
+private theorem exists_recurrence_of_finset {a : ℕ → F} (s : Finset (ℕ → F))
+    (hs : ∀ m, ∃ ρ : F[X], ρ ≠ 0 ∧
+      ρ • (fun n ↦ a (n + m)) ∈ Submodule.span F[X] (s : Set (ℕ → F))) :
+    ∃ (r : ℕ) (q : Fin (r + 1) → F[X]), q ≠ 0 ∧
+      ∀ n : ℕ, ∑ i, (q i).eval (n : F) * a (n + i) = 0 := by
+  obtain ⟨ρ, hρ, hmem⟩ := Submodule.exists_smul_mem_of_forall_exists_smul_mem _
+    (Finset.range (s.card + 1)) fun m _ ↦ hs m
+  have hli : ¬LinearIndependent F[X] fun i : Fin (s.card + 1) ↦ fun n ↦ a (n + i) := by
+    intro hli
+    have hli' : LinearIndependent F[X] fun i : Fin (s.card + 1) ↦ ρ • fun n ↦ a (n + i) :=
+      hli.smul_of_isRightRegular (w := fun _ ↦ ρ) fun _ ↦ (isRegular_iff_ne_zero.2 hρ).right
+    have := linearIndependent_le_span' _ hli' (s : Set (ℕ → F)) (by
+      rintro _ ⟨i, rfl⟩
+      exact hmem i (Finset.mem_range.2 i.isLt))
+    simp at this
+  obtain ⟨q, hq, i, hi⟩ := Fintype.not_linearIndependent_iff.1 hli
+  exact ⟨s.card, q, fun h0 ↦ hi (congrFun h0 i), fun n ↦ by
+    simpa [seq_smul_apply] using congrFun hq n⟩
+
+/-- A nontrivial polynomial recurrence can be shortened to one with nonzero leading
+coefficient. -/
+private theorem exists_recurrence_last_ne_zero {a : ℕ → F} :
+    ∀ {r : ℕ} {q : Fin (r + 1) → F[X]}, q ≠ 0 →
+      (∀ n : ℕ, ∑ i, (q i).eval (n : F) * a (n + i) = 0) →
+      ∃ (r : ℕ) (q : Fin (r + 1) → F[X]), q (Fin.last r) ≠ 0 ∧
+        ∀ n : ℕ, ∑ i, (q i).eval (n : F) * a (n + i) = 0
+  | 0, q, hq, h => ⟨0, q, fun h0 ↦ hq (funext fun i ↦ by rwa [Fin.fin_one_eq_zero i]), h⟩
+  | r + 1, q, hq, h => by
+    by_cases hlast : q (Fin.last (r + 1)) = 0
+    · refine exists_recurrence_last_ne_zero (q := fun i ↦ q i.castSucc)
+        (fun h0 ↦ hq (funext fun i ↦ ?_)) fun n ↦ ?_
+      · induction i using Fin.lastCases with
+        | last => exact hlast
+        | cast j => exact congrFun h0 j
+      · simpa [Fin.sum_univ_castSucc, hlast] using h n
+    · exact ⟨r + 1, q, hlast, h⟩
+
+/-- The coefficients of a D-finite series have shifts with nonzero multiples in a finitely
+generated `F[X]`-submodule of sequences. -/
+private theorem exists_finset_of_isDFinite {h : F⟦X⟧} (hh : IsDFinite F h) :
+    ∃ s : Finset (ℕ → F), ∀ m, ∃ ρ : F[X], ρ ≠ 0 ∧
+      ρ • (fun n ↦ coeff (n + m) h) ∈ Submodule.span F[X] (s : Set (ℕ → F)) := by
+  obtain ⟨r, q, hq, hrec⟩ := isDFinite_iff_pRecursive.1 hh
+  exact exists_finset_of_recurrence (a := fun n ↦ coeff n h) hq fun n ↦ by
+    simpa [smul_eq_mul] using hrec n
+
+omit [CharZero K] in
+/-- **Hadamard products of D-finite series.** The Hadamard product of two D-finite power series
+over a field is D-finite: the termwise product of two sequences satisfying polynomial recurrences
+satisfies one. -/
 theorem IsDFinite.hadamard {f g : K⟦X⟧} (hf : IsDFinite K f) (hg : IsDFinite K g) :
     IsDFinite K (PowerSeries.hadamard f g) := by
-  sorry
+  classical
+  obtain ⟨s, hs⟩ := exists_finset_of_isDFinite hf
+  obtain ⟨t, ht⟩ := exists_finset_of_isDFinite hg
+  have hspan : Submodule.span K[X] (s : Set (ℕ → K)) * Submodule.span K[X] (t : Set (ℕ → K)) ≤
+      Submodule.span K[X] (Finset.image₂ (· * ·) s t : Set (ℕ → K)) := by
+    rw [Submodule.span_mul_span, Finset.coe_image₂]
+    rfl
+  obtain ⟨r, q, hq, hrec⟩ := exists_recurrence_of_finset
+    (a := fun n ↦ coeff n (PowerSeries.hadamard f g)) (Finset.image₂ (· * ·) s t) fun m ↦ by
+      obtain ⟨ρ, hρ, hm⟩ := hs m
+      obtain ⟨ρ', hρ', hm'⟩ := ht m
+      refine ⟨ρ * ρ', mul_ne_zero hρ hρ', ?_⟩
+      have e : (ρ * ρ') • (fun n ↦ coeff (n + m) (PowerSeries.hadamard f g)) =
+          (ρ • fun n ↦ coeff (n + m) f) * (ρ' • fun n ↦ coeff (n + m) g) := by
+        funext n
+        simp only [Pi.mul_apply, seq_smul_apply, coeff_hadamard, eval_mul]
+        ring
+      rw [e]
+      exact hspan (Submodule.mul_mem_mul hm hm')
+  obtain ⟨r, q, hq, hrec⟩ :=
+    exists_recurrence_last_ne_zero (a := fun n ↦ coeff n (PowerSeries.hadamard f g)) hq hrec
+  exact isDFinite_iff_pRecursive.2 ⟨r, q, hq, fun n ↦ by simpa [smul_eq_mul] using hrec n⟩
+
+end Hadamard
 
 omit [CharZero K] in
 /-- Substituting a series `g` into a polynomial gives an element of the `K[X]`-algebra

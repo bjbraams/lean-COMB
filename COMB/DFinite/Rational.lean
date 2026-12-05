@@ -27,7 +27,7 @@ states the closure theorems for Hadamard products and diagonals of synopsis item
 
 * the Hadamard product of two rational series is rational;
 * over a field of characteristic zero, the Hadamard product of a rational and an algebraic series
-  is algebraic;
+  is algebraic (proved in `COMB.DFinite.RationalHadamard`);
 * the diagonal of a rational power series in two variables is algebraic.
 
 ## Main definitions
@@ -41,8 +41,6 @@ states the closure theorems for Hadamard products and diagonals of synopsis item
 * `COMB.PowerSeries.isRational_iff_finiteDimensional`: `f` is rational if and only if its
   iterated backward shifts `(f - f(0)) / X, …` span a finite-dimensional space.
 * `COMB.PowerSeries.IsRational.hadamard`: Hadamard products of rational series are rational.
-* `COMB.PowerSeries.IsRational.isAlgebraic_hadamard`: the Hadamard product of a rational and an
-  algebraic series is algebraic, in characteristic zero.
 * `COMB.MvPowerSeries.IsRational.isAlgebraic_diagonal`: the diagonal of a rational series in two
   variables is algebraic.
 
@@ -187,13 +185,6 @@ theorem IsRational.hadamard {f g : K⟦X⟧} (hf : IsRational f) (hg : IsRationa
     rwa [hadamardBilin_apply, ← iterate_divX_hadamard] at this
   have := Submodule.finiteDimensional_of_le hle
   exact isRational_of_finiteDimensional
-
-/-- **Hadamard product of a rational and an algebraic series.** Over a field of characteristic
-zero, the Hadamard product of a rational power series and an algebraic power series is
-algebraic. -/
-theorem IsRational.isAlgebraic_hadamard [CharZero K] {f g : K⟦X⟧} (hf : IsRational f)
-    (hg : IsAlgebraic K[X] g) : IsAlgebraic K[X] (PowerSeries.hadamard f g) := by
-  sorry
 
 end PowerSeries
 

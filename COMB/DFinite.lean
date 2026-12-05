@@ -4,6 +4,7 @@ public import COMB.DFinite.Algebraic
 public import COMB.DFinite.Closure
 public import COMB.DFinite.Hadamard
 public import COMB.DFinite.Rational
+public import COMB.DFinite.RationalHadamard
 
 /-! # Algebraic and D-finite power series
 
