@@ -193,7 +193,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#1-formal-power-series); [coverage i
 
 ## 2. Formal Laurent series, residues, and algebraic and D-finite series
 
-Mathlib supplies Laurent series as Hahn series over $\mathbb Z$, their identification with the localization of power series at $x$ and, over a field, with the fraction field, the $x$-adic valuation, the coefficientwise derivative, and the subalgebra of elements algebraic over a domain. TauCeti supplies the residue calculus: vanishing residue of derivatives, integration by parts, the derivative criterion over characteristic-zero division rings, the residue of the logarithmic derivative, and the change-of-variables formula $\operatorname{res}((f\circ g)\,Dg)=k\operatorname{res}f$ for $g$ of order $k$. It also defines D-finite series with the equivalence to P-recursive sequences and closure under sums and products, and proves that the Puiseux field is an algebraic closure of $K((x))$. Items 2.1, 2.3, 2.4 and 2.7 are covered. Items 2.2, 2.5 and 2.6 are partly covered: the residue identities over commutative rings and the derivative criterion over characteristic-zero division rings, the subring of algebraic series, and the D-finite–P-recursive equivalence with closure under sums and products are present. Missing are Hadamard products and diagonals of rational and algebraic series, the closure of D-finite series under Hadamard products and algebraic substitution, and the theorem that algebraic series are D-finite.
+Mathlib supplies Laurent series as Hahn series over $\mathbb Z$, their identification with the localization of power series at $x$ and, over a field, with the fraction field, the $x$-adic valuation, the coefficientwise derivative, and the subalgebra of elements algebraic over a domain. TauCeti supplies the residue calculus: vanishing residue of derivatives, integration by parts, the derivative criterion over characteristic-zero division rings, the residue of the logarithmic derivative, and the change-of-variables formula $\mathop{\mathrm{res}}((f\circ g)\,Dg)=k\mathop{\mathrm{res}}f$ for $g$ of order $k$. It also defines D-finite series with the equivalence to P-recursive sequences and closure under sums and products, and proves that the Puiseux field is an algebraic closure of $K((x))$. Items 2.1, 2.3, 2.4 and 2.7 are covered. Items 2.2, 2.5 and 2.6 are partly covered: the residue identities over commutative rings and the derivative criterion over characteristic-zero division rings, the subring of algebraic series, and the D-finite–P-recursive equivalence with closure under sums and products are present. Missing are Hadamard products and diagonals of rational and algebraic series, the closure of D-finite series under Hadamard products and algebraic substitution, and the theorem that algebraic series are D-finite.
 
 Sources: [mathematical synopsis](SYNOPSIS.md#2-formal-laurent-series-residues-and-algebraic-and-d-finite-series); [coverage inventory](STRUCTURE.md#2-formal-laurent-series-residues-and-algebraic-and-d-finite-series).
 
@@ -260,13 +260,13 @@ Sources: [mathematical synopsis](SYNOPSIS.md#3-lagrange-inversion); [coverage in
   integer $n$, $n\,[x^n]H(\bar g)=[x^{-1}]H'(x)\,g(x)^{-n}$. Mathlib supplies
   $\bar g$; TauCeti supplies Laurent substitution, the residue
   change-of-variables formula for series of order one, and integration by
-  parts. A short argument: $[x^n]H(\bar g)=\operatorname{res}(x^{-n-1}H(\bar g))$.
+  parts. A short argument: $[x^n]H(\bar g)=\mathop{\mathrm{res}}(x^{-n-1}H(\bar g))$.
   Substituting $g$, which has order one, preserves residues of the form
   $F\,dx$ after multiplication by $Dg$, and $H(\bar g)\circ g=H$, so
-  $[x^n]H(\bar g)=\operatorname{res}(g^{-n-1}H\,Dg)$. Since
+  $[x^n]H(\bar g)=\mathop{\mathrm{res}}(g^{-n-1}H\,Dg)$. Since
   $D(g^{-n})=-n\,g^{-n-1}Dg$, integration by parts gives
-  $n\operatorname{res}(g^{-n-1}H\,Dg)=-\operatorname{res}(H\,D(g^{-n}))
-  =\operatorname{res}(g^{-n}DH)$.
+  $n\mathop{\mathrm{res}}(g^{-n-1}H\,Dg)=-\mathop{\mathrm{res}}(H\,D(g^{-n}))
+  =\mathop{\mathrm{res}}(g^{-n}DH)$.
 
 * **3.4. Multivariate Lagrange inversion (Good).** Let
   $\varphi_1,\ldots,\varphi_m\in K[[x_1,\ldots,x_m]]$ have unit constant terms,
@@ -472,14 +472,14 @@ Sources: [mathematical synopsis](SYNOPSIS.md#6-hypergeometric-summation); [cover
   ${}_2F_1(-n,b;c;1)=(c-b)_n/(c)_n$ whenever $(c)_n\ne0$. This is the terminating
   case of Gauss's sum
   ${}_2F_1(a,b;c;1)=\Gamma(c)\Gamma(c-a-b)/(\Gamma(c-a)\Gamma(c-b))$, valid for
-  complex $a,b,c$ with $\operatorname{Re}(c-a-b)>0$ and
+  complex $a,b,c$ with $\mathop{\mathrm{Re}}(c-a-b)>0$ and
   $c\notin\{0,-1,-2,\ldots\}$. The terminating identity is present in TauCeti
   with denominators cleared, over any commutative ring. The selected gap is
   Gauss's summation theorem, together with the terminating identity in the
   notation of Mathlib's ${}_2F_1$. Mathlib supplies the hypergeometric series with
   its radius of convergence $1$, the Gamma function and Euler's Beta integral.
   Gauss's theorem needs, beyond these, convergence of the series at $z=1$ under
-  $\operatorname{Re}(c-a-b)>0$ and either Euler's integral representation of
+  $\mathop{\mathrm{Re}}(c-a-b)>0$ and either Euler's integral representation of
   ${}_2F_1$ or a contiguous relation combined with Abel's limit theorem, which is
   substantial analytic work.
 
@@ -494,7 +494,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#6-hypergeometric-summation); [cover
 * **6.3. Gosper's algorithm.** Given a hypergeometric term $t_k$ over a field of
   characteristic $0$, Gosper's algorithm decides whether there is a
   hypergeometric term $z_k$ with $z_{k+1}-z_k=t_k$, and finds one if it exists.
-  Every such $z_k$ is $R(k)t_k$ for a rational function $R$. Neither library
+  When $t_k\ne0$ for infinitely many $k$, every such $z_k$ is $R(k)t_k$ for a
+  rational function $R$. Neither library
   defines hypergeometric terms or contains any part of the algorithm. The item
   is algorithmic, but it is selected because its content is a theorem: the
   rationality of $z_k/t_k$, and the reduction, through the Gosper–Petkovšek
@@ -609,7 +610,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#7-stirling-numbers); [coverage inve
 * **7.9. Eulerian numbers.** Let $\left\langle{n\atop k}\right\rangle$ be the
   number of permutations of $[n]$ with $k$ descents. Then Worpitzky's
   identity $x^n=\sum_k\left\langle{n\atop k}\right\rangle\binom{x+k}n$ holds,
-  $m!\left\{{n\atop m}\right\}=\sum_k\left\langle{n\atop k}\right\rangle\binom k{n-m}$,
+  for $m\le n$, $m!\left\{{n\atop m}\right\}=\sum_k\left\langle{n\atop k}\right\rangle\binom k{n-m}$,
   and for $d\ge1$,
   $\sum_{m\ge0}m^dx^m=\sum_k\left\langle{d\atop k}\right\rangle x^{k+1}/(1-x)^{d+1}$.
   Neither library defines descents of a permutation or the Eulerian numbers.
@@ -720,8 +721,9 @@ Sources: [mathematical synopsis](SYNOPSIS.md#9-lah-numbers-rising-and-falling-fa
 
 * **9.2. Connection between rising and falling factorials.** For
   $n\in\mathbb N$, $x^{\overline n}=\sum_kL(n,k)x^{\underline k}$ and
-  $x^{\underline n}=\sum_k(-1)^{n-k}L(n,k)x^{\overline k}$. Hence the matrix
-  $((-1)^{n-k}L(n,k))$ is an involution, and
+  $x^{\underline n}=\sum_k(-1)^{n-k}L(n,k)x^{\overline k}$. Hence the matrices
+  $(L(n,k))$ and $((-1)^{n-k}L(n,k))$ are mutually inverse, so that
+  $((-1)^nL(n,k))$ is an involution, and
   $L(n,k)=\sum_j\left[{n\atop j}\right]\left\{{j\atop k}\right\}$. The libraries
   supply the recurrences $x^{\overline{n+1}}=x^{\overline n}(x+n)$ and
   $x^{\underline{k+1}}=x^{\underline k}(x-k)$, and the relation
@@ -730,7 +732,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#9-lah-numbers-rising-and-falling-fa
   multiplying the first expansion for $n$ by $x+n$ reproduces the Lah
   recurrence, so the first expansion follows by induction. Substituting $-x$
   gives the second. Composing the two expansions and using linear
-  independence of the falling factorials gives the involution, and
+  independence of the falling factorials gives the inverse relation, and
   substituting 7.2 into $x^{\overline n}=\sum_j\left[{n\atop j}\right]x^j$
   gives the Stirling product formula.
 
@@ -968,7 +970,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#12-riordan-arrays); [coverage inven
   subgroup statements are the restrictions of the product law to $h=t$ and to
   $d=1$.
 
-* **12.3. A- and Z-sequences.** Over a commutative ring $K$, a lower
+* **12.3. A- and Z-sequences.** Over a nontrivial commutative ring $K$, a lower
   triangular matrix with invertible diagonal is a Riordan array if and only
   if there is a sequence $(a_j)$ with $a_0\ne0$ such that
   $d_{n+1,k+1}=\sum_{j\ge0}a_jd_{n,k+j}$ for all $n,k\ge0$. Such an array also
@@ -1034,12 +1036,12 @@ Sources: [mathematical synopsis](SYNOPSIS.md#14-euler-numbers-and-polynomials); 
 
 * **14.1. Definition.** The Euler polynomials $E_n(x)$ and Euler numbers $E_n$ are defined by
   $\frac{2e^{xt}}{e^t+1}=\sum_nE_n(x)\frac{t^n}{n!}$ and
-  $\operatorname{sech}t=\sum_nE_n\frac{t^n}{n!}$, so that $E_n=2^nE_n(\tfrac12)$. Then
+  $\mathop{\mathrm{sech}}t=\sum_nE_n\frac{t^n}{n!}$, so that $E_n=2^nE_n(\tfrac12)$. Then
   $E_0=1$, $E_2=-1$, $E_4=5$, $E_{2n+1}=0$, and every $E_n$ is an integer. Neither library
   defines these objects; Mathlib supplies the exponential series, rescaling and inversion of
   power series with invertible constant term. Integrality needs an argument, for instance
   from the recurrence $\sum_{k}\binom{2n}{2k}E_{2k}=0$ for $n\ge1$, which follows from
-  $\cosh t\cdot\operatorname{sech}t=1$.
+  $\cosh t\cdot\mathop{\mathrm{sech}}t=1$.
 
 * **14.2. Appell property, difference equation and symmetry.** For $n\ge1$,
   $E_n'(x)=nE_{n-1}(x)$. For all $n$, $E_n(x+1)+E_n(x)=2x^n$ and

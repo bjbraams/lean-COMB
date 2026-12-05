@@ -51,8 +51,8 @@ $\mathbb Q$-algebra, the exponential and logarithm.
 
 * **1.1. The ring and its topology.** $K[[x]]$ is a commutative ring
   containing $K[x]$, and it is an integral domain when $K$ is. The **order**
-  $\operatorname{ord}f$ of $f\ne0$ is the least $n$ with $[x^n]f\ne0$. If $K$ is
-  an integral domain then $\operatorname{ord}(fg)=\operatorname{ord}f+\operatorname{ord}g$.
+  $\mathop{\mathrm{ord}}f$ of $f\ne0$ is the least $n$ with $[x^n]f\ne0$. If $K$ is
+  an integral domain then $\mathop{\mathrm{ord}}(fg)=\mathop{\mathrm{ord}}f+\mathop{\mathrm{ord}}g$.
   A family $(f_i)$ is **summable** when for each $n$ only finitely many $f_i$
   have $[x^n]f_i\ne0$; its sum is then defined coefficientwise. If for each
   $n$ only finitely many $g_i$ have order at most $n$, the product
@@ -123,20 +123,20 @@ the two main classes of series defined by equations.
   fractions of $K[[x]]$. The order extends to a discrete valuation on
   $K((x))$.
 
-* **2.2. Residue.** The **residue** is $\operatorname{res}f=[x^{-1}]f$. For all
-  $f,g\in K((x))$, $\operatorname{res}(Df)=0$ and
-  $\operatorname{res}(f\,Dg)=-\operatorname{res}(g\,Df)$. Over a
+* **2.2. Residue.** The **residue** is $\mathop{\mathrm{res}}f=[x^{-1}]f$. For all
+  $f,g\in K((x))$, $\mathop{\mathrm{res}}(Df)=0$ and
+  $\mathop{\mathrm{res}}(f\,Dg)=-\mathop{\mathrm{res}}(g\,Df)$. Over a
   $\mathbb Q$-algebra a Laurent series is a derivative if and only if its
   residue is $0$.
 
 * **2.3. Logarithmic derivative.** If $K$ is a field and
-  $f\in K((x))$ is nonzero, then $\operatorname{res}(Df/f)=\operatorname{ord}f$,
+  $f\in K((x))$ is nonzero, then $\mathop{\mathrm{res}}(Df/f)=\mathop{\mathrm{ord}}f$,
   the integer read as an element of $K$.
 
 * **2.4. Change of variables in the residue.** Let $K$ be a field, and let
   $g\in xK[[x]]$ be nonzero, of order $k$. Then
   $f\circ g$ is defined for every $f\in K((x))$, and
-  $$\operatorname{res}\bigl((f\circ g)\,Dg\bigr)=k\operatorname{res}f.$$
+  $$\mathop{\mathrm{res}}\bigl((f\circ g)\,Dg\bigr)=k\mathop{\mathrm{res}}f.$$
 
 * **2.5. Algebraic series.** Let $K$ be a field. A series
   $f\in K[[x]]$ is **algebraic** if $P(x,f)=0$ for some nonzero polynomial
@@ -329,7 +329,7 @@ $a_i$ is a nonpositive integer.
   $${}_2F_1\Bigl({-n,\,b\atop c};1\Bigr)=\frac{(c-b)_n}{(c)_n},$$
   whenever $(c)_n\ne0$. This is the terminating case of Gauss's sum
   ${}_2F_1(a,b;c;1)=\frac{\Gamma(c)\Gamma(c-a-b)}{\Gamma(c-a)\Gamma(c-b)}$, valid for
-  complex $a,b,c$ with $\operatorname{Re}(c-a-b)>0$ and $c\notin\{0,-1,-2,\ldots\}$.
+  complex $a,b,c$ with $\mathop{\mathrm{Re}}(c-a-b)>0$ and $c\notin\{0,-1,-2,\ldots\}$.
 
 * **6.2. Pfaff–Saalschütz.** For $n\in\mathbb N$,
   $${}_3F_2\Bigl({-n,\,a,\,b\atop c,\,1+a+b-c-n};1\Bigr)
@@ -339,7 +339,8 @@ $a_i$ is a nonpositive integer.
 * **6.3. Gosper's algorithm.** Given a hypergeometric term $t_k$ over a field
   of characteristic $0$, Gosper's algorithm decides whether there is a
   hypergeometric term $z_k$ with $z_{k+1}-z_k=t_k$, and finds one if it exists.
-  Every such $z_k$ is $R(k)t_k$ for a rational function $R$.
+  When $t_k\ne0$ for infinitely many $k$, every such $z_k$ is $R(k)t_k$ for a
+  rational function $R$.
 
 * **6.4. Zeilberger's creative telescoping.** A **proper hypergeometric
   term** has the form
@@ -406,7 +407,7 @@ ordinary powers and factorial powers.
 * **7.9. Eulerian numbers.** The Eulerian number
   $\left\langle{n\atop k}\right\rangle$ counts permutations of $[n]$ with $k$
   descents. Worpitzky's identity is
-  $x^n=\sum_k\left\langle{n\atop k}\right\rangle\binom{x+k}n$, and
+  $x^n=\sum_k\left\langle{n\atop k}\right\rangle\binom{x+k}n$, and for $m\le n$,
   $m!\left\{{n\atop m}\right\}=\sum_k\left\langle{n\atop k}\right\rangle\binom k{n-m}$.
   For $d\ge1$,
   $$\sum_{m\ge0}m^dx^m=\frac{\sum_k\left\langle{d\atop k}\right\rangle x^{k+1}}{(1-x)^{d+1}}.$$
@@ -487,7 +488,8 @@ ordinary powers and factorial powers.
   $n\in\mathbb N$,
   $$x^{\overline n}=\sum_kL(n,k)\,x^{\underline k},\qquad
   x^{\underline n}=\sum_k(-1)^{n-k}L(n,k)\,x^{\overline k}.$$
-  Hence the matrix $((-1)^{n-k}L(n,k))$ is an involution, and
+  Hence the matrices $(L(n,k))$ and $((-1)^{n-k}L(n,k))$ are mutually
+  inverse, so that $((-1)^nL(n,k))$ is an involution, and
   $L(n,k)=\sum_j\left[{n\atop j}\right]\left\{{j\atop k}\right\}$.
 
 * **9.3. Generating function.** For $k\ge0$,
@@ -672,8 +674,8 @@ $\Delta=E^1-I$.
   $h\mapsto(1,\bar h)$ is an isomorphism from the composition group onto the
   Lagrange subgroup.
 
-* **12.3. A- and Z-sequences.** A lower triangular matrix with invertible
-  diagonal is a Riordan array if and only if there is a sequence $(a_j)$ with
+* **12.3. A- and Z-sequences.** Let $K$ be nontrivial. A lower triangular
+  matrix with invertible diagonal is a Riordan array if and only if there is a sequence $(a_j)$ with
   $a_0\ne0$ such that $d_{n+1,k+1}=\sum_{j\ge0}a_jd_{n,k+j}$ for all
   $n,k\ge0$. Such an array also has a unique sequence $(z_j)$ with
   $d_{n+1,0}=\sum_{j\ge0}z_jd_{n,j}$. With $A=\sum a_jt^j$ and
@@ -759,7 +761,7 @@ $\Delta=E^1-I$.
 
 * **14.1. Definition.** The Euler polynomials and numbers are defined by
   $$\frac{2e^{xt}}{e^t+1}=\sum_{n\ge0}E_n(x)\frac{t^n}{n!},\qquad
-  \operatorname{sech}t=\sum_{n\ge0}E_n\frac{t^n}{n!},$$
+  \mathop{\mathrm{sech}}t=\sum_{n\ge0}E_n\frac{t^n}{n!},$$
   so that $E_n=2^nE_n(\frac12)$. Thus $E_0=1$, $E_2=-1$, $E_4=5$, and
   $E_{2n+1}=0$; all $E_n$ are integers.
 
@@ -1166,7 +1168,7 @@ polynomials is on p. 470.
 
 ### 14. Euler numbers and polynomials
 
-Item 14.1 is DLMF 24.2.6–24.2.9, p. 588; 24.2.6 is written as $2e^t/(e^{2t}+1)=\operatorname{sech}t$,
+Item 14.1 is DLMF 24.2.6–24.2.9, p. 588; 24.2.6 is written as $2e^t/(e^{2t}+1)=\mathop{\mathrm{sech}}t$,
 and 24.2.9 states $E_n=2^nE_n(\frac12)$ and that $E_n$ is an integer. The values are in
 Table 24.2.1, p. 589. It is also Comtet §1.14, [14b]–[14d], pp. 48–49, with a table on p. 49,
 and Gessel 2003, p. 417.
