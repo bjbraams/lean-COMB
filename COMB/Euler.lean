@@ -1,6 +1,7 @@
 module -- shake: keep-all
 
 public import COMB.Euler.Alternating
+public import COMB.Euler.AlternatingList
 public import COMB.Euler.Basic
 public import COMB.Euler.Bernoulli
 public import COMB.Euler.DirichletBeta

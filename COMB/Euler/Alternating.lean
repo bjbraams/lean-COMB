@@ -5,10 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import COMB.Euler.Bernoulli
+public import COMB.Euler.AlternatingList
+public import COMB.Euler.Basic
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.RingTheory.PowerSeries.WellKnown
 import COMB.Bernoulli.HigherOrder
-public import Mathlib.Basic.Complex.Basic
+import COMB.Euler.Bernoulli
 
 /-!
 # Alternating permutations and André's theorem
@@ -39,7 +41,10 @@ Euler numbers and with the values `Eₙ(0)` of the Euler polynomials.
 
 ## Main results
 
-* `COMB.two_mul_zigzagNumber_succ`: `2 A_{n+1} = ∑_k (n choose k) A_k A_{n-k}` for `n ≥ 1`.
+* `COMB.alternatingListCount_eq_zigzagNumber`: `Aₙ` counts the arrangements of any `n`-element
+  linearly ordered set as an alternating list, in either direction.
+* `COMB.two_mul_zigzagNumber_succ`: `2 A_{n+1} = ∑_k (n choose k) A_k A_{n-k}` for `n ≥ 1`,
+  by splitting at the largest entry (`COMB.alternatingListCount_true_add_false_insert`).
 * `COMB.two_mul_derivative_zigzagPowerSeries`: `2 Z' = 1 + Z²`.
 * `COMB.zigzagPowerSeries_mul_cos`: André's theorem `(∑ Aₙ Xⁿ / n!) cos X = 1 + sin X`.
 * `COMB.zigzagNumber_two_mul`: `A_{2n} = (-1)ⁿ E_{2n}`.
@@ -93,13 +98,80 @@ theorem zigzagNumber_one : zigzagNumber 1 = 1 := by
   rw [zigzagNumber_def, filter_true_of_mem fun w _ => isAlternatingPerm_of_le_one le_rfl w]
   rfl
 
+/-- A permutation `w` is alternating iff the list `[w 0, w 1, …]` alternates starting with a
+descent. -/
+theorem isAlternatingPerm_iff_isAlternatingList_ofFn {n : ℕ} (w : Equiv.Perm (Fin n)) :
+    IsAlternatingPerm w ↔ IsAlternatingList false (List.ofFn w) := by
+  rw [isAlternatingList_iff_getElem false (List.nodup_ofFn.2 w.injective)]
+  simp only [List.length_ofFn, List.getElem_ofFn, iff_true]
+  constructor
+  · intro h i hi
+    exact h ⟨i, by omega⟩ ⟨i + 1, hi⟩ rfl
+  · rintro h ⟨i, hi⟩ ⟨j, hj⟩ (rfl : j = i + 1)
+    exact h i hj
+
+/-- The zigzag number `Aₙ` counts the arrangements of `Fin n` as a list alternating starting with
+a descent. -/
+theorem alternatingListCount_false_univ (n : ℕ) :
+    alternatingListCount false (univ : Finset (Fin n)) = zigzagNumber n := by
+  rw [zigzagNumber_def, alternatingListCount_def]
+  symm
+  refine card_bij (fun w _ => List.ofFn w) ?_ ?_ ?_
+  · intro w hw
+    rw [mem_filter] at hw ⊢
+    refine ⟨mem_toFinset_lists.2 ?_, (isAlternatingPerm_iff_isAlternatingList_ofFn w).1 hw.2⟩
+    refine (Multiset.Nodup.ext (Multiset.coe_nodup.2 (List.nodup_ofFn.2 w.injective))
+      univ.nodup).2 fun x => ?_
+    simpa using w.surjective x
+  · intro w₁ _ w₂ _ h
+    exact Equiv.coe_fn_injective (List.ofFn_injective h)
+  · intro l hl
+    rw [mem_filter, mem_toFinset_lists] at hl
+    have hnd : l.Nodup := Multiset.coe_nodup.1 (hl.1 ▸ univ.nodup)
+    have hlen : l.length = n := by
+      simpa using congrArg Multiset.card hl.1
+    have hinj : Function.Injective fun i : Fin n => l[(i : ℕ)]'(by omega) := fun i j h =>
+      Fin.ext ((hnd.getElem_inj_iff).1 h)
+    set w := Equiv.ofBijective _ (Finite.injective_iff_bijective.1 hinj)
+    have hw : List.ofFn w = l := List.ext_getElem (by simp [hlen]) fun i _ _ => by simp [w]
+    refine ⟨w, ?_, hw⟩
+    rw [mem_filter, isAlternatingPerm_iff_isAlternatingList_ofFn, hw]
+    exact ⟨mem_univ _, hl.2⟩
+
+/-- The number of arrangements of a finite linearly ordered set `s` as an alternating list, in
+either direction, is the zigzag number `A_{#s}`. -/
+theorem alternatingListCount_eq_zigzagNumber {α : Type*} [LinearOrder α] (b : Bool)
+    (s : Finset α) : alternatingListCount b s = zigzagNumber #s := by
+  rw [alternatingListCount_eq_univ_fin]
+  cases b
+  · exact alternatingListCount_false_univ _
+  · rw [← Bool.not_false, alternatingListCount_not_univ_fin]
+    exact alternatingListCount_false_univ _
+
 /-- **Recurrence of the zigzag numbers**: for `n ≥ 1`, `2 A_{n+1} = ∑_k (n choose k) A_k A_{n-k}`,
 obtained by removing the largest entry of an alternating or reverse-alternating permutation.
 See Stanley, EC1, proof of Proposition 1.6.1, p. 46. -/
 theorem two_mul_zigzagNumber_succ {n : ℕ} (hn : n ≠ 0) :
     2 * zigzagNumber (n + 1) =
       ∑ k ∈ range (n + 1), n.choose k * zigzagNumber k * zigzagNumber (n - k) := by
-  sorry
+  set t := (univ : Finset (Fin (n + 1))).erase (Fin.last n)
+  have ht : #t = n := by simp [t]
+  have hm : ∀ y ∈ t, y < Fin.last n := fun y hy =>
+    Fin.lt_last_iff_ne_last.2 (ne_of_mem_erase hy)
+  have key := alternatingListCount_true_add_false_insert hm (card_pos.1 (by omega))
+  rw [insert_erase (mem_univ _), alternatingListCount_eq_zigzagNumber,
+    alternatingListCount_eq_zigzagNumber, Finset.card_univ, Fintype.card_fin] at key
+  rw [two_mul, key]
+  calc ∑ S ∈ t.powerset, alternatingListCount true S * alternatingListCount true (t \ S)
+      = ∑ S ∈ t.powerset, zigzagNumber #S * zigzagNumber (#t - #S) := by
+        refine sum_congr rfl fun S hS => ?_
+        rw [alternatingListCount_eq_zigzagNumber, alternatingListCount_eq_zigzagNumber,
+          card_sdiff_of_subset (mem_powerset.1 hS)]
+    _ = ∑ k ∈ range (#t + 1), (#t).choose k • (zigzagNumber k * zigzagNumber (#t - k)) :=
+        sum_powerset_apply_card fun k => zigzagNumber k * zigzagNumber (#t - k)
+    _ = _ := by
+        rw [ht]
+        simp only [smul_eq_mul, mul_assoc]
 
 section PowerSeries
 
