@@ -13,8 +13,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.RingTheory.Binomial
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.RingTheory.Polynomial.Pochhammer
-import Mathlib.Analysis.Analytic.Binomial
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Singularity analysis
@@ -39,10 +37,11 @@ branch cut `(-∞, 0]`.
 ## Main results
 
 * `COMB.isEquivalent_choose_add_sub_one`: `(α + n - 1 choose n) ∼ n^{α-1} / Γ(α)`.
-* `COMB.isBigO_coeff_of_isBigO_one_sub_cpow`: the big-O transfer.
-* `COMB.isLittleO_coeff_of_isLittleO_one_sub_cpow`: the little-o transfer.
-* `COMB.isEquivalent_coeff_of_isEquivalent_one_sub_cpow`: the `∼`-transfer, deduced from the
-  little-o transfer applied to `f(z) - (1 - z)^{-α}` and the coefficient asymptotics of the
+* The transfer theorems `COMB.isBigO_coeff_of_isBigO_one_sub_cpow`,
+  `COMB.isLittleO_coeff_of_isLittleO_one_sub_cpow` and
+  `COMB.isEquivalent_coeff_of_isEquivalent_one_sub_cpow` are in
+  `COMB.Asymptotics.Transfer`; the last is deduced from the little-o transfer applied to
+  `f(z) - (1 - z)^{-α}` and the coefficient asymptotics of the
   standard scale.
 * `COMB.ball_subset_deltaDomain`, `COMB.one_sub_mem_slitPlane_of_mem_deltaDomain`: the `Δ`-domain
   contains the unit disc, and `(1 - z)^{-α}` is analytic on it.
@@ -148,66 +147,5 @@ theorem one_sub_mem_slitPlane_of_mem_deltaDomain {φ R : ℝ} (hφ : 0 < φ) {z 
   have := hz.2.2
   rw [hz1, Complex.arg_ofReal_of_nonneg (by linarith [h.1]), abs_zero] at this
   linarith
-
-/-- **Big-O transfer.** Let `R > 1`, `0 < φ < π / 2` and `α` real, and let `f` be analytic in the
-`Δ`-domain `Δ(φ, R)` with power series `p` at `0`. If `f(z) = O((1 - z)^{-α})` as `z → 1` in
-`Δ(φ, R)`, then `[zⁿ] f = O(n^{α-1})`. -/
-theorem isBigO_coeff_of_isBigO_one_sub_cpow {f : ℂ → ℂ} {p : FormalMultilinearSeries ℂ ℂ ℂ}
-    (hp : HasFPowerSeriesAt f p 0) {φ R : ℝ} (hR : 1 < R) (hφ : 0 < φ) (hφ' : φ < Real.pi / 2)
-    (hf : DifferentiableOn ℂ f (deltaDomain φ R)) (α : ℝ)
-    (h : f =O[𝓝[deltaDomain φ R] 1] fun z => (1 - z) ^ (-(α : ℂ))) :
-    (fun n : ℕ => p.coeff n) =O[atTop] fun n : ℕ => (n : ℝ) ^ (α - 1) := by
-  sorry
-
-/-- **Little-o transfer.** Let `R > 1`, `0 < φ < π / 2` and `α` real, and let `f` be analytic in
-the `Δ`-domain `Δ(φ, R)` with power series `p` at `0`. If `f(z) = o((1 - z)^{-α})` as `z → 1` in
-`Δ(φ, R)`, then `[zⁿ] f = o(n^{α-1})`. -/
-theorem isLittleO_coeff_of_isLittleO_one_sub_cpow {f : ℂ → ℂ}
-    {p : FormalMultilinearSeries ℂ ℂ ℂ} (hp : HasFPowerSeriesAt f p 0) {φ R : ℝ} (hR : 1 < R)
-    (hφ : 0 < φ) (hφ' : φ < Real.pi / 2) (hf : DifferentiableOn ℂ f (deltaDomain φ R)) (α : ℝ)
-    (h : f =o[𝓝[deltaDomain φ R] 1] fun z => (1 - z) ^ (-(α : ℂ))) :
-    (fun n : ℕ => p.coeff n) =o[atTop] fun n : ℕ => (n : ℝ) ^ (α - 1) := by
-  sorry
-
-/-- **`∼`-transfer.** Let `R > 1`, `0 < φ < π / 2` and `α` real with `α ∉ {0, -1, -2, …}`, and
-let `f` be analytic in the `Δ`-domain `Δ(φ, R)` with power series `p` at `0`. If
-`f(z) ∼ (1 - z)^{-α}` as `z → 1` in `Δ(φ, R)`, then `[zⁿ] f ∼ n^{α-1} / Γ(α)`. -/
-theorem isEquivalent_coeff_of_isEquivalent_one_sub_cpow {f : ℂ → ℂ}
-    {p : FormalMultilinearSeries ℂ ℂ ℂ} (hp : HasFPowerSeriesAt f p 0) {φ R : ℝ} (hR : 1 < R)
-    (hφ : 0 < φ) (hφ' : φ < Real.pi / 2) (hf : DifferentiableOn ℂ f (deltaDomain φ R)) {α : ℝ}
-    (hα : ∀ m : ℕ, α ≠ -m) (h : f ~[𝓝[deltaDomain φ R] 1] fun z => (1 - z) ^ (-(α : ℂ))) :
-    (fun n : ℕ => p.coeff n) ~[atTop]
-      fun n : ℕ => (n : ℂ) ^ ((α : ℂ) - 1) / Complex.Gamma α := by
-  have hα' : ∀ m : ℕ, (α : ℂ) ≠ -m := fun m h => hα m (by exact_mod_cast h)
-  have hΓ : Complex.Gamma α ≠ 0 := Complex.Gamma_ne_zero hα'
-  -- the standard function `(1 - z)^{-α}` and its coefficients
-  have hg : HasFPowerSeriesAt (fun z : ℂ => (1 - z) ^ (-(α : ℂ)))
-      (FormalMultilinearSeries.ofScalars ℂ fun n => Ring.choose ((α : ℂ) + n - 1) n) 0 := by
-    refine (Complex.one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero
-      (α : ℂ)).hasFPowerSeriesAt.congr (Eventually.of_forall fun z => ?_)
-    simp only [Complex.cpow_neg, one_div]
-  have hgd : DifferentiableOn ℂ (fun z : ℂ => (1 - z) ^ (-(α : ℂ))) (deltaDomain φ R) :=
-    fun z hz => ((differentiableAt_const _).sub differentiableAt_id).cpow_const
-      (one_sub_mem_slitPlane_of_mem_deltaDomain hφ hz) |>.differentiableWithinAt
-  have ho := isLittleO_coeff_of_isLittleO_one_sub_cpow (hp.sub hg) hR hφ hφ' (hf.sub hgd) α
-    h.isLittleO
-  have hcoeff : ∀ n : ℕ, (p - FormalMultilinearSeries.ofScalars ℂ
-      fun n => Ring.choose ((α : ℂ) + n - 1) n).coeff n =
-      p.coeff n - Ring.choose ((α : ℂ) + n - 1) n := by
-    intro n
-    rw [← FormalMultilinearSeries.coeff_ofScalars (p := fun n => Ring.choose ((α : ℂ) + n - 1) n)]
-    rfl
-  simp only [hcoeff] at ho
-  have hv : (fun n : ℕ => (n : ℝ) ^ (α - 1)) =O[atTop]
-      fun n : ℕ => (n : ℂ) ^ ((α : ℂ) - 1) / Complex.Gamma α := by
-    refine IsBigO.of_bound ‖Complex.Gamma α‖ ?_
-    filter_upwards [eventually_gt_atTop 0] with n hn
-    rw [norm_div, Complex.norm_natCast_cpow_of_pos hn, Real.norm_of_nonneg (by positivity)]
-    simp only [Complex.sub_re, Complex.ofReal_re, Complex.one_re]
-    rw [mul_div_cancel₀ _ (norm_ne_zero_iff.2 hΓ)]
-  have := (isEquivalent_choose_add_sub_one hα').add_isLittleO (ho.trans_isBigO hv)
-  refine this.congr_left (Eventually.of_forall fun n => ?_)
-  simp only [Pi.add_apply]
-  ring
 
 end COMB

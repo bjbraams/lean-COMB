@@ -44,9 +44,9 @@ order `r` is expressed by `MeromorphicAt f α` and `meromorphicOrderAt f α = -r
 * `COMB.exists_isBigO_coeff_sub_sum_eval_mul_inv_pow`: the coefficient asymptotics.
 
 The proof subtracts the principal parts at the poles; the difference has removable
-singularities and extends to a function analytic on the closed disc. The hypothesis that the
-poles lie in the open disc is not used: poles outside the closed disc contribute terms that are
-themselves `O(R⁻ⁿ)`.
+singularities and extends to a function analytic on the closed disc. The poles need not lie in
+the open disc: a listed pole outside the closed disc contributes a term that is itself
+`O(R⁻ⁿ)`.
 
 ## References
 
@@ -214,14 +214,14 @@ theorem analyticAt_sum_mul_sub_zpow (c : ℕ → ℂ) (α : ℂ) (r : ℕ) {z : 
   simpa only [Finset.sum_fn] using this
 
 /-- **Coefficients of a meromorphic function.** Let `R > 0`, let `f` have the power series `p` at
-`0`, and let `S` be a finite set of points of the open disc `|z| < R` such that `f` is analytic at
-every point of the closed disc `|z| ≤ R` outside `S` and has at each `α ∈ S` a pole of order
-`r α ≥ 1`. Then there are polynomials `Π α` of degree `r α - 1` with
-`[zⁿ] f = ∑_{α ∈ S} (Π α)(n) α⁻ⁿ + O(R⁻ⁿ)`. -/
+`0`, and let `S` be a finite set of points such that `f` is analytic at every point of the closed
+disc `|z| ≤ R` outside `S` and has at each `α ∈ S` a pole of order `r α ≥ 1` (in the main case
+the poles lie in the open disc `|z| < R`; listed poles elsewhere are allowed). Then there are
+polynomials `Π α` of degree `r α - 1` with `[zⁿ] f = ∑_{α ∈ S} (Π α)(n) α⁻ⁿ + O(R⁻ⁿ)`. -/
 theorem exists_isBigO_coeff_sub_sum_eval_mul_inv_pow {f : ℂ → ℂ}
     {p : FormalMultilinearSeries ℂ ℂ ℂ} (hp : HasFPowerSeriesAt f p 0) {R : ℝ} (hR : 0 < R)
-    (S : Finset ℂ) (_hS : ∀ α ∈ S, ‖α‖ < R)
-    (hf : ∀ z : ℂ, ‖z‖ ≤ R → z ∉ S → AnalyticAt ℂ f z) (r : ℂ → ℕ) (hr : ∀ α ∈ S, 1 ≤ r α)
+    (S : Finset ℂ) (hf : ∀ z : ℂ, ‖z‖ ≤ R → z ∉ S → AnalyticAt ℂ f z) (r : ℂ → ℕ)
+    (hr : ∀ α ∈ S, 1 ≤ r α)
     (hpole : ∀ α ∈ S, MeromorphicAt f α ∧ meromorphicOrderAt f α = ((-(r α : ℤ) : ℤ) : WithTop ℤ)) :
     ∃ P : ℂ → ℂ[X], (∀ α ∈ S, (P α).natDegree = r α - 1) ∧
       (fun n : ℕ => p.coeff n - ∑ α ∈ S, (P α).eval (n : ℂ) * α⁻¹ ^ n) =O[atTop]

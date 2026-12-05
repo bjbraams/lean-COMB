@@ -124,4 +124,24 @@ theorem isEquivalent_catalan :
   field_simp
   rw [hs, hp]
 
+/-- **Labelled rooted trees.** The number `nⁿ⁻¹` of rooted labelled trees on `n` vertices
+satisfies `nⁿ⁻¹ / n! ∼ eⁿ / (√(2π) n^{3/2})`; this follows from Stirling's formula. -/
+theorem isEquivalent_pow_sub_one_div_factorial :
+    (fun n : ℕ => (n : ℝ) ^ (n - 1) / n.factorial) ~[atTop]
+      fun n : ℕ => exp 1 ^ n / (√(2 * π) * (n : ℝ) ^ (3 / 2 : ℝ)) := by
+  refine ((IsEquivalent.refl (u := fun n : ℕ => (n : ℝ) ^ (n - 1))).div
+    Stirling.factorial_isEquivalent_stirling).congr_right ?_
+  filter_upwards [eventually_ne_atTop 0] with n hn
+  have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+  have hpow : (n : ℝ) ^ (n - 1) * n = (n : ℝ) ^ n := by
+    rw [← pow_succ, Nat.sub_add_cancel (Nat.pos_of_ne_zero hn)]
+  have hs : √(2 * n * π) = √(2 * π) * √(n : ℝ) := by
+    rw [show 2 * (n : ℝ) * π = 2 * π * n by ring, Real.sqrt_mul (by positivity)]
+  have h1 : (0 : ℝ) < √n := Real.sqrt_pos.2 hn'
+  have h2 : (0 : ℝ) < √(2 * π) := Real.sqrt_pos.2 (by positivity)
+  have h3 : (0 : ℝ) < (n : ℝ) ^ (n - 1) := pow_pos hn' _
+  simp only [Pi.div_apply]
+  rw [hs, rpow_three_halves_eq_mul_sqrt hn'.le, div_pow, ← hpow]
+  field_simp
+
 end COMB
