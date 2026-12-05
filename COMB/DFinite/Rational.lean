@@ -7,6 +7,7 @@ module
 
 public import COMB.DFinite.Hadamard
 import COMB.DFinite.Algebraic
+import COMB.DFinite.Diagonal
 public import Mathlib.RingTheory.Algebraic.Basic
 public import Mathlib.RingTheory.MvPowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Inverse
@@ -204,10 +205,12 @@ theorem isRational_iff {F : MvPowerSeries σ K} :
   Iff.rfl
 
 /-- **Diagonals of rational series.** Over any field, the diagonal `∑ₙ aₙₙ Xⁿ` of a rational
-power series `∑ aₘₙ Xᵐ Yⁿ` in two variables is algebraic. -/
+power series `∑ aₘₙ Xᵐ Yⁿ` in two variables is algebraic. The proof, in
+`COMB.DFinite.Diagonal`, uses Weierstrass preparation over `K⟦X⟧` in place of Puiseux series. -/
 theorem IsRational.isAlgebraic_diagonal {F : MvPowerSeries (Fin 2) K} (hF : IsRational F) :
     IsAlgebraic K[X] (diagonal F) := by
-  sorry
+  obtain ⟨P, Q, hQ, h⟩ := hF
+  exact isAlgebraic_diagonal_of_mul_eq hQ h
 
 end MvPowerSeries
 
