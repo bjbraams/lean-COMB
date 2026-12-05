@@ -8,6 +8,7 @@ module
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import TauCeti.RingTheory.PowerSeries.Coordinate.Basic
+public import COMB.FormalSeries.Order
 
 /-!
 # Riordan arrays and the Riordan group
@@ -45,7 +46,7 @@ Throughout, `A.subst h` is Mathlib's substitution `A(h)` of `h` into `A`.
 * `COMB.RiordanGroup.toArray_mul`, `COMB.RiordanGroup.toArray_one`,
   `COMB.RiordanGroup.toArray_injective`: the Riordan group is a group of lower triangular
   matrices under matrix multiplication, with identity matrix `(1, t)`.
-* `COMB.RiordanGroup.d_inv`, `COMB.RiordanGroup.h_inv`: `(d, h)⁻¹ = (1 / d(h̄), h̄)`.
+* `COMB.RiordanGroup.d_inv_mul_subst`, `COMB.RiordanGroup.h_inv`: `(d, h)⁻¹ = (1 / d(h̄), h̄)`.
 * `COMB.RiordanGroup.appellEquiv`: the Appell subgroup is isomorphic to the group of units of
   `R⟦X⟧`.
 * `COMB.RiordanGroup.lagrangeEquiv`: `h ↦ (1, h̄)` is an isomorphism from the group of formal
@@ -73,11 +74,6 @@ theorem coeff_mul_pow_eq_zero_of_lt (d : R⟦X⟧) {h : R⟦X⟧} (hh : constant
     {n k : ℕ} (hnk : n < k) : coeff n (d * h ^ k) = 0 := by
   obtain ⟨u, rfl⟩ := X_dvd_iff.mpr hh
   rw [mul_pow, mul_left_comm, coeff_X_pow_mul', ite_eq_right_iff.mpr (fun h ↦ absurd h (by omega))]
-
-/-- If `h(0) = 0`, then `[tⁿ] hᵏ = 0` for `n < k`. -/
-theorem coeff_pow_eq_zero_of_lt {h : R⟦X⟧} (hh : constantCoeff h = 0) {n k : ℕ}
-    (hnk : n < k) : coeff n (h ^ k) = 0 := by
-  simpa using coeff_mul_pow_eq_zero_of_lt 1 hh hnk
 
 /-- If `h(0) = 0`, then `[tⁿ] A(h) = ∑_{k < N} aₖ [tⁿ] hᵏ` for every `N > n`. -/
 theorem coeff_subst_eq_sum {h : R⟦X⟧} (hh : constantCoeff h = 0) (A : R⟦X⟧) {n N : ℕ}

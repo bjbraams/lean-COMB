@@ -3,6 +3,7 @@ module -- shake: keep-all
 public import COMB.FormalSeries.DifferentialEquation
 public import COMB.FormalSeries.ImplicitFunction
 public import COMB.FormalSeries.InverseFunction
+public import COMB.FormalSeries.Order
 public import COMB.FormalSeries.Powers
 public import COMB.FormalSeries.SubstCoeff
 

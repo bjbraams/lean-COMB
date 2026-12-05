@@ -4,8 +4,11 @@ public import COMB.LagrangeInversion.Basic
 public import COMB.LagrangeInversion.CycleLemma
 public import COMB.LagrangeInversion.Existence
 public import COMB.LagrangeInversion.General
+public import COMB.LagrangeInversion.GoodMatrix
 public import COMB.LagrangeInversion.Laurent
 public import COMB.LagrangeInversion.Multivariate
+public import COMB.LagrangeInversion.MultivariateExistence
+public import COMB.LagrangeInversion.Piola
 
 /-! # Lagrange inversion
 
