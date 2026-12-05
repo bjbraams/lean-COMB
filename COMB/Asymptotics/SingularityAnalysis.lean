@@ -61,6 +61,7 @@ namespace COMB
 /-- The `Δ`-domain `Δ(φ, R) = {z | |z| < R, z ≠ 1, |arg (z - 1)| > φ}` at `1`. -/
 def deltaDomain (φ R : ℝ) : Set ℂ := {z | ‖z‖ < R ∧ z ≠ 1 ∧ φ < |Complex.arg (z - 1)|}
 
+/-- Membership in the `Δ`-domain, unfolded. -/
 theorem mem_deltaDomain {φ R : ℝ} {z : ℂ} :
     z ∈ deltaDomain φ R ↔ ‖z‖ < R ∧ z ≠ 1 ∧ φ < |Complex.arg (z - 1)| := Iff.rfl
 

@@ -176,6 +176,7 @@ segment from `a` to `b`. -/
 noncomputable def segmentIntegral (h : ℂ → ℂ) (a b : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1, (b - a) * h (a + t * (b - a))
 
+/-- The defining formula of `segmentIntegral`. -/
 theorem segmentIntegral_def (h : ℂ → ℂ) (a b : ℂ) :
     segmentIntegral h a b = ∫ t in (0 : ℝ)..1, (b - a) * h (a + t * (b - a)) := by
   rw [segmentIntegral]
