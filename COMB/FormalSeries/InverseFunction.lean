@@ -51,6 +51,8 @@ variable {σ R : Type*} [CommRing R]
 @[expose] noncomputable def jacobianAtZero (g : σ → MvPowerSeries σ R) : Matrix σ σ R :=
   Matrix.of fun i j ↦ coeff (Finsupp.single j 1) (g i)
 
+/-- The `(i, j)` entry of the Jacobian matrix at the origin is the coefficient of `Xⱼ` in
+`gᵢ`. -/
 @[simp]
 theorem jacobianAtZero_apply (g : σ → MvPowerSeries σ R) (i j : σ) :
     jacobianAtZero g i j = coeff (Finsupp.single j 1) (g i) := rfl

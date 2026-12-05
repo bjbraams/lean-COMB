@@ -60,6 +60,8 @@ the sum of `zⁿ` over the integers `n` with `n² = m`. -/
 noncomputable def jacobiThetaSeries : (LaurentPolynomial R)⟦X⟧ :=
   mk fun m ↦ ∑ n ∈ Icc (-(m : ℤ)) m with n.natAbs ^ 2 = m, T n
 
+/-- The coefficient of `qᵐ` in the theta series is the sum of `zⁿ` over the integers `n`
+with `n² = m`. -/
 theorem coeff_jacobiThetaSeries (m : ℕ) :
     coeff m (jacobiThetaSeries R) = ∑ n ∈ Icc (-(m : ℤ)) m with n.natAbs ^ 2 = m, T n := by
   simp [jacobiThetaSeries]

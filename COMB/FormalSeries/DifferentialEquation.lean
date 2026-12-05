@@ -68,6 +68,8 @@ variable {A : Type*} [CommRing A] [Algebra ℚ A]
 @[expose] noncomputable def integral (a : A⟦X⟧) : A⟦X⟧ :=
   mk fun n ↦ (n : ℚ)⁻¹ • coeff (n - 1) a
 
+/-- The coefficient of `Xⁿ` in the formal antiderivative of `a` is `aₙ₋₁/n` (and zero for
+`n = 0`). -/
 theorem coeff_integral (a : A⟦X⟧) (n : ℕ) :
     coeff n (integral a) = (n : ℚ)⁻¹ • coeff (n - 1) a := by
   simp [integral]

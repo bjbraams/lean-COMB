@@ -47,10 +47,12 @@ product `1` when `n = 0`. -/
 def qPochhammer (a q : A) (n : ℕ) : A :=
   ∏ i ∈ range n, (1 - a * q ^ i)
 
+/-- The defining formula `(a; q)ₙ = ∏_{i < n} (1 - a qⁱ)` of the `q`-Pochhammer symbol. -/
 theorem qPochhammer_def (a q : A) (n : ℕ) :
     qPochhammer a q n = ∏ i ∈ range n, (1 - a * q ^ i) := by
   simp only [qPochhammer]
 
+/-- `(a; q)₀ = 1`: the empty product. -/
 @[simp]
 theorem qPochhammer_zero (a q : A) : qPochhammer a q 0 = 1 := by
   simp [qPochhammer]
@@ -67,10 +69,12 @@ theorem qPochhammer_succ' (a q : A) (n : ℕ) :
   rw [mul_comm]
   simp only [mul_comm q]
 
+/-- `(0; q)ₙ = 1`: every factor equals one. -/
 @[simp]
 theorem qPochhammer_zero_left (q : A) (n : ℕ) : qPochhammer 0 q n = 1 := by
   simp [qPochhammer]
 
+/-- `(a; q)₁ = 1 - a`. -/
 @[simp]
 theorem qPochhammer_one (a q : A) : qPochhammer a q 1 = 1 - a := by
   simp [qPochhammer]

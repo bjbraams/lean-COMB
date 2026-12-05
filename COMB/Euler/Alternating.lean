@@ -80,6 +80,8 @@ instance {n : ℕ} : DecidablePred (IsAlternatingPerm (n := n)) := fun w =>
 def zigzagNumber (n : ℕ) : ℕ :=
   #{w : Equiv.Perm (Fin n) | IsAlternatingPerm w}
 
+/-- The defining formula of the zigzag numbers: `Aₙ` is the number of alternating
+permutations of `n` elements. -/
 theorem zigzagNumber_def (n : ℕ) :
     zigzagNumber n = #{w : Equiv.Perm (Fin n) | IsAlternatingPerm w} := by
   rw [zigzagNumber]
@@ -88,11 +90,13 @@ theorem zigzagNumber_def (n : ℕ) :
 theorem isAlternatingPerm_of_le_one {n : ℕ} (hn : n ≤ 1) (w : Equiv.Perm (Fin n)) :
     IsAlternatingPerm w := fun i j h => absurd h (by omega)
 
+/-- `A₀ = 1`: the empty permutation is alternating. -/
 @[simp]
 theorem zigzagNumber_zero : zigzagNumber 0 = 1 := by
   rw [zigzagNumber_def, filter_true_of_mem fun w _ => isAlternatingPerm_of_le_one (by simp) w]
   rfl
 
+/-- `A₁ = 1`: the unique permutation of one element is alternating. -/
 @[simp]
 theorem zigzagNumber_one : zigzagNumber 1 = 1 := by
   rw [zigzagNumber_def, filter_true_of_mem fun w _ => isAlternatingPerm_of_le_one le_rfl w]
@@ -184,10 +188,14 @@ variable (R : Type*) [CommRing R] [Algebra ℚ R]
 noncomputable def zigzagPowerSeries : R⟦X⟧ :=
   mk fun n => algebraMap ℚ R (zigzagNumber n / n !)
 
+/-- The coefficient of `xⁿ` in the exponential generating function of the zigzag numbers
+is `Aₙ / n!`. -/
 theorem coeff_zigzagPowerSeries (n : ℕ) :
     coeff n (zigzagPowerSeries R) = algebraMap ℚ R (zigzagNumber n / n !) :=
   coeff_mk _ _
 
+/-- The exponential generating function of the zigzag numbers over a `ℚ`-algebra is the
+image of the one over `ℚ`. -/
 theorem map_zigzagPowerSeries :
     map (algebraMap ℚ R) (zigzagPowerSeries ℚ) = zigzagPowerSeries R := by
   ext n

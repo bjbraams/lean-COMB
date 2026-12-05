@@ -141,9 +141,12 @@ polynomial `Q = 1 + α₁ X + ⋯ + α_d X^d` of degree `d`: its order is `d` an
 @[expose] def ofDenominator (Q : R[X]) : _root_.LinearRecurrence R :=
   ⟨Q.natDegree, fun i => -Q.coeff (Q.natDegree - i)⟩
 
+/-- The recurrence attached to `Q` has order equal to the degree of `Q`. -/
 @[simp]
 theorem order_ofDenominator (Q : R[X]) : (ofDenominator Q).order = Q.natDegree := rfl
 
+/-- In the recurrence attached to `Q` of degree `d`, the coefficient of `f(n + i)` is
+`-[X^{d-i}] Q`. -/
 @[simp]
 theorem coeffs_ofDenominator (Q : R[X]) (i : Fin Q.natDegree) :
     (ofDenominator Q).coeffs i = -Q.coeff (Q.natDegree - i) := rfl

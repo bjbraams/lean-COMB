@@ -70,6 +70,8 @@ variable {K : Type*} [Field K]
 def IsRational (f : K⟦X⟧) : Prop :=
   ∃ p q : K[X], q ≠ 0 ∧ (q : K⟦X⟧) * f = p
 
+/-- A power series is rational exactly when `q f = p` for polynomials `p` and `q` with
+`q ≠ 0`. -/
 theorem isRational_iff {f : K⟦X⟧} : IsRational f ↔ ∃ p q : K[X], q ≠ 0 ∧ (q : K⟦X⟧) * f = p :=
   Iff.rfl
 
@@ -200,6 +202,8 @@ and `Q` with `Q ≠ 0`, that is, if it is the expansion of a rational function. 
 def IsRational (F : MvPowerSeries σ K) : Prop :=
   ∃ P Q : MvPolynomial σ K, Q ≠ 0 ∧ (Q : MvPowerSeries σ K) * F = P
 
+/-- A multivariate power series is rational exactly when `Q F = P` for polynomials `P`
+and `Q` with `Q ≠ 0`. -/
 theorem isRational_iff {F : MvPowerSeries σ K} :
     IsRational F ↔ ∃ P Q : MvPolynomial σ K, Q ≠ 0 ∧ (Q : MvPowerSeries σ K) * F = P :=
   Iff.rfl

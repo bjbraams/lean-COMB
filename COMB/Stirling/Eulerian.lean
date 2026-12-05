@@ -66,6 +66,8 @@ namespace COMB
 def Equiv.Perm.descents {n : ℕ} (σ : _root_.Equiv.Perm (Fin n)) : Finset (Fin n) :=
   {i | ∃ h : i.1 + 1 < n, σ ⟨i.1 + 1, h⟩ < σ i}
 
+/-- A position `i` is a descent of the permutation `σ` exactly when `i + 1 < n` and
+`σ(i + 1) < σ(i)`. -/
 theorem Equiv.Perm.mem_descents {n : ℕ} {σ : _root_.Equiv.Perm (Fin n)} {i : Fin n} :
     i ∈ Equiv.Perm.descents σ ↔ ∃ h : i.1 + 1 < n, σ ⟨i.1 + 1, h⟩ < σ i := by
   simp [Equiv.Perm.descents]
@@ -84,14 +86,18 @@ def eulerian : ℕ → ℕ → ℕ
 theorem eulerian_zero_zero : eulerian 0 0 = 1 := by
   simp only [eulerian]
 
+/-- `A(0, k + 1) = 0`: the empty permutation has no descents. -/
 @[simp]
 theorem eulerian_zero_succ (k : ℕ) : eulerian 0 (k + 1) = 0 := by
   simp only [eulerian]
 
+/-- `A(n + 1, 0) = 1`: the identity is the only permutation with no descents. -/
 @[simp]
 theorem eulerian_succ_zero (n : ℕ) : eulerian (n + 1) 0 = 1 := by
   simp only [eulerian]
 
+/-- The defining recurrence `A(n + 1, k + 1) = (k + 2) A(n, k + 1) + (n - k) A(n, k)` of the
+Eulerian numbers. -/
 theorem eulerian_succ_succ (n k : ℕ) :
     eulerian (n + 1) (k + 1) = (k + 2) * eulerian n (k + 1) + (n - k) * eulerian n k := by
   rw [eulerian]

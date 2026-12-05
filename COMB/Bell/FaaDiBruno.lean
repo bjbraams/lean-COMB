@@ -60,10 +60,13 @@ variable {A : Type*} [CommRing A] [Algebra ℚ A]
 noncomputable def egfFromOne (x : ℕ → A) : A⟦X⟧ :=
   mk fun m ↦ (m.factorial : ℚ)⁻¹ • if m = 0 then 0 else x m
 
+/-- The coefficient of `tᵐ` in `∑_{m ≥ 1} xₘ tᵐ/m!` is `xₘ/m!` for `m ≥ 1` and zero for
+`m = 0`. -/
 theorem coeff_egfFromOne (x : ℕ → A) (m : ℕ) :
     coeff m (egfFromOne x) = (m.factorial : ℚ)⁻¹ • if m = 0 then 0 else x m := by
   rw [egfFromOne, coeff_mk]
 
+/-- The series `∑_{m ≥ 1} xₘ tᵐ/m!` has constant term zero. -/
 @[simp]
 theorem constantCoeff_egfFromOne (x : ℕ → A) : constantCoeff (egfFromOne x) = 0 := by
   simp [← coeff_zero_eq_constantCoeff_apply, coeff_egfFromOne]

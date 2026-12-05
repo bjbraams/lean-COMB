@@ -73,6 +73,8 @@ is the unsigned Stirling number of the first kind `Nat.stirlingFirst n k`. It va
 def signedStirlingFirst (n k : ℕ) : ℤ :=
   (-1) ^ (n + k) * Nat.stirlingFirst n k
 
+/-- The signed Stirling numbers of the first kind are `s(n, k) = (-1)^{n-k} c(n, k)`,
+where `c(n, k)` are the unsigned ones. -/
 theorem signedStirlingFirst_def (n k : ℕ) :
     signedStirlingFirst n k = (-1) ^ (n - k) * Nat.stirlingFirst n k := by
   rcases le_or_gt k n with h | h
@@ -81,6 +83,7 @@ theorem signedStirlingFirst_def (n k : ℕ) :
       pow_add, pow_mul, neg_one_sq, one_pow, one_mul]
   · simp [signedStirlingFirst, Nat.stirlingFirst_eq_zero_of_lt h]
 
+/-- `s(n, k) = 0` for `n < k`. -/
 theorem signedStirlingFirst_eq_zero_of_lt {n k : ℕ} (h : n < k) : signedStirlingFirst n k = 0 := by
   simp [signedStirlingFirst, Nat.stirlingFirst_eq_zero_of_lt h]
 
@@ -88,10 +91,12 @@ theorem signedStirlingFirst_eq_zero_of_lt {n k : ℕ} (h : n < k) : signedStirli
 theorem signedStirlingFirst_zero : signedStirlingFirst 0 0 = 1 := by
   simp [signedStirlingFirst]
 
+/-- `s(n + 1, 0) = 0`. -/
 @[simp]
 theorem signedStirlingFirst_succ_zero (n : ℕ) : signedStirlingFirst (n + 1) 0 = 0 := by
   simp [signedStirlingFirst, Nat.stirlingFirst_succ_zero]
 
+/-- `s(n, n) = 1`. -/
 @[simp]
 theorem signedStirlingFirst_self (n : ℕ) : signedStirlingFirst n n = 1 := by
   simp [signedStirlingFirst, ← two_mul, pow_mul, Nat.stirlingFirst_self]

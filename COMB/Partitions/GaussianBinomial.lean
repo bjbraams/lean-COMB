@@ -67,6 +67,8 @@ Young diagram fits in a `k × m` rectangle. -/
 def inRectangle (i k m : ℕ) : Finset i.Partition :=
   {p | Multiset.card p.parts ≤ k ∧ ∀ j ∈ p.parts, j ≤ m}
 
+/-- A partition lies in the `k × m` rectangle exactly when it has at most `k` parts, each
+of size at most `m`. -/
 theorem mem_inRectangle {i k m : ℕ} {p : i.Partition} :
     p ∈ inRectangle i k m ↔ Multiset.card p.parts ≤ k ∧ ∀ j ∈ p.parts, j ≤ m := by
   simp [inRectangle]
@@ -233,10 +235,12 @@ noncomputable def gaussianBinomial : ℕ → ℕ → R[X]
   | 0, _ + 1 => 0
   | n + 1, k + 1 => gaussianBinomial n k + X ^ (k + 1) * gaussianBinomial n (k + 1)
 
+/-- `[n 0]_q = 1` for every `n`. -/
 @[simp]
 theorem gaussianBinomial_zero_right (n : ℕ) : gaussianBinomial R n 0 = 1 := by
   cases n <;> simp [gaussianBinomial]
 
+/-- `[0 k+1]_q = 0`. -/
 @[simp]
 theorem gaussianBinomial_zero_succ (k : ℕ) : gaussianBinomial R 0 (k + 1) = 0 := by
   simp [gaussianBinomial]
@@ -261,6 +265,7 @@ theorem gaussianBinomial_eq_zero_of_lt {n k : ℕ} (h : n < k) : gaussianBinomia
       rw [gaussianBinomial_succ_succ, ih (by omega), ih (by omega)]
       simp
 
+/-- `[n n]_q = 1` for every `n`. -/
 @[simp]
 theorem gaussianBinomial_self (n : ℕ) : gaussianBinomial R n n = 1 := by
   induction n with

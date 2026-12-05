@@ -197,6 +197,9 @@ noncomputable def higherOrderBernoulli (a : K) (n : ℕ) : K[X] :=
     C (((n.choose k * k ! : ℕ) : K) * PowerSeries.coeff k (bernoulliPowerSeriesPow K a)) *
       X ^ (n - k)
 
+/-- The defining formula of the higher-order Bernoulli polynomials:
+`Bₙ^{(a)}(x) = ∑_{k=0}^n (n choose k) Bₖ^{(a)} x^{n-k}`, where `Bₖ^{(a)} / k!` is the
+coefficient of `tᵏ` in `(t / (eᵗ - 1))^a`. -/
 theorem higherOrderBernoulli_def (a : K) (n : ℕ) :
     higherOrderBernoulli a n = ∑ k ∈ range (n + 1),
       C (((n.choose k * k ! : ℕ) : K) * PowerSeries.coeff k (bernoulliPowerSeriesPow K a)) *

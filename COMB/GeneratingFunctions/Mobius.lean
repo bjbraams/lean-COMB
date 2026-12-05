@@ -187,6 +187,7 @@ def divisors (n : PNatDvd) : Finset PNatDvd :=
     ⟨fun d => ⟨⟨d.1, Nat.pos_of_mem_divisors d.2⟩⟩, fun d d' h =>
       Subtype.ext (by injection h with h; exact congrArg PNat.val h)⟩
 
+/-- The divisors of `n` in the divisor order are exactly the elements below `n`. -/
 theorem mem_divisors {a n : PNatDvd} : a ∈ divisors n ↔ a ≤ n := by
   rw [le_def, divisors, mem_map]
   constructor

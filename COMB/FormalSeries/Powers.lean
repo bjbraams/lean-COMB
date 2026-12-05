@@ -65,6 +65,7 @@ junk value. -/
 @[expose] noncomputable def powOf (f : A⟦X⟧) (a : A) : A⟦X⟧ :=
   (exp A).subst (a • logOf f)
 
+/-- The defining formula `f^a = exp(a log f)` of `powOf`. -/
 theorem powOf_def (f : A⟦X⟧) (a : A) : powOf f a = (exp A).subst (a • logOf f) := rfl
 
 /-- The exponent `a • log f` has constant coefficient zero when `f(0) = 1`. -/

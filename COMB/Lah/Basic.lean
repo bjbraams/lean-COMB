@@ -68,14 +68,19 @@ def lahNumber : ℕ → ℕ → ℕ
 theorem lahNumber_zero : lahNumber 0 0 = 1 := by
   simp only [lahNumber]
 
+/-- `L(0, k + 1) = 0`: the empty set cannot be split into a positive number of
+lists. -/
 @[simp]
 theorem lahNumber_zero_succ (k : ℕ) : lahNumber 0 (k + 1) = 0 := by
   simp only [lahNumber]
 
+/-- `L(n + 1, 0) = 0`: a nonempty set cannot be split into zero lists. -/
 @[simp]
 theorem lahNumber_succ_zero (n : ℕ) : lahNumber (n + 1) 0 = 0 := by
   simp only [lahNumber]
 
+/-- The defining recurrence `L(n + 1, k + 1) = (n + k + 1) L(n, k + 1) + L(n, k)` of the
+Lah numbers. -/
 theorem lahNumber_succ_succ (n k : ℕ) :
     lahNumber (n + 1) (k + 1) = (n + k + 1) * lahNumber n (k + 1) + lahNumber n k := by
   rw [lahNumber]
@@ -87,12 +92,15 @@ theorem lahNumber_succ_left (n k : ℕ) (hk : k ≠ 0) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hk
   rw [lahNumber_succ_succ, Nat.add_sub_cancel, add_assoc]
 
+/-- `L(n, k) = 0` for `n < k`: an `n`-set cannot be split into more than `n` nonempty
+lists. -/
 theorem lahNumber_eq_zero_of_lt : ∀ {n k : ℕ}, n < k → lahNumber n k = 0
   | 0, _ + 1, _ => lahNumber_zero_succ _
   | n + 1, k + 1, h => by
     rw [lahNumber_succ_succ, lahNumber_eq_zero_of_lt (by omega : n < k + 1),
       lahNumber_eq_zero_of_lt (by omega : n < k), mul_zero, add_zero]
 
+/-- `L(n, n) = 1`: the only split of an `n`-set into `n` lists uses singletons. -/
 @[simp]
 theorem lahNumber_self (n : ℕ) : lahNumber n n = 1 := by
   induction n with

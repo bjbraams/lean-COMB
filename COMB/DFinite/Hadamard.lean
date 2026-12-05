@@ -51,37 +51,45 @@ theorem coeff_hadamard (f g : R⟦X⟧) (n : ℕ) :
     coeff n (hadamard f g) = coeff n f * coeff n g :=
   coeff_mk _ _
 
+/-- The Hadamard product is commutative. -/
 theorem hadamard_comm (f g : R⟦X⟧) : hadamard f g = hadamard g f := by
   ext n
   simp [mul_comm]
 
+/-- The Hadamard product is associative. -/
 theorem hadamard_assoc (f g h : R⟦X⟧) :
     hadamard (hadamard f g) h = hadamard f (hadamard g h) := by
   ext n
   simp [mul_assoc]
 
+/-- The Hadamard product with the zero series is zero. -/
 @[simp]
 theorem hadamard_zero (f : R⟦X⟧) : hadamard f 0 = 0 := by
   ext n
   simp
 
+/-- The Hadamard product of the zero series with any series is zero. -/
 @[simp]
 theorem zero_hadamard (f : R⟦X⟧) : hadamard 0 f = 0 := by
   ext n
   simp
 
+/-- The Hadamard product distributes over addition in the second factor. -/
 theorem hadamard_add (f g h : R⟦X⟧) : hadamard f (g + h) = hadamard f g + hadamard f h := by
   ext n
   simp [mul_add]
 
+/-- The Hadamard product distributes over addition in the first factor. -/
 theorem add_hadamard (f g h : R⟦X⟧) : hadamard (f + g) h = hadamard f h + hadamard g h := by
   ext n
   simp [add_mul]
 
+/-- Scalars pull out of the first factor of a Hadamard product. -/
 theorem smul_hadamard (c : R) (f g : R⟦X⟧) : hadamard (c • f) g = c • hadamard f g := by
   ext n
   simp [mul_assoc]
 
+/-- Scalars pull out of the second factor of a Hadamard product. -/
 theorem hadamard_smul (c : R) (f g : R⟦X⟧) : hadamard f (c • g) = c • hadamard f g := by
   ext n
   simp [mul_left_comm]
@@ -90,6 +98,7 @@ theorem hadamard_smul (c : R) (f g : R⟦X⟧) : hadamard f (c • g) = c • ha
 @[expose] noncomputable def hadamardBilin : R⟦X⟧ →ₗ[R] R⟦X⟧ →ₗ[R] R⟦X⟧ :=
   LinearMap.mk₂ R hadamard add_hadamard smul_hadamard hadamard_add hadamard_smul
 
+/-- The bilinear map `hadamardBilin` evaluates to the Hadamard product. -/
 @[simp]
 theorem hadamardBilin_apply (f g : R⟦X⟧) : hadamardBilin f g = hadamard f g := rfl
 
@@ -99,10 +108,14 @@ theorem hadamardBilin_apply (f g : R⟦X⟧) : hadamardBilin f g = hadamard f g 
   map_add' f g := by ext; simp
   map_smul' c f := by ext; simp
 
+/-- The coefficient of `Xⁿ` in the backward shift of `f` is the coefficient of `Xⁿ⁺¹`
+in `f`. -/
 @[simp]
 theorem coeff_divX (f : R⟦X⟧) (n : ℕ) : coeff n (divX f) = coeff (n + 1) f := by
   simp [divX]
 
+/-- The coefficient of `Xⁿ` in the `k`-fold backward shift of `f` is the coefficient of
+`Xⁿ⁺ᵏ` in `f`. -/
 theorem coeff_iterate_divX (f : R⟦X⟧) (k n : ℕ) : coeff n (divX^[k] f) = coeff (n + k) f := by
   induction k generalizing n with
   | zero => simp
@@ -117,6 +130,7 @@ theorem divX_hadamard (f g : R⟦X⟧) : divX (hadamard f g) = hadamard (divX f)
   ext n
   simp
 
+/-- Iterated backward shifts commute with Hadamard products. -/
 theorem iterate_divX_hadamard (f g : R⟦X⟧) (k : ℕ) :
     divX^[k] (hadamard f g) = hadamard (divX^[k] f) (divX^[k] g) := by
   ext n

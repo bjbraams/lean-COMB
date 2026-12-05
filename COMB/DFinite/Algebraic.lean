@@ -71,10 +71,13 @@ variable {R M : Type*} [CommRing R] [IsDomain R] [AddCommGroup M] [Module R M]
     rintro c y ⟨r, hr, hy⟩
     exact ⟨r, hr, by rw [smul_comm]; exact N.smul_mem _ hy⟩
 
+/-- An element lies in the saturation of `N` exactly when some nonzero multiple of it lies
+in `N`. -/
 theorem mem_saturation {N : _root_.Submodule R M} {y : M} :
     y ∈ saturation N ↔ ∃ r : R, r ≠ 0 ∧ r • y ∈ N :=
   Iff.rfl
 
+/-- A submodule is contained in its saturation. -/
 theorem le_saturation (N : _root_.Submodule R M) : N ≤ saturation N :=
   fun y hy ↦ ⟨1, one_ne_zero, by simpa using hy⟩
 

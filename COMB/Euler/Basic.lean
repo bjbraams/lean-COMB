@@ -114,6 +114,7 @@ theorem sum_range_succ_choose_two_mul_mul_eulerNumber {n : ℕ} (hn : n ≠ 0) :
     rw [Nat.even_iff]
     omega
 
+/-- `E₀ = 1`. -/
 @[simp]
 theorem eulerNumber_zero : eulerNumber 0 = 1 := by
   simp [eulerNumber_def]
@@ -132,15 +133,18 @@ theorem eulerNumber_of_odd {n : ℕ} (hn : Odd n) : eulerNumber n = 0 := by
     omega
   · rfl
 
+/-- `E₁ = 0`. -/
 @[simp]
 theorem eulerNumber_one : eulerNumber 1 = 0 :=
   eulerNumber_of_odd odd_one
 
+/-- `E₂ = -1`. -/
 @[simp]
 theorem eulerNumber_two : eulerNumber 2 = -1 := by
   rw [eulerNumber_def]
   simp [sum_range_succ]
 
+/-- `E₄ = 5`. -/
 @[simp]
 theorem eulerNumber_four : eulerNumber 4 = 5 := by
   rw [eulerNumber_def]
@@ -158,6 +162,8 @@ variable (A : Type*) [CommRing A] [Algebra ℚ A]
 noncomputable def eulerNumberPowerSeries : A⟦X⟧ :=
   mk fun n => algebraMap ℚ A (eulerNumber n / n !)
 
+/-- The coefficient of `xⁿ` in the exponential generating function of the Euler numbers is
+`Eₙ / n!`. -/
 theorem coeff_eulerNumberPowerSeries (n : ℕ) :
     coeff n (eulerNumberPowerSeries A) = algebraMap ℚ A (eulerNumber n / n !) :=
   coeff_mk _ _
@@ -221,10 +227,12 @@ theorem euler_def (n : ℕ) :
         C ((n.choose k : ℚ) * eulerNumber k / 2 ^ k) * (X - C 2⁻¹) ^ (n - k) := by
   rw [euler]
 
+/-- `E₀(x) = 1`. -/
 @[simp]
 theorem euler_zero : euler 0 = 1 := by
   simp [euler_def]
 
+/-- `E₁(x) = x - 1/2`. -/
 theorem euler_one : euler 1 = X - C 2⁻¹ := by
   simp [euler_def, sum_range_succ]
 

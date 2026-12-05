@@ -62,9 +62,13 @@ least `e`. -/
 def armCount (T : Finset ℕ) (e : ℕ) : ℕ :=
   #{t ∈ T | e ≤ t}
 
+/-- The defining formula of `armCount`: the number of elements of `T` that are at least
+`e`. -/
 theorem armCount_def (T : Finset ℕ) (e : ℕ) : armCount T e = #{t ∈ T | e ≤ t} := by
   rfl
 
+/-- Lowering the threshold from `y` to `x` increases the count of elements of `T` above the
+threshold by at most `y - x`. -/
 theorem armCount_le_add (T : Finset ℕ) (x y : ℕ) : armCount T x ≤ armCount T y + (y - x) := by
   rw [armCount_def, armCount_def, ← Nat.card_Ico]
   calc #{t ∈ T | x ≤ t} ≤ #({t ∈ T | y ≤ t} ∪ Ico x y) := card_le_card fun t ht ↦ by
@@ -74,10 +78,13 @@ theorem armCount_le_add (T : Finset ℕ) (x y : ℕ) : armCount T x ≤ armCount
         · exact Or.inr ⟨ht.2, by omega⟩
     _ ≤ _ := card_union_le _ _
 
+/-- If every element of `T` is below `e`, then no element of `T` is at least `e`. -/
 theorem armCount_eq_zero {T : Finset ℕ} {e : ℕ} (h : ∀ t ∈ T, t < e) : armCount T e = 0 := by
   rw [armCount_def, card_eq_zero, filter_eq_empty_iff]
   exact fun t ht ↦ Nat.not_le.mpr (h t ht)
 
+/-- Inserting a new element `t` into `T` raises the count of elements at least `e` by one
+when `e ≤ t`, and leaves it unchanged otherwise. -/
 theorem armCount_insert {T : Finset ℕ} {t : ℕ} (ht : t ∉ T) (e : ℕ) :
     armCount (insert t T) e = armCount T e + if e ≤ t then 1 else 0 := by
   rw [armCount_def, armCount_def, filter_insert]
@@ -125,6 +132,9 @@ def ofArms (T : Finset ℕ) : _root_.YoungDiagram where
     have := armCount_le_add T (max a.1 a.2 - min a.1 a.2) (max b.1 b.2 - min b.1 b.2)
     omega
 
+/-- A cell `(i, j)` lies in the symmetric diagram with Frobenius coordinates `(T | T)`
+exactly when `min i j` is less than the number of elements of `T` that are at least
+`|i - j|`. -/
 theorem mem_ofArms {T : Finset ℕ} {c : ℕ × ℕ} :
     c ∈ ofArms T ↔ min c.1 c.2 < armCount T (max c.1 c.2 - min c.1 c.2) := by
   rw [← _root_.YoungDiagram.mem_cells]
@@ -146,6 +156,8 @@ theorem transpose_ofArms (T : Finset ℕ) : (ofArms T).transpose = ofArms T :=
     rw [_root_.YoungDiagram.mem_transpose, mem_ofArms, mem_ofArms, Prod.fst_swap,
       Prod.snd_swap, min_comm, max_comm]
 
+/-- The cell `(i, i + e)` lies in the diagram with Frobenius coordinates `(T | T)` exactly
+when `i` is less than the number of elements of `T` that are at least `e`. -/
 theorem mem_ofArms_add {T : Finset ℕ} {i e : ℕ} : (i, i + e) ∈ ofArms T ↔ i < armCount T e := by
   rw [mem_ofArms]
   rw [show min i (i + e) = i by omega, show max i (i + e) - i = e by omega]
@@ -174,6 +186,8 @@ def dropHook (μ : _root_.YoungDiagram) : _root_.YoungDiagram where
       by simp⟩
     exact Prod.mk_le_mk.mpr ⟨by omega, by omega⟩
 
+/-- A cell `(i, j)` lies in the diagram with its first row and column removed exactly when
+`(i + 1, j + 1)` lies in the original diagram. -/
 theorem mem_dropHook {μ : _root_.YoungDiagram} {i j : ℕ} :
     (i, j) ∈ dropHook μ ↔ (i + 1, j + 1) ∈ μ := by
   rw [← _root_.YoungDiagram.mem_cells]
@@ -202,6 +216,8 @@ theorem card_eq_card_row_union_col_add (μ : _root_.YoungDiagram) :
       simp only [coe_filter, Set.mem_ofPred_eq, Prod.ext_iff] at hc hd h ⊢
       omega
 
+/-- The first hook of a nonempty Young diagram, the union of its first row and first
+column, has one cell fewer than the sum of the first row length and the first column length. -/
 theorem card_row_union_col_add_one {μ : _root_.YoungDiagram} (h : (0, 0) ∈ μ) :
     #(μ.row 0 ∪ μ.col 0) + 1 = μ.rowLen 0 + μ.colLen 0 := by
   rw [_root_.YoungDiagram.rowLen_eq_card, _root_.YoungDiagram.colLen_eq_card,
@@ -222,6 +238,8 @@ section Insert
 
 variable {T : Finset ℕ} {t : ℕ}
 
+/-- If `t` exceeds every element of `T`, the first row of the diagram with Frobenius
+coordinates `(insert t T | insert t T)` consists of the cells `(0, j)` with `j ≤ t`. -/
 theorem mem_ofArms_insert_zero_left (hT : ∀ s ∈ T, s < t) (j : ℕ) :
     (0, j) ∈ ofArms (insert t T) ↔ j ≤ t := by
   rw [mem_ofArms, show min (0, j).1 (0, j).2 = 0 from Nat.zero_min _,
@@ -232,6 +250,8 @@ theorem mem_ofArms_insert_zero_left (hT : ∀ s ∈ T, s < t) (j : ℕ) :
   · rw [armCount_eq_zero fun s hs ↦ by have := hT s hs; omega]
     simp [h]
 
+/-- If `t` exceeds every element of `T`, removing the first row and column of the diagram
+with Frobenius coordinates `(insert t T | insert t T)` leaves the diagram for `(T | T)`. -/
 theorem dropHook_ofArms_insert (hT : ∀ s ∈ T, s < t) :
     dropHook (ofArms (insert t T)) = ofArms T := by
   refine SetLike.ext fun ⟨i, j⟩ ↦ ?_
@@ -243,6 +263,8 @@ theorem dropHook_ofArms_insert (hT : ∀ s ∈ T, s < t) :
   · rw [armCount_eq_zero fun s hs ↦ by have := hT s hs; omega]
     omega
 
+/-- If `t` exceeds every element of `T`, the first row of the diagram with Frobenius
+coordinates `(insert t T | insert t T)` has length `t + 1`. -/
 theorem rowLen_ofArms_insert (hT : ∀ s ∈ T, s < t) : (ofArms (insert t T)).rowLen 0 = t + 1 :=
   eq_of_forall_lt_iff fun j ↦ by
     rw [← _root_.YoungDiagram.mem_iff_lt_rowLen, mem_ofArms_insert_zero_left hT,
@@ -320,6 +342,8 @@ namespace Nat.Partition
 def armSets (n : ℕ) : Finset (Finset ℕ) :=
   {T ∈ (range (n + 1)).powerset | ∑ t ∈ T, (2 * t + 1) = n}
 
+/-- A finite set `T` of naturals belongs to `armSets n` exactly when
+`∑_{t ∈ T} (2t + 1) = n`. -/
 theorem mem_armSets {n : ℕ} {T : Finset ℕ} : T ∈ armSets n ↔ ∑ t ∈ T, (2 * t + 1) = n := by
   rw [armSets, mem_filter, mem_powerset, and_iff_right_iff_imp]
   intro h t ht
@@ -332,6 +356,7 @@ theorem mem_armSets {n : ℕ} {T : Finset ℕ} : T ∈ armSets n ↔ ∑ t ∈ T
 def selfConjugates (n : ℕ) : Finset n.Partition :=
   {p | p.conjugate = p}
 
+/-- A partition belongs to `selfConjugates n` exactly when it equals its conjugate. -/
 theorem mem_selfConjugates {n : ℕ} {p : n.Partition} :
     p ∈ selfConjugates n ↔ p.conjugate = p := by
   simp [selfConjugates]

@@ -90,14 +90,17 @@ noncomputable def partialBell : ℕ → ℕ → MvPolynomial ℕ R
 termination_by n => n
 decreasing_by omega
 
+/-- `B_{0,0} = 1`: the empty set has exactly one partition, into zero blocks. -/
 @[simp]
 theorem partialBell_zero_zero : partialBell R 0 0 = 1 := by
   rw [partialBell]
 
+/-- `B_{0,k+1} = 0`: the empty set has no partition into a positive number of blocks. -/
 @[simp]
 theorem partialBell_zero_succ (k : ℕ) : partialBell R 0 (k + 1) = 0 := by
   rw [partialBell]
 
+/-- `B_{n+1,0} = 0`: a nonempty set has no partition into zero blocks. -/
 @[simp]
 theorem partialBell_succ_zero (n : ℕ) : partialBell R (n + 1) 0 = 0 := by
   rw [partialBell]
@@ -110,6 +113,7 @@ theorem partialBell_succ_succ (n k : ℕ) :
   rw [partialBell, Fin.sum_univ_eq_sum_range
     (fun i ↦ (n.choose i : MvPolynomial ℕ R) * X (i + 1) * partialBell R (n - i) k)]
 
+/-- `B_{n,k} = 0` for `n < k`: an `n`-set has no partition into more than `n` blocks. -/
 theorem partialBell_eq_zero_of_lt {n k : ℕ} (h : n < k) : partialBell R n k = 0 := by
   induction n using Nat.strong_induction_on generalizing k with
   | _ n ih =>
@@ -317,9 +321,11 @@ theorem aeval_one_partialBell (S : Type*) [CommSemiring S] [Algebra R S] (n k : 
 noncomputable def completeBell (n : ℕ) : MvPolynomial ℕ R :=
   ∑ k ∈ range (n + 1), partialBell R n k
 
+/-- The defining formula `Yₙ = ∑_{k=0}^n B_{n,k}` of the complete Bell polynomials. -/
 theorem completeBell_def (n : ℕ) : completeBell R n = ∑ k ∈ range (n + 1), partialBell R n k := by
   rw [completeBell]
 
+/-- `Y₀ = 1`. -/
 @[simp]
 theorem completeBell_zero : completeBell R 0 = 1 := by
   simp [completeBell_def]
@@ -350,10 +356,13 @@ Bell polynomials. -/
 noncomputable def bellSeries : PowerSeries (MvPolynomial ℕ A) :=
   mk fun m ↦ (m.factorial : ℚ)⁻¹ • if m = 0 then 0 else MvPolynomial.X m
 
+/-- The coefficient of `tᵐ` in `∑_{m ≥ 1} xₘ tᵐ/m!` is `xₘ/m!` for `m ≥ 1` and zero for
+`m = 0`. -/
 theorem coeff_bellSeries (m : ℕ) :
     coeff m (bellSeries A) = (m.factorial : ℚ)⁻¹ • if m = 0 then 0 else MvPolynomial.X m := by
   rw [bellSeries, coeff_mk]
 
+/-- The series `∑_{m ≥ 1} xₘ tᵐ/m!` has constant term zero. -/
 @[simp]
 theorem constantCoeff_bellSeries : constantCoeff (bellSeries A) = 0 := by
   simp [← coeff_zero_eq_constantCoeff_apply, coeff_bellSeries]
