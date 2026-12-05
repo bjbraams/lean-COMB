@@ -11,6 +11,8 @@ public import COMB.Euler
 public import COMB.Stirling
 public import COMB.Bell
 public import COMB.Lah
+public import COMB.FiniteDifferences
+public import COMB.Hypergeometric
 
 /-!
 # COMB
