@@ -476,6 +476,10 @@ variable (A : CombinatorialClass.{u})
 /-- The number of objects of size `n` (`Nat.card`, so `0` if there are infinitely many). -/
 noncomputable def count (n : ℕ) : ℕ := Nat.card {a : A.carrier // A.size a = n}
 
+/-- The number of objects of size `n` is the cardinality of the type of objects of size `n`. -/
+theorem count_def (n : ℕ) : A.count n = Nat.card {a : A.carrier // A.size a = n} := by
+  rw [count]
+
 /-- The ordinary generating function `∑ aₙ xⁿ` of a combinatorial class, over `ℚ`. -/
 noncomputable def ogf : ℚ⟦X⟧ := PowerSeries.mk fun n => (A.count n : ℚ)
 
