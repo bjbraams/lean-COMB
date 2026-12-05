@@ -8,6 +8,9 @@ public import COMB.GeneratingFunctions
 public import COMB.Asymptotics
 public import COMB.Bernoulli
 public import COMB.Euler
+public import COMB.Stirling
+public import COMB.Bell
+public import COMB.Lah
 
 /-!
 # COMB
