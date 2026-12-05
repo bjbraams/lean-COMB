@@ -24,6 +24,8 @@ Enumeration of trees and rooted forests on the vertex set `[n] = Fin n`, and the
 * `COMB.treeFunction K`: the tree function `T(X) = ∑_{n ≥ 1} nⁿ⁻¹ Xⁿ / n!` over a `ℚ`-algebra.
 * `COMB.IsRootedForest G R`: the simple graph `G` is a forest each of whose connected components
   contains exactly one vertex of `R`.
+* `COMB.addRoots G R`: `G` on `Fin n` with a new vertex `last n` joined to the roots `R`; it is a
+  tree exactly when `(G, R)` is a rooted forest (`COMB.isTree_addRoots_iff`).
 
 ## Main results
 
@@ -596,12 +598,12 @@ section RootedForests
 open Finset SimpleGraph
 
 /-- Join a new vertex `last n` to every root in `R`. -/
-private def addRoots {n : ℕ} (G : SimpleGraph (Fin n)) (R : Finset (Fin n)) :
+def addRoots {n : ℕ} (G : SimpleGraph (Fin n)) (R : Finset (Fin n)) :
     SimpleGraph (Fin (n + 1)) :=
   G.map Fin.castSucc ⊔ fromEdgeSet ((fun r : Fin n ↦ s(r.castSucc, Fin.last n)) '' (R : Set _))
 
 /-- Adjacency of old vertices in `addRoots G R`. -/
-private theorem addRoots_adj_castSucc_castSucc {n : ℕ} (G : SimpleGraph (Fin n))
+theorem addRoots_adj_castSucc_castSucc {n : ℕ} (G : SimpleGraph (Fin n))
     (R : Finset (Fin n)) (a b : Fin n) : (addRoots G R).Adj a.castSucc b.castSucc ↔ G.Adj a b := by
   have h1 : ∀ c : Fin n, Fin.last n ≠ c.castSucc := fun c h ↦ Fin.castSucc_ne_last c h.symm
   simp only [addRoots, sup_adj, map_adj', fromEdgeSet_adj, Set.mem_image, Sym2.eq_iff,
@@ -610,7 +612,7 @@ private theorem addRoots_adj_castSucc_castSucc {n : ℕ} (G : SimpleGraph (Fin n
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨G.ne_of_adj h, h⟩⟩
 
 /-- The new vertex is adjacent exactly to the roots. -/
-private theorem addRoots_adj_castSucc_last {n : ℕ} (G : SimpleGraph (Fin n)) (R : Finset (Fin n))
+theorem addRoots_adj_castSucc_last {n : ℕ} (G : SimpleGraph (Fin n)) (R : Finset (Fin n))
     (a : Fin n) : (addRoots G R).Adj a.castSucc (Fin.last n) ↔ a ∈ R := by
   simp [addRoots, map_adj', fromEdgeSet_adj, Fin.castSucc_ne_last,
     eq_comm (a := Fin.last n)]
@@ -724,7 +726,7 @@ private theorem reachable_of_walk_addRoots {n : ℕ} {G : SimpleGraph (Fin n)} {
 
 /-- Joining the roots of `G` to a new vertex gives a tree exactly when `(G, R)` is a rooted
 forest. -/
-private theorem isTree_addRoots_iff {n : ℕ} (G : SimpleGraph (Fin n)) (R : Finset (Fin n)) :
+theorem isTree_addRoots_iff {n : ℕ} (G : SimpleGraph (Fin n)) (R : Finset (Fin n)) :
     (addRoots G R).IsTree ↔ IsRootedForest G R := by
   have hE := ncard_edgeSet_addRoots G R
   constructor

@@ -5,6 +5,8 @@ public import COMB.Catalan.Families
 public import COMB.Catalan.FussCatalan
 public import COMB.Catalan.LabelledTree
 public import COMB.Catalan.PlaneTree
+public import COMB.Catalan.RootedForest
+public import COMB.Catalan.UnlabelledRootedTree
 public import COMB.Catalan.UnlabelledTree
 
 /-! # Catalan numbers and tree series

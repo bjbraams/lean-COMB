@@ -10,6 +10,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Substitution
+import COMB.Catalan.UnlabelledRootedTree
+import COMB.GeneratingFunctions.Unlabelled
 
 /-!
 # Unlabelled trees (Pólya, Otter)
@@ -31,6 +33,13 @@ formula `u(X) = t(X) - (t(X)² - t(X²))/2`.
 
 * `COMB.rootedTreeSeries_eq`: `t = X exp(∑_{k ≥ 1} t(Xᵏ)/k)`.
 * `COMB.freeTreeSeries_eq`: `u = t - (t² - t(X²))/2`.
+
+## Implementation notes
+
+Pólya's equation is proved through the bijection between unlabelled rooted trees with `n + 1`
+vertices and multisets of unlabelled rooted trees with `n` vertices in total
+(`COMB.UnlabelledRootedTree.children` in `COMB.Catalan.UnlabelledRootedTree`), followed by the
+multiset construction `COMB.CombinatorialClass.ogf_mset_eq_exp`.
 
 ## References
 
@@ -90,12 +99,137 @@ theorem coeff_polyaExponent (t : ℚ⟦X⟧) (n : ℕ) :
     coeff n (polyaExponent t) = ∑ k ∈ n.divisors, coeff (n / k) t / k :=
   coeff_mk _ _
 
+section Polya
+
+open UnlabelledRootedTree
+open scoped PowerSeries.WithPiTopology
+
+/-- Isomorphism classes of rooted trees on `Fin n` are the unlabelled rooted trees of size
+`n`. -/
+private theorem bijective_quotient_rootedTreeSetoid (n : ℕ) :
+    Function.Bijective (Quotient.lift (s := rootedTreeSetoid n)
+      (fun p ↦ (⟨Quotient.mk _ ⟨n, p⟩, rfl⟩ : {a : UnlabelledRootedTree // a.size = n}))
+      fun _ _ h ↦ Subtype.ext (Quotient.sound h)) := by
+  refine ⟨fun a b hab ↦ ?_, fun ⟨a, ha⟩ ↦ ?_⟩
+  · induction a using Quotient.inductionOn with
+    | h p =>
+      induction b using Quotient.inductionOn with
+      | h q =>
+        rw [Quotient.lift_mk, Quotient.lift_mk] at hab
+        have h2 : (Quotient.mk RootedTreeData.setoid ⟨n, p⟩) = Quotient.mk _ ⟨n, q⟩ :=
+          congrArg Subtype.val hab
+        obtain ⟨e, he⟩ := Quotient.exact h2
+        exact Quotient.sound ⟨e, he⟩
+  · induction a using Quotient.inductionOn with
+    | h q =>
+      obtain ⟨m, q⟩ := q
+      obtain rfl : m = n := ha
+      exact ⟨Quotient.mk _ q, rfl⟩
+
+/-- Unlabelled rooted trees as a combinatorial class, with size the number of vertices. -/
+private noncomputable def rootedTreeClass : CombinatorialClass :=
+  ⟨UnlabelledRootedTree, UnlabelledRootedTree.size⟩
+
+private theorem finite_rootedTreeClass (n : ℕ) :
+    Finite {a : rootedTreeClass.carrier // rootedTreeClass.size a = n} :=
+  Finite.of_surjective _ (bijective_quotient_rootedTreeSetoid n).2
+
+private theorem size_ne_zero_rootedTreeClass (a : rootedTreeClass.carrier) :
+    rootedTreeClass.size a ≠ 0 := by
+  induction a using UnlabelledRootedTree.ind with
+  | h n G r hG =>
+    have : 0 < Nat.card (Fin n) := Nat.card_pos_iff.mpr ⟨⟨r⟩, inferInstance⟩
+    exact this.ne'
+
+private theorem count_rootedTreeClass (n : ℕ) : rootedTreeClass.count n = numRootedTrees n := by
+  rcases n with _ | n
+  · rw [CombinatorialClass.count_zero size_ne_zero_rootedTreeClass, numRootedTrees, eq_comm,
+      Nat.card_eq_zero]
+    exact Or.inl ⟨fun q ↦ Quotient.inductionOn q fun p ↦ p.1.2.elim0⟩
+  rw [CombinatorialClass.count_eq_card_filter finite_rootedTreeClass size_ne_zero_rootedTreeClass
+    (Nat.lt_succ_self n), ← Nat.card_eq_finsetCard, numRootedTrees,
+    Nat.card_congr (Equiv.ofBijective _ (bijective_quotient_rootedTreeSetoid (n + 1)))]
+  refine Nat.card_congr (Equiv.subtypeEquivRight fun a ↦ ?_)
+  rw [Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+  have := size_ne_zero_rootedTreeClass a
+  have e : rootedTreeClass.size a = size a := rfl
+  omega
+
+/-- The multisets of unlabelled rooted trees with a given total size. -/
+private theorem hasProd_natCard_multiset :
+    HasProd (fun n : ℕ ↦ ((1 - X ^ (n + 1) : ℚ⟦X⟧)⁻¹) ^ rootedTreeClass.count (n + 1))
+      (mk fun d ↦ (Nat.card {M : Multiset UnlabelledRootedTree // (M.map size).sum = d} : ℚ)) := by
+  classical
+  have hA := finite_rootedTreeClass
+  have h0 := size_ne_zero_rootedTreeClass
+  refine COMB.PowerSeries.hasProd_of_coeff (fun n ↦ ?_) fun d ↦ ?_
+  · have hc : constantCoeff (1 - X ^ (n + 1) : ℚ⟦X⟧) ≠ 0 := by simp
+    have h1 : (1 - X ^ (n + 1) : ℚ⟦X⟧)⁻¹ - 1 = X ^ (n + 1) * (1 - X ^ (n + 1) : ℚ⟦X⟧)⁻¹ := by
+      have := PowerSeries.inv_mul_cancel _ hc
+      linear_combination this
+    have := sub_dvd_pow_sub_pow ((1 - X ^ (n + 1) : ℚ⟦X⟧)⁻¹) 1 (rootedTreeClass.count (n + 1))
+    rw [one_pow, h1] at this
+    exact (dvd_mul_right _ _).trans this
+  · rw [← CombinatorialClass.prod_sizeLe_eq_prod_range hA h0 (fun m ↦ (1 - X ^ m)⁻¹),
+      coeff_prod, coeff_mk]
+    simp_rw [COMB.PowerSeries.coeff_inv_one_sub_X_pow (h0 _), Finset.prod_boole,
+      Finset.sum_boole]
+    exact congrArg Nat.cast (natCard_multiset_weight_eq
+      (CombinatorialClass.finite_setOf_size_le hA d).toFinset size d h0 fun a ha ↦ by
+        rw [Set.Finite.mem_toFinset, Set.mem_ofPred_eq]; exact ha).symm
+
+/-- Unlabelled rooted trees with `n + 1` vertices correspond to multisets of unlabelled rooted
+trees with `n` vertices in total, through their root subtrees. -/
+private theorem natCard_succ_eq (n : ℕ) :
+    Nat.card {a : UnlabelledRootedTree // size a = n + 1} =
+      Nat.card {M : Multiset UnlabelledRootedTree // (M.map size).sum = n} := by
+  let f : {a : UnlabelledRootedTree // size a = n + 1} →
+      {M : Multiset UnlabelledRootedTree // (M.map size).sum = n} := fun a ↦
+    ⟨children a.1, by have := sum_map_size_children a.1; have := a.2; omega⟩
+  refine Nat.card_congr (Equiv.ofBijective f ⟨fun a b hab ↦ ?_, fun ⟨M, hM⟩ ↦ ?_⟩)
+  · exact Subtype.ext (children_injective (congrArg Subtype.val hab))
+  · obtain ⟨a, rfl⟩ := exists_children_eq M
+    have := sum_map_size_children a
+    exact ⟨⟨a, by omega⟩, rfl⟩
+
+end Polya
+
+open UnlabelledRootedTree PowerSeries.WithPiTopology in
 /-- **Pólya's equation for unlabelled rooted trees** (Flajolet–Sedgewick, (73), p. 71;
 Bergeron–Labelle–Leroux, §4.1, (3)(b), p. 278). The generating function `t` of unlabelled rooted
 trees by vertices satisfies `t(X) = X exp(∑_{k ≥ 1} t(Xᵏ)/k)`. -/
 theorem rootedTreeSeries_eq :
     rootedTreeSeries = X * (exp ℚ).subst (polyaExponent rootedTreeSeries) := by
-  sorry
+  have hA := finite_rootedTreeClass
+  have h0 := size_ne_zero_rootedTreeClass
+  have hT : rootedTreeClass.ogf = rootedTreeSeries := by
+    rw [CombinatorialClass.ogf_eq_mk, rootedTreeSeries]
+    simp_rw [count_rootedTreeClass]
+  have hM : rootedTreeClass.mset.ogf =
+      mk fun d ↦ (Nat.card {M : Multiset UnlabelledRootedTree // (M.map size).sum = d} : ℚ) :=
+    (CombinatorialClass.hasProd_ogf_mset hA h0).unique hasProd_natCard_multiset
+  have hc : constantCoeff rootedTreeSeries = 0 := by
+    rw [← hT, ← coeff_zero_eq_constantCoeff_apply, CombinatorialClass.coeff_ogf,
+      CombinatorialClass.count_zero h0, Nat.cast_zero]
+  have hP : (∑' k : ℕ, ((k + 1 : ℚ)⁻¹) • rootedTreeSeries.subst (X ^ (k + 1) : ℚ⟦X⟧)) =
+      polyaExponent rootedTreeSeries := by
+    have := COMB.PowerSeries.hasSum_smul_subst_X_pow (g := mk fun k ↦ (k : ℚ)⁻¹) hc
+    simp only [coeff_mk, Nat.cast_add, Nat.cast_one] at this
+    rw [this.tsum_eq]
+    ext n
+    rw [coeff_polyaExponent, coeff_mk]
+    refine (COMB.PowerSeries.sum_divisors_mul_div_comm (fun p ↦ coeff p rootedTreeSeries)
+      (fun p : ℕ ↦ (p : ℚ)⁻¹) n).trans ?_
+    simp only [div_eq_mul_inv]
+  have hX : rootedTreeSeries = X * rootedTreeClass.mset.ogf := by
+    ext n
+    rcases n with _ | n
+    · rw [coeff_zero_eq_constantCoeff_apply, hc, coeff_zero_X_mul]
+    · rw [coeff_succ_X_mul, hM, coeff_mk, rootedTreeSeries, coeff_mk, ← natCard_succ_eq,
+        numRootedTrees,
+        Nat.card_congr (Equiv.ofBijective _ (bijective_quotient_rootedTreeSetoid (n + 1)))]
+  refine hX.trans ?_
+  rw [CombinatorialClass.ogf_mset_eq_exp hA h0, hT, hP]
 
 /-- **Otter's formula for unlabelled free trees** (Flajolet–Sedgewick, (57), p. 481;
 Bergeron–Labelle–Leroux, §4.1, (5), p. 279). The generating function of unlabelled free trees by
