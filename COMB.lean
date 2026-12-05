@@ -14,6 +14,8 @@ public import COMB.Bell
 public import COMB.Lah
 public import COMB.FiniteDifferences
 public import COMB.Hypergeometric
+public import COMB.UmbralCalculus
+public import COMB.RiordanArray
 
 /-!
 # COMB
