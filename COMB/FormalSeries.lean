@@ -6,6 +6,7 @@ public import COMB.FormalSeries.Inverse
 public import COMB.FormalSeries.InverseFunction
 public import COMB.FormalSeries.Order
 public import COMB.FormalSeries.Powers
+public import COMB.FormalSeries.Rescale
 public import COMB.FormalSeries.SubstCoeff
 
 /-! # Formal power series

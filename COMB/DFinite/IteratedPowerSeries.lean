@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.MvPowerSeries.Equiv
 public import TauCeti.RingTheory.PowerSeries.Swap
+import COMB.FormalSeries.Rescale
 
 /-!
 # Power series in two variables as iterated power series
@@ -74,11 +75,6 @@ theorem coeff_coeff_rescaleInner_coe (g : R⟦X⟧[X]) (m n : ℕ) :
     coeff n (coeff m (rescaleInner (g : R⟦X⟧⟦X⟧))) =
       if n ≤ m then coeff n (g.coeff (m - n)) else 0 := by
   rw [coeff_coeff_rescaleInner, Polynomial.coeff_coe]
-
-/-- Rescaling fixes constant power series. -/
-theorem rescale_C (a c : R) : rescale a (C c) = C c := by
-  ext n
-  rcases n with _ | n <;> simp [coeff_rescale, coeff_C]
 
 /-- Constants are fixed by `rescaleInner`. -/
 @[simp]

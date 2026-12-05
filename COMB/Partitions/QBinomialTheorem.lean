@@ -7,6 +7,7 @@ module
 
 public import COMB.Partitions.QPochhammer
 public import Mathlib.RingTheory.PowerSeries.PiTopology
+import COMB.FormalSeries.Rescale
 
 /-!
 # The `q`-binomial theorem and Euler's identities
@@ -64,12 +65,6 @@ theorem continuous_rescale {S : Type*} [CommSemiring S] [TopologicalSpace S] [Co
   intro d
   simp only [coeff_rescale]
   exact (continuous_const.mul (WithPiTopology.continuous_coeff S d)).tendsto f
-
-/-- The substitution `f(z) ↦ f(c z)` fixes constants. -/
-theorem rescale_C {S : Type*} [CommSemiring S] (c b : S) : rescale c (C b) = C b := by
-  refine _root_.PowerSeries.ext fun n ↦ ?_
-  rw [coeff_rescale, coeff_C]
-  split_ifs with h <;> simp [h]
 
 variable {R : Type*} [CommRing R]
 
