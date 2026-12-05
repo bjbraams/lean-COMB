@@ -6,6 +6,8 @@ public import COMB.FormalSeries
 public import COMB.DFinite
 public import COMB.GeneratingFunctions
 public import COMB.Asymptotics
+public import COMB.Bernoulli
+public import COMB.Euler
 
 /-!
 # COMB
