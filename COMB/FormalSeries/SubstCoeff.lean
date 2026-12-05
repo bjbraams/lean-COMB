@@ -28,7 +28,8 @@ The statement specializes TauCeti's `MvPowerSeries.coeff_subst_sub_subst_of_degr
 * `COMB.PowerSeries.coeff_subst_sub_coeff_subst`: the linear term in degrees at most `n`.
 * `COMB.PowerSeries.coeff_subst_eq_coeff_subst`: agreement in degrees below `n`.
 * `COMB.PowerSeries.exists_coeff_eq_of_coeff_succ_eq`,
-  `COMB.PowerSeries.eq_of_coeff_eq_of_forall_lt`: construction and uniqueness of series degree by degree.
+  `COMB.PowerSeries.eq_of_coeff_eq_of_forall_lt`: construction and uniqueness of series degree
+  by degree.
 * `COMB.PowerSeries.constantCoeff_pair`: the pair `(X, f)` may be substituted when `f(0) = 0`.
 -/
 

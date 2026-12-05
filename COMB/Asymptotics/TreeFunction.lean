@@ -67,7 +67,8 @@ theorem rpow_three_halves_eq_mul_sqrt {x : ℝ} (hx : 0 ≤ x) : x ^ (3 / 2 : �
 /-- **Singular inversion.** Let `c : ℕ → ℝ` be the coefficients of `φ(u) = ∑ cₖ uᵏ`, with all
 `cₖ ≥ 0`, `c₀ ≠ 0` and `φ` aperiodic (no `d ≥ 2` divides every `k` with `cₖ ≠ 0`). Let `0 < τ`
 lie strictly inside the disc of convergence of `φ` with `τ φ'(τ) = φ(τ)`, and put
-`ρ = τ / φ(τ)`. If the formal power series `y` satisfies `y(0) = 0` and `y = z φ(y)`, then `[zⁿ] y ∼ √(φ(τ) / (2 φ''(τ))) ρ⁻ⁿ / (√π n^{3/2})`. The
+`ρ = τ / φ(τ)`. If the formal power series `y` satisfies `y(0) = 0` and `y = z φ(y)`, then
+`[zⁿ] y ∼ √(φ(τ) / (2 φ''(τ))) ρ⁻ⁿ / (√π n^{3/2})`. The
 hypotheses force `φ` to be non-affine: for `φ = c₀ + c₁ u` the characteristic equation gives
 `c₀ = 0`. -/
 theorem isEquivalent_coeff_of_eq_X_mul_subst {c : ℕ → ℝ} (hc : ∀ k, 0 ≤ c k) (hc₀ : c 0 ≠ 0)
