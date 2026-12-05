@@ -27,7 +27,7 @@ isomorphism of a rooted forest with the disjoint union of its rooted components.
 
 * `COMB.isAcyclic_of_forall_toSimpleGraph`: a graph whose components are acyclic is acyclic.
 * `COMB.isRootedForest_sum`: the disjoint union of two rooted forests is a rooted forest.
-* `COMB.IsRootedForest.sigmaIso`: a rooted forest is isomorphic to the disjoint union of its
+* `COMB.IsRootedForest.exists_sigmaIso`: a rooted forest is isomorphic to the disjoint union of its
   components, indexed by the roots.
 -/
 
