@@ -460,11 +460,12 @@ the regularized generalized hypergeometric function over $\mathbb C$, with
 results on termination, radius of convergence and analyticity, and it has the
 Gamma and Beta functions with Euler's Beta integral. TauCeti proves the
 terminating Chu–Vandermonde identity in Pochhammer form with denominators
-cleared. Item 6.1 is partly covered: its terminating case is present in this
-equivalent form. Missing are Gauss's summation theorem, the Pfaff–Saalschütz
-identity, and the whole algorithmic theory of hypergeometric summation: the
-notion of a hypergeometric term, Gosper's algorithm, Zeilberger's creative
-telescoping and the Wilf–Zeilberger method.
+cleared, and in the form ${}_2F_1(-n,b;c;1)=(c-b)_n/(c)_n$ with Mathlib's
+${}_2F_1$. Item 6.1 is partly covered: its terminating case is present.
+Missing are Gauss's summation theorem, the Pfaff–Saalschütz identity, and
+the whole algorithmic theory of hypergeometric summation: the notion of a
+hypergeometric term, Gosper's algorithm, Zeilberger's creative telescoping
+and the Wilf–Zeilberger method.
 
 Sources: [mathematical synopsis](SYNOPSIS.md#6-hypergeometric-summation); [coverage inventory](STRUCTURE.md#6-hypergeometric-summation).
 
@@ -473,10 +474,10 @@ Sources: [mathematical synopsis](SYNOPSIS.md#6-hypergeometric-summation); [cover
   case of Gauss's sum
   ${}_2F_1(a,b;c;1)=\Gamma(c)\Gamma(c-a-b)/(\Gamma(c-a)\Gamma(c-b))$, valid for
   complex $a,b,c$ with $\mathop{\mathrm{Re}}(c-a-b)>0$ and
-  $c\notin\{0,-1,-2,\ldots\}$. The terminating identity is present in TauCeti
-  with denominators cleared, over any commutative ring. The selected gap is
-  Gauss's summation theorem, together with the terminating identity in the
-  notation of Mathlib's ${}_2F_1$. Mathlib supplies the hypergeometric series with
+  $c\notin\{0,-1,-2,\ldots\}$. The terminating identity is present in TauCeti,
+  with denominators cleared over any commutative ring and in the notation of
+  Mathlib's ${}_2F_1$ over a topological field of characteristic $0$. The selected
+  gap is Gauss's summation theorem. Mathlib supplies the hypergeometric series with
   its radius of convergence $1$, the Gamma function and Euler's Beta integral.
   Gauss's theorem needs, beyond these, convergence of the series at $z=1$ under
   $\mathop{\mathrm{Re}}(c-a-b)>0$ and either Euler's integral representation of

@@ -1029,7 +1029,7 @@ Item 8.5: the Faà di Bruno formula is Comtet, §3.4, Theorem 3.4A, [4c], p. 137
 
 Item 8.6 is Comtet, [3b]–[3c], p. 134, for the definition and generating function of $Y_n$. For the recurrence see Charalambides 2002, Theorem 11.2(a), equation (11.10), p. 415. For moments and cumulants see Comtet, Chapter III Exercise 11(2), p. 160, Pitman, Exercise 1.3.1, equation (1.30), p. 21 (also (1.26), p. 20), and Charalambides 2002, Example 11.4, p. 426.
 
-Item 8.7 is Comtet, Chapter V Supplement, Exercise 11, p. 225. That exercise states $\varpi(pv+h)\equiv v\varpi(h)+\varpi(h+1)\pmod p$, which with $v=1$ is 8.7. No other local reference was found to state it.
+Item 8.7 is Comtet, Chapter V Supplement, Exercise 11, p. 225. That exercise states $\varpi(p^v+h)\equiv v\varpi(h)+\varpi(h+1)\pmod p$, which with $v=1$ is 8.7. No other local reference was found to state it.
 
 The inverse cumulant formula in item 8.6 is Pitman, equation (1.30), p. 21.
 

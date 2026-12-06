@@ -199,6 +199,7 @@ Statements: [GAPS.md](GAPS.md#6-hypergeometric-summation).
   `COMB.ordinaryHypergeometric_neg_natCast_one`, over a field of characteristic $0$; Gauss's
   summation theorem is `COMB.Complex.ordinaryHypergeometric_one`, with convergence at $z=1$
   `COMB.Complex.summable_norm_ordinaryHypergeometricCoefficient`.
+  The terminating identity is also Tau Ceti's `TauCeti.ordinaryHypergeometric_neg_nat_one`.
 
 * **6.2. Pfaff–Saalschütz.** `COMB.pfaff_saalschutz` in
   [PfaffSaalschutz.lean](COMB/Hypergeometric/PfaffSaalschutz.lean), over a field of

@@ -1,0 +1,149 @@
+== 1.1 signed Stirling numbers
+s(3,.) [0, 2, -3, 1]  s(4,.) [0, -6, 11, -6, 1]
+wrong sign (-1)^k [3 1] = -2 vs s(3,1) = 2
+row sums sum_k s(n,k) n=0..5: [1, 1, 0, 0, 0, 0]
+recurrence s(n+1,k+1)=s(n,k)-n s(n,k+1) for n,k<10: True
+== 1.2 coefficients
+x^(3 up) = x**3 + 3*x**2 + 2*x  x^(4 down) = x**4 - 6*x**3 + 11*x**2 - 6*x
+coeff rising = [n k], coeff falling = s(n,k), n<9: True True
+negative control: coeff_1 of x^(3 up) = 2 =[3 1]; [3 2] = 3
+== 1.3 powers in rising factorials
+x^n = sum (-1)^(n-k) S(n,k) x^(k up), n<9: True
+n=2: x**2 ; without signs: x**2 + 2*x
+== 1.4 orthogonality
+both orthogonality relations n,m<10: True True
+n=3,m=1: sum S(3,k)s(k,1) = 0 ; unsigned sum S(3,k)[k 1] = 6
+inversion with a = 1: sum_k s(n,k) bell(k), n=0..7: [1, 1, 1, 1, 1, 1, 1, 1]
+negative: sum_j [3 j] bell(j) = 13
+coordinates of x^2+1 in falling factorials: [1, 1, 1] True
+== 2.1 binomial recurrences
+(6.15),(6.16) n,m<10: True True
+S(4,2) = 7 = 3+3+1; [4 2] = 11 = 11
+negative control: sum_k C(3,k) S(k,1) without shift = 7 vs S(3,1) = 1
+== 2.2 special values
+S(n+1,2) n=0..6: [0, 1, 3, 7, 15, 31, 63] 2^n-1: [0, 1, 3, 7, 15, 31, 63]
+[n+1 2] n=0..6: [0, 1, 3, 11, 50, 274, 1764] n! H_n: [0, Fraction(1, 1), Fraction(3, 1), Fraction(11, 1), Fraction(50, 1), Fraction(274, 1), Fraction(1764, 1)]
+== 2.3 power sums
+sum_{k<n} k^m formula m<7,n<9: True  m=2,n=4: 14 14
+== 3.1 cycles of permutations
+n=0: counts by cycles [1] = [n k] [1]; signed sums [1] = s(n,k) [1]; sign=(-1)^(n-c): True
+n=1: counts by cycles [0, 1] = [n k] [0, 1]; signed sums [0, 1] = s(n,k) [0, 1]; sign=(-1)^(n-c): True
+n=2: counts by cycles [0, 1, 1] = [n k] [0, 1, 1]; signed sums [0, -1, 1] = s(n,k) [0, -1, 1]; sign=(-1)^(n-c): True
+n=3: counts by cycles [0, 2, 3, 1] = [n k] [0, 2, 3, 1]; signed sums [0, 2, -3, 1] = s(n,k) [0, 2, -3, 1]; sign=(-1)^(n-c): True
+   negative control, counts by card cycleType: [1, 5, 0, 0]
+n=4: counts by cycles [0, 6, 11, 6, 1] = [n k] [0, 6, 11, 6, 1]; signed sums [0, -6, 11, -6, 1] = s(n,k) [0, -6, 11, -6, 1]; sign=(-1)^(n-c): True
+n=5: counts by cycles [0, 24, 50, 35, 10, 1] = [n k] [0, 24, 50, 35, 10, 1]; signed sums [0, 24, -50, 35, -10, 1] = s(n,k) [0, 24, -50, 35, -10, 1]; sign=(-1)^(n-c): True
+n=6: counts by cycles [0, 120, 274, 225, 85, 15, 1] = [n k] [0, 120, 274, 225, 85, 15, 1]; signed sums [0, -120, 274, -225, 85, -15, 1] = s(n,k) [0, -120, 274, -225, 85, -15, 1]; sign=(-1)^(n-c): True
+transposition on Fin 3 has cycles: 2 ; 3-cycle: 1 ; identity: 3
+sum_sigma y^c over S_4 = y**4 + 6*y**3 + 11*y**2 + 6*y ; y^(4 up) = y**4 + 6*y**3 + 11*y**2 + 6*y
+== 3.2 surjections and the explicit formula
+#surj(n,k) = k! S(n,k), n,k<6: True  #surj(3,2) = 6  #surj(0,0) = 1  #surj(2,0) = 0
+k! S(n,k) = sum (-1)^(k-j) C(k,j) j^n, n,k<10: True  n=4,k=2: 14
+negative control 0^0 = 0 at n=k=0: 0 vs S(0,0) = 1
+== 4.1-4.3 exponential generating functions
+k=0: k! egf [. k] = (log 1/(1-X))^k: True; k! egf s(.,k) = log(1+X)^k: True
+k=1: k! egf [. k] = (log 1/(1-X))^k: True; k! egf s(.,k) = log(1+X)^k: True
+k=2: k! egf [. k] = (log 1/(1-X))^k: True; k! egf s(.,k) = log(1+X)^k: True
+k=3: k! egf [. k] = (log 1/(1-X))^k: True; k! egf s(.,k) = log(1+X)^k: True
+k=4: k! egf [. k] = (log 1/(1-X))^k: True; k! egf s(.,k) = log(1+X)^k: True
+negative control: [X^2] log(1+X) = -1/2 vs [2 1]/2! = 1/2
+logOf(mk 1) coefficients: [0, 1, 1/2, 1/3, 1/4, 1/5, 1/6, 1/7, 1/8]
+bivariate first kind = exp(y log 1/(1-X)): True
+  y=1: n!-scaled coefficients [1, 1, 2, 6, 24, 120]  (1-X)^(-y) coefficients x n!: [1, 1, 2, 6, 24, 120]
+  y=-1: n!-scaled coefficients [1, -1, 0, 0, 0, 0]  (1-X)^(-y) coefficients x n!: [1, -1, 0, 0, 0, 0]
+  y=2: n!-scaled coefficients [1, 2, 6, 24, 120, 720]  (1-X)^(-y) coefficients x n!: [1, 2, 6, 24, 120, 720]
+bivariate second kind = exp(y(e^X-1)): True
+4.1 negative control (L = 1): sum_k a(0,k) y^k over k<=0 is 1 but sum_k y^k/k! = e^y
+== 4.4 ordinary generating function
+k=0: (sum S(n,k)X^n) prod_(j=1..k)(1-jX) = X^k up to X^8: True
+k=1: (sum S(n,k)X^n) prod_(j=1..k)(1-jX) = X^k up to X^8: True
+k=2: (sum S(n,k)X^n) prod_(j=1..k)(1-jX) = X^k up to X^8: True
+k=3: (sum S(n,k)X^n) prod_(j=1..k)(1-jX) = X^k up to X^8: True
+k=4: (sum S(n,k)X^n) prod_(j=1..k)(1-jX) = X^k up to X^8: True
+negative control k=1 without the factor (1-X): first coefficients [0, 1, 1, 1, 1] is not X
+== 4.5 symmetric functions
+[n, n-j] = e_j(0..n-1): True ; S(n+k,k) = h_n(1..k): True
+[4 2] = e_2(0,1,2,3) = 11 ; negative e_2(1,2,3,4) = 35 ; S(4,2) = h_2(1,2) = 7
+negative control j>n: n=2, k=3: [2 3] = 0  but e_0 = 1
+== 4.6 Eulerian numbers (CAC 2.18 definition, brute force)
+A(0,.) = [1]
+A(1,.) = [1, 0]
+A(2,.) = [1, 1, 0]
+A(3,.) = [1, 4, 1, 0]
+A(4,.) = [1, 11, 11, 1, 0]
+A(5,.) = [1, 26, 66, 26, 1, 0]
+A(6,.) = [1, 57, 302, 302, 57, 1, 0]
+A(7,.) = [1, 120, 1191, 2416, 1191, 120, 1, 0]
+m! S(n,m) = sum_k A(n,k) C(k,n-m), m<=n<8: True  n=3,m=2: 6 6
+negative control m>n (n=1,m=2): lhs 0  rhs with truncated n-m=0: 1
+d=0: (1-X)^(d+1) sum m^d X^m = 1  ; sum_(k<d) A(d,k)X^(k+1) = 0 ; equal: False (negative control: d = 0 excluded)
+d=1: (1-X)^(d+1) sum m^d X^m = X  ; sum_(k<d) A(d,k)X^(k+1) = X ; equal: True
+d=2: (1-X)^(d+1) sum m^d X^m = X**2 + X  ; sum_(k<d) A(d,k)X^(k+1) = X**2 + X ; equal: True
+d=3: (1-X)^(d+1) sum m^d X^m = X**3 + 4*X**2 + X  ; sum_(k<d) A(d,k)X^(k+1) = X**3 + 4*X**2 + X ; equal: True
+d=4: (1-X)^(d+1) sum m^d X^m = X**4 + 11*X**3 + 11*X**2 + X  ; sum_(k<d) A(d,k)X^(k+1) = X**4 + 11*X**3 + 11*X**2 + X ; equal: True
+Worpitzky x^n = sum A(n,k) C(x+k,n) as polynomials, n<7: True
+== 5.1 Bell numbers
+bell 0..10: [1, 1, 2, 5, 15, 52, 203, 877, 4140, 21147, 115975]
+bell(n) = sum_k S(n,k), n<12: True  n=4: [0, 1, 7, 6, 1]
+sum_j s(n,j) bell(j) = 1 for n<12: True  n=3: 1
+number of set partitions of Fin n, n<8: [1, 1, 2, 5, 15, 52, 203, 877]
+== 5.2 Dobinski
+n=0: sum j^n/j! = 2.71828182845904523536028747135 ; e*bell = 2.71828182845904523536028747135 ; diff 0.0
+n=1: sum j^n/j! = 2.71828182845904523536028747135 ; e*bell = 2.71828182845904523536028747135 ; diff 0.0
+n=2: sum j^n/j! = 5.43656365691809047072057494271 ; e*bell = 5.43656365691809047072057494271 ; diff 0.0
+n=3: sum j^n/j! = 13.5914091422952261768014373568 ; e*bell = 13.5914091422952261768014373568 ; diff 0.0
+n=4: sum j^n/j! = 40.7742274268856785304043120703 ; e*bell = 40.7742274268856785304043120703 ; diff 0.0
+n=5: sum j^n/j! = 141.35065507987035223873494851 ; e*bell = 141.35065507987035223873494851 ; diff 0.0
+n=6: sum j^n/j! = 551.811211177186182778138356685 ; e*bell = 551.811211177186182778138356685 ; diff 0.0
+n=3, r=2: sum = 162.559234176474304999069404133 ; e^r T_n(r) = 162.559234176474304999069404133 ; T_n(r) = 22.0
+n=2, r=-1: sum = -4.25430294751860225257658347915e-79 ; e^r T_n(r) = 0.0 ; T_n(r) = 0.0
+n=4, r=0.5: sum = 5.04920889151914244972399303768 ; e^r T_n(r) = 5.04920889151914244972399303768 ; T_n(r) = 3.0625
+n=5, r=-3: sum = 1.1948896408287346315042179756 ; e^r T_n(r) = 1.1948896408287346315042179756 ; T_n(r) = 24.0
+negative control 0^0 = 0 at n = 0: sum_{j>=1} 1/j! = 1.7182818284590452354 vs e*bell(0) = 2.7182818284590452354
+== 5.3 Touchard congruences
+p=2: bell(n+p^m) = m bell(n) + bell(n+1) mod p for m<4, n<40: True
+p=3: bell(n+p^m) = m bell(n) + bell(n+1) mod p for m<4, n<40: True
+p=5: bell(n+p^m) = m bell(n) + bell(n+1) mod p for m<4, n<40: True
+p=7: bell(n+p^m) = m bell(n) + bell(n+1) mod p for m<4, n<40: True
+p=11: bell(n+p^m) = m bell(n) + bell(n+1) mod p for m<4, n<40: True
+p=2: bell2 = 2 ; p=3: bell3 mod 3 = 2 ; p=3,m=2: bell9 = 21147 mod 3 = 0
+negative control (pv+h reading, p=3,v=2,h=0): bell6 mod 3 = 2 vs (2*bell0+bell1) mod 3 = 0
+negative control composite p=4, n=0, m=1: bell4 mod 4 = 3 vs (bell0+bell1) mod 4 = 2
+== 6.1 Lah numbers
+L(0,.) = [1]
+L(1,.) = [0, 1]
+L(2,.) = [0, 2, 1]
+L(3,.) = [0, 6, 6, 1]
+L(4,.) = [0, 24, 36, 12, 1]
+L(5,.) = [0, 120, 240, 120, 20, 1]
+L(6,.) = [0, 720, 1800, 1200, 300, 30, 1]
+L(n+1,k) = (n+k)L(n,k)+L(n,k-1), k>=1: True
+L(n+1,k+1)(k+1)! = C(n,k)(n+1)!: True
+Complex.lah = Nat.lah for n,k<11: True
+L(n+1,1) = (n+1)!: True ; L(n+1,n) = n(n+1): True
+negative control truncated closed form at n=1,k=0: C(0,0)*1!/0! = 1 vs L(1,0) = 0
+Comtet's signed L_{n,k} = (-1)^n L(n,k): row 3: [-6, -6, -1]
+== 6.2 partitions into linearly ordered blocks (brute force)
+n=0: counts [1] = L(n,.) [1]; total 1
+n=1: counts [0, 1] = L(n,.) [0, 1]; total 1
+n=2: counts [0, 2, 1] = L(n,.) [0, 2, 1]; total 3
+n=3: counts [0, 6, 6, 1] = L(n,.) [0, 6, 6, 1]; total 13
+n=4: counts [0, 24, 36, 12, 1] = L(n,.) [0, 24, 36, 12, 1]; total 73
+n=5: counts [0, 120, 240, 120, 20, 1] = L(n,.) [0, 120, 240, 120, 20, 1]; total 501
+n=6: counts [0, 720, 1800, 1200, 300, 30, 1] = L(n,.) [0, 720, 1800, 1200, 300, 30, 1]; total 4051
+negative control n=3,k=2: without orders 3 ; with orders of blocks too 12
+== 6.3 inverse relations and Stirling product
+sum (-1)^(n-k) L(n,k)L(k,m) = delta: True ; sum L(n,k)(-1)^(k-m) L(k,m) = delta: True
+n=2,m=1 terms: [0, -2, 2]
+involution ((-1)^n L(n,k))^2 = I: True
+negative control: unsigned L*L at n=2,m=1: 4
+L(n,k) = sum_j [n j] S(j,k): True
+n=5,k=2: c.S = 240 ; reversed S.c = 250 ; L(5,2) = 240
+Lah expansions as polynomials n<8: True True
+== 6.4 Lah exponential generating function
+k=0: k! egf L(.,k) = (X/(1-X))^k: True
+k=1: k! egf L(.,k) = (X/(1-X))^k: True
+k=2: k! egf L(.,k) = (X/(1-X))^k: True
+k=3: k! egf L(.,k) = (X/(1-X))^k: True
+k=4: k! egf L(.,k) = (X/(1-X))^k: True
+bivariate Lah = exp(y X/(1-X)): True

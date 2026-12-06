@@ -1,0 +1,9 @@
+OK   Laurent H, all n in [-4,6]: phi = 1+x, f = x/(1-x)
+OK   integer powers k, n in Z: phi = 1+x, f = x/(1-x)
+OK   Laurent H, all n in [-4,6]: phi = (1+x)^2, f = C(x)-1
+OK   integer powers k, n in Z: phi = (1+x)^2, f = C(x)-1
+OK   Laurent H, all n in [-4,6]: phi = 2+x
+OK   integer powers k, n in Z: phi = 2+x
+OK   residue form n[x^n]H(gbar) = res(H' g^-n), g = x - x^2, n in [-4,6]
+OK   residue form, g = 3x + x^2, n in [-3,5]
+OK   n = 0: res(H') = 0

@@ -1,0 +1,33 @@
+OK  (1+x)^1/2 = sum C(a,n) x^n 
+OK  (1+x)^-1 = sum C(a,n) x^n 
+OK  (1+x)^3/2 = sum C(a,n) x^n 
+OK  (1+x)^-2/3 = sum C(a,n) x^n 
+OK  (1+x)^0 = sum C(a,n) x^n 
+OK  powOf_add on (1+x) 
+OK  powOf_powOf on 1+2x-x^2+3x^3 
+OK  powOf_natCast 3 
+OK  powOf (-1) is inverse 
+OK  mul_powOf 
+OK  derivative_powOf 
+OK  subst_powOf 
+OK  root: (f^(1/2))^2 = f 
+OK  negative control root: (-f^(1/2))^2 = f, constant term -1 
+OK  subst_exp_add 
+OK  Dy = y/(1-x): c exp(int a) = c/(1-x) 
+OK    and solves Dy = a y 
+OK  Riccati Dy = 1 + y^2, y(0)=0 gives tan 
+OK  Dy = y^2, y(0)=1 gives 1/(1-x) 
+OK  IFT y - x - y^2: [x^n] f = catalan(n-1) 
+OK  3.1 first form, phi=(1+x)^2 
+OK  3.2 second form, phi=(1+x)^2 
+OK    phi=(1+x)^2: f = C(x) - 1 
+OK  3.1 first form, phi=2+x (phi(0) not a unit in Z) 
+OK  3.2 second form, phi=2+x (phi(0) not a unit in Z) 
+OK  3.1 first form, phi=x+3x^2 (phi(0)=0, f=0) 
+OK  3.2 second form, phi=x+3x^2 (phi(0)=0, f=0) 
+OK    phi(0)=0 gives f = 0 
+OK  3.1 first form, phi=0 
+OK  3.2 second form, phi=0 
+OK    phi=2+x: f has integer coefficients [Fraction(0, 1), Fraction(2, 1), Fraction(2, 1), Fraction(2, 1), Fraction(2, 1), Fraction(2, 1)]
+OK  power form n[x^n]f^k = k[x^(n-k)]phi^n, 1<=k<=n (Motzkin phi) 
+OK  k=0 n>=1: n[x^n]f^0 = 0 = 0*... 

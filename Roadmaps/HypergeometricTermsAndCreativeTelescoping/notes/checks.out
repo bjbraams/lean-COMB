@@ -1,0 +1,176 @@
+
+== 1.1 eventually zero sequence: t = indicator of {0}, p = X, q = 0
+True
+
+== 1.2 k! + 1 is not hypergeometric (argument check: (k+1)!+1 vs (k+1)(k!+1))
+0 2 2 0
+1 3 4 1
+2 7 9 2
+3 25 28 3
+4 121 125 4
+5 721 726 5
+
+== 1.3 C(n, k) in k: (k+1) C(n,k+1) = (n-k) C(n,k) for all k in N, n = 0..6
+True
+
+== 1.3 rising factorial: (a)_{k+1} = (a + k) (a)_k, a = 1/3
+True
+
+== 1.4 solution space: p = X, q = 1 (s = 1): dimension 1 < s + 1 = 2
+1
+
+== 1.4 solution space: p = X, q = X (s = 1, q vanishes at the root): dimension 2
+2
+
+== 1.4 solution space: p = X(X - 2), q = X(X - 2)(X + 5) (s = 2): dimension 3
+3
+
+== 1.4 solution space: p = X(X - 2), q = 1 (s = 2): dimension 1
+1
+
+== 2.1 coefficient below the leading one of f(X + r), random tests
+True
+
+== 2.1 shifts: X and (X - 3)(X + h) share a factor exactly for h = 3 (h <= 50)
+[3]
+
+== 2.1 negative control in characteristic 5: X and X + h share a factor for h = 0 mod 5
+[0, 5, 10, 15, 20]
+
+== 2.2 PWZ Example 5.3.2: r = (n+3)/(n(n+1)), GP form a = 1, b = n, c = (n+1)(n+2)
+Gosper form: True
+gcd(a, c) = 1: True  gcd(b, c(X+1)) = 1: True
+alternative (k = 4) is a Gosper form: True  gcd(A, C) = X - 4  c | C: True
+
+== 3.4 PWZ Example 5.5.1: t = k!, a = X + 1, b = c = 1: no polynomial solution
+bound 1 solution None
+
+== 3.4 PWZ Example 5.5.2: t = k k!, a = X + 1, b = 1, c = X: x = 1, z = k!
+bound 2 solution 1
+True
+sum_{k<6} k k! = 719  6! - 1 = 719
+
+== 3.4 PWZ Example 5.2.1: t = (4k+1) k!/(2k+1)!, a = 1, b = 2(2X+3), c = 4X+1
+bound 2 solution -1
+ratio relation: True
+Gosper form of q/p: True
+z(k+1) - z(k) = t(k), k < 12: True
+z(k) for k = 0..3: [-2, -1, -1/6, -1/60]
+
+== 3.4 Kauers-Paule p. 102: t = (-1)^k C(1/2, k): a = X - 1/2, b = X + 1, c = 1
+bound 1 solution -2
+True
+sum_{k<5} t = 35/128  z(5) - z(0) = 35/128  (-1)^4 C(-1/2, 4) = 35/128
+
+== 3.2 negative control: t = indicator {0}, z = indicator {k >= 1} (hypergeometric: p = X, q = X)
+Delta z = t: True
+k z(k+1) = k z(k): True
+v(k) z(k) = u(k) t(k) forces v(k) = 0 for k >= 1: z(k) = [0, 1, 1, 1, 1] t(k) = [1, 0, 0, 0, 0]
+
+== 3.5 degree cases, random tests (x nonzero)
+tests 400 failures 0
+
+== 3.5 PWZ Example 5.4.1: a = X, b = X + 2, c = 1: x = C X - 1, kernel = span{X}
+bound 1
+[{y0: -1, y2: 0}]
+[{y0: 0, y2: 0}]
+
+== 3.5 kernel of gosperOp 1 1 (x(X+1) - x): constants, dimension 1
+[{y1: 0, y2: 0}]
+
+== 4.2 shift relations of F(n, k) = C(n, k) on N x Z (n <= 8, -4 <= k <= 12)
+True
+compatibility u(n,k+1) v(n,k) = v(n+1,k) u(n,k): True
+
+== 4.3 shift ratios of the proper data of C(n, k): P = 1, num (1,0,0), den (0,1,0),(1,-1,0)
+rho(1,0) = -(n + 1)/(k - n - 1)  rho(0,1) = -(k - n)/(k + 1)
+cocycle rho(2,1) = rho(1,1)(n+1,k) rho(1,0): True
+factorialRatio(l, 2 + (-3)) = fR(l, 2) fR(l + 2, -3): True
+negative control, d = -1: (l - 1)!/l! = 1/l, fR(l, -1) = 1/n
+
+== 5.1 Pascal: C(n+1,k+1) - C(n,k+1) - C(n,k) = 0 on N x Z
+True
+weights of the binomial data: alpha = 2, beta = 2, I = 5, J = 0 + 2*2*5 = 20
+
+== 5.4 binomial: 2 C(n,k) - C(n+1,k) = G(n,k+1) - G(n,k), G(n,k) = C(n,k-1), on N x Z
+True
+rational identity 2 - u = R(n,k+1) v - R: True
+negative control, G = U F / V with x/0 = 0 fails exactly at [(0, 0), (0, 1), (1, 1), (1, 2), (2, 2), (2, 3), (3, 3), (3, 4), (4, 4), (4, 5), (5, 5), (5, 6), (6, 6), (6, 7), (7, 7), (7, 8)]
+sum recurrence: 2 f(n) - f(n+1) = 0 with f = 2^n: True
+
+== 5.4 Vandermonde: (n+1) F(n+1,k) - 2(2n+1) F(n,k) = G(n,k+1) - G(n,k), F = C(n,k)^2
+G = +1 (3n - 2k + 3) C(n, k-1)^2: False
+G = -1 (3n - 2k + 3) C(n, k-1)^2: True
+f(n) = C(2n, n): (n+1) f(n+1) = 2(2n+1) f(n): True  sum_k C(n,k)^2 = C(2n,n): True
+
+== 5.5 Franel numbers f(n) = sum_k C(n,k)^3: (n+2)^2 f(n+2) = (7n^2+21n+16) f(n+1) + 8(n+1)^2 f(n)
+[1, 2, 10, 56, 346, 2252] True
+
+== 6.1 PWZ Example 7.1.1: F = C(n,k)^2 / C(2n,n), R = k^2 (3n-2k+3) / (2(2n+1)(n-k+1)^2)
+sign +1: WZ equation holds: False
+sign -1: WZ equation holds: True
+sum_k F(n, k) for n = 0..5: [Fraction(1, 1), Fraction(1, 1), Fraction(1, 1), Fraction(1, 1), Fraction(1, 1), Fraction(1, 1)]
+
+== 6.3 companion identity for Example 7.1.1: f_k = 0, F(0, j) = [j = 0]
+k = -1  sum_n G(n,k) = 0  rhs = 0
+k = 0  sum_n G(n,k) = 0  rhs = 0
+k = 1  sum_n G(n,k) = -1.0  rhs = -1
+k = 2  sum_n G(n,k) = -1.0  rhs = -1
+k = 3  sum_n G(n,k) = -1.0  rhs = -1
+k = 4  sum_n G(n,k) = -1.0  rhs = -1
+
+== 6.2 one-sided form: F(n,k) = C(n,k)/2^n, G(n,k) = -C(n,k-1)/2^(n+1) on N x N
+True G(n,0) = [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)]  S(n) = [Fraction(1, 1), Fraction(1, 1), Fraction(1, 1), Fraction(1, 1)]
+shifted pair: S(n) = [Fraction(0, 1), Fraction(1, 2), Fraction(3, 4), Fraction(7, 8), Fraction(15, 16), Fraction(31, 32)]  S(n+1) - S(n) = [Fraction(1, 2), Fraction(1, 4), Fraction(1, 8), Fraction(1, 16), Fraction(1, 32)]  -G(n, 0) = [Fraction(1, 2), Fraction(1, 4), Fraction(1, 8), Fraction(1, 16), Fraction(1, 32)]
+
+== 1.1 negative control: t(k) = k over GF(5)
+relation k t(k+1) = (k+1) t(k) mod 5: True  zeros among k < 30: [0, 5, 10, 15, 20, 25]
+
+== 1.2: k! + 1 is not hypergeometric (no p, q of degree <= 3 fit 40 values)
+[{c0: 0, c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0, c7: 0}]
+
+== 1.2 negative control: s = 1_{0}, t = 1
+s + t is hypergeometric with p = q = X: True
+P(k) s(k) = Q(k) t(k) for all k gives Q(k) = 0 for k >= 1, so Q = 0 (s(k) = 0 there)
+
+== 3.4 negative control: t(k) = k - 5, c = X - 5
+gosperOp 1 1 x = X - 5: True
+[(3, -2, -2), (4, 14, -1), (5, -15, 0), (6, 1, 1)]
+
+== 4.3: factorialRatio sign convention
+(l-1)!/l! = 1/l
+
+== 3.4 negative control for infinitely many nonzero t: t = 1_{0}
+relation k t(k+1) = k(k+1) t(k): True
+Gosper form (X+1, 1, 1) of q/p = X + 1: True
+bound 1 solution None
+
+== 3.4 soundness at k = 4 (only c(k+1) = 0 fails)
+p(4), c(4), c(5) = -1 -1 0  z(5) - z(4) = 14  t(4) = -1
+
+== 3.1: 1/(k+1) is not Gosper-summable
+Gosper form (X+1, X+2, 1): True
+bound 1 solution None
+
+== 4.1: shifts, polyN, evalNK
+shift 1 0 (n/k) = (n + 1)/k  shift 0 0 (n/k) = n/k
+shift 0 1 (n/k) = n/k ? False  shift 0 1 (n^2+1) = n^2+1 ? True
+shift 1 2 (shift 3 -1 R) = shift 4 1 R for R = n k/(n+k): True
+evalNK 2 (-1) (n k + 1) = -1
+
+== 4.2: F = 0 has every pair of shift quotients (control for compat density)
+compat for u = k, v = 1 (fails, though F = 0 has these shift quotients): False
+
+== 4.3: factorialRatio, nWeight, kWeight, base z = 0
+factorialRatio l 2 = (l + 1)*(l + 2)  factorialRatio l (-1) = 1/l
+cocycle fr(l, 3) = fr(l, -2) fr(l - 2, 5): True
+integer l = -1: factorialRatio (-1) 1 = 0
+binomial nWeight, kWeight = 2 2
+P = 1, no factorials, z = 0: rho(0, 1) = P(n, k+1)/P(n, k) * z = 0
+
+== 6.1: WZ pairs on N x Z
+(C(n,k)/2^n, -C(n,k-1)/2^(n+1)) is a WZ pair: True
+(C(n,k), C(n,k-1)) is not: True
+
+== 5.1 negative control: signed k-weights would give J = 0, but rho(0, i), i <= 5, are independent
+rank over Q(n) of the numerators (6 = independent): 6

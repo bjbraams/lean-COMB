@@ -1,0 +1,48 @@
+OK   B^(1)_n = B_n(x)
+OK   B^(0)_n = x^n
+OK   B^(2)_n by ordinary square
+OK   addition formula (13.7, Roman p. 94)
+OK   derivative (4.2.4)
+OK   difference (4.2.6) B^(a)_n(x+1) - B^(a)_n(x) = n B^(a-1)_{n-1}(x)
+OK   complementary argument B^(a)_n(-x) = (-1)^n B^(a)_n(x+a)
+OK   recurrence a B^(a+1)_n = (a-n)B^(a)_n + n(x-a)B^(a)_{n-1}
+OK   closed form B^(n+1)_n(x) = (x-1)...(x-n) (13.7)
+OK   Roman p. 96 B^(n)_{n-1}(x) = (x-1)_{n-1}
+OK   negative control: B^(n)_n(x) != (x-1)...(x-n) at n=1
+Norlund B_n^(a)(0): [1, -a/2, a**2/4 - a/12, -a**3/8 + a**2/8]
+OK   Norlund polynomial: degree n, leading coefficient (-1/2)^n
+OK   negative integer order: C(n+k,k) B^(-k)_n(0) = S(n+k,k)
+OK   Stirling first kind (Roman p. 99): (-1)^(n-m) c(n,m) = C(n-1,m-1) B^(n)_{n-m}(0)
+OK   harmonic (Roman p. 100): H_n = (-1)^(n-1)/(n-1)! B^(n+1)_{n-1}(0)
+OK   Appell expansion at 0
+OK   interpolation f(1) = sum (-1)^k C(n+1,k+1) f(-k) for the Norlund polynomial
+OK   E^(1)_n = E_n(x)
+OK   E^(0)_n = x^n
+OK   E^(-1)_n = (x^n + (x+1)^n)/2
+OK   E addition (Roman p. 102)
+OK   E derivative (Roman p. 103)
+OK   E difference (4.2.11) E^(a)(x+1) + E^(a)(x) = 2E^(a-1)(x)
+OK   E complementary argument (Roman p. 106)
+OK   E^(a) degree n in a at x=0 has leading coefficient (-1/2)^n
+OK   Euler numbers of order 2: 2^n E^(2)_n(1) = n! [t^n] sech^2 t
+B^(a)_n(x), n<=3: [1, -a/2 + x, a**2/4 - a*x - a/12 + x**2, -a**3/8 + 3*a**2*x/4 + a**2/8 - 3*a*x**2/2 - a*x/4 + x**3]
+coefficients of F^(-1) = (e^t-1)/t: [1, 1/2, 1/6, 1/24]
+coefficients of F^2: [1, -1, 5/12, -1/12]
+B^(-1)_1(0) = 1/2  B^(1)_1(0) = -1/2
+OK   negative control: Norlund B_1^(x) = -x/2 is not B_1(x) = x - 1/2
+B^(2)_2(0) = 5/6  2*B_2 = 1/3  (a B_n is wrong)
+coefficients of 2/(e^t+1): [1, -1/2, 0, 1/24, 0]
+OK   (2/(e^t+1))(e^t+1) = 2
+coefficients of 2/(e^{-t}+1) (wrong sign): [1, 1/2, 0]
+coefficients of G^(-1): [1, 1/2, 1/4, 1/12]
+E^(a)_n(0), n<=3: [1, -a/2, a**2/4 - a/4, -a**3/8 + 3*a**2/8]
+E^(2)_n(0), n<=4: [1, -1, 1/2, 1/2, -1]
+E^(2)_2(0) vs the wrong guess 2 E_2(0): 1/2 0
+coefficients of sech t: [1, 0, -1/2, 0, 5/24, 0, -61/720]
+OK   F(-t)^a = e^{at} F(t)^a
+OK   G(-t)^a = e^{at} G(t)^a
+OK   X * F^(-1) = e^t - 1
+OK   negative control: F(-t) != F(t) (a = 1)
+coefficients of G^2: [1, -1, 1/4, 1/12]  ordinary square: [1, -1, 1/4, 1/12]
+coefficients of G(-t): [1, 1/2, 0]  of G^(-1): [1, 1/2, 1/4]
+ALL OK
