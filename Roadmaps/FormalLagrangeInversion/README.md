@@ -877,7 +877,7 @@ the multivariate solution and Good's formula with `lagrangeGoodMatrix` (Layer 6)
 
 ## Prior formalization
 
-- [lean-COMB](https://github.com/bjbraams/lean-COMB), by the author of this roadmap, at commit
+- [lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
   8341dcc, proves without `sorry` most of this roadmap in other forms, written to its own
   statements and cited here as a source, not as the specification:
   - COMB/FormalSeries/Powers.lean: powOf with constantCoeff_powOf, logOf_powOf, eq_powOf_iff,

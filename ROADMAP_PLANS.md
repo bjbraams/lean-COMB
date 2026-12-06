@@ -324,14 +324,13 @@ Settled inside the family:
 - A roadmap of the family is named by other members only once it is filed; before that it is
   described by content.
 
-Open for the owner of the family, each recorded in the roadmap's `notes.md`:
-- SymbolicMethodAndCombinatorialClasses 2.1: keep the rational-generating-function theorem over
-  every field (containing ClassicalArithmeticCompletion 2.59 as the case `ℂ`), or reduce it to
-  prose.
-- HadamardProductsAndDFiniteSeries: whether `IsPRecursive` should live in Tau Ceti next to
-  `PowerSeries.isDFinite_iff_pRecursive`.
-- PartitionFunctionAsymptotics: whether its Layer 1 moves to a general partitions roadmap, and
-  whether post-pin Tau Ceti's `durfeeSize` replaces the local one when the pin moves.
-- StirlingLahAndBellNumbers 6.1: whether to trim the Lah API to what post-pin Tau Ceti provides.
+Settled with the owner of the family, as the drafts stand:
+- SymbolicMethodAndCombinatorialClasses 2.1 keeps the rational-generating-function theorem over
+  every field; it contains ClassicalArithmeticCompletion 2.59 as the case `ℂ`.
+- HadamardProductsAndDFiniteSeries owns `IsPRecursive`.
+- PartitionFunctionAsymptotics keeps its Layer 1, and StirlingLahAndBellNumbers its Lah API; each
+  is to be rechecked against post-pin Tau Ceti (`durfeeSize`, the Lah numbers) when the pin moves.
+
+To report upstream:
 - ClassicalArithmeticCompletion on main: two locators to report to its owner (Stanley EC1
   Proposition 1.4.4 is on p. 33, cited as p. 40; Theorem 4.1.1 on p. 464, cited as p. 535).

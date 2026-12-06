@@ -803,7 +803,7 @@ uses them.
 
 ## Prior formalization
 
-[lean-COMB](https://github.com/bjbraams/lean-COMB), by the author of this roadmap, at commit
+[lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
 8341dcc, proves without `sorry` the GAPS statements behind Layers 3, 5 and 6, written to those
 statements and not to this design:
 - COMB/Hypergeometric/Gosper.lean: the definition COMB.IsHypergeometricTerm (the same relation,

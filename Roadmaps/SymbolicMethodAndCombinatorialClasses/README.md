@@ -911,7 +911,7 @@ Checks of 5.2.
 
 ## Prior formalization
 
-[lean-COMB](https://github.com/bjbraams/lean-COMB), by the author of this roadmap, at commit
+[lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
 8341dcc, proves without `sorry` most of the headlines above, in a form written to its own gap
 list rather than to this roadmap:
 - COMB/GeneratingFunctions/Inversion.lean: COMB.Finset.sum_subset_eq_iff and

@@ -815,7 +815,7 @@ falling factorials and conversely over `ℂ` with these coefficients; used in 6.
 
 ## Prior formalization
 
-- [lean-COMB](https://github.com/bjbraams/lean-COMB), by the author of this roadmap, at commit
+- [lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
   8341dcc, proves without `sorry` most of the identities of Layers 1 and 3–6 and the second-kind
   binomial recurrence of Layer 2, as a source and not as the specification. The modules are
   COMB/Stirling/Basic.lean (signedStirlingFirst, defined there with the exponent n + k, which has

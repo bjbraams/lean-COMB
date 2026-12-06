@@ -779,7 +779,7 @@ field `k` and a commutative `k`-algebra `K`, unless another file is named:
 
 ## Prior formalization
 
-- [lean-COMB](https://github.com/bjbraams/lean-COMB), by the author of this roadmap, at commit
+- [lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
   8341dcc, proves without `sorry` the principal theorems of Layers 1, 2, 4 and 6
   in a form written to the statements of its own gap list, not to this roadmap.
   - COMB/DFinite/Hadamard.lean: COMB.PowerSeries.hadamard, COMB.PowerSeries.hadamardBilin, the

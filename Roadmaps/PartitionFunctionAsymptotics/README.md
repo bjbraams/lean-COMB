@@ -813,7 +813,7 @@ roadmaps named above states them.
 
 ## Prior formalization
 
-[lean-COMB](https://github.com/bjbraams/lean-COMB), by the author of this roadmap, at commit
+[lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
 8341dcc, proves without `sorry`, against the same pinned Mathlib and Tau Ceti, statements that
 this roadmap contains. It is a source, not the specification; the forms differ as noted.
 

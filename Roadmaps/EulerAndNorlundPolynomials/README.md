@@ -931,7 +931,7 @@ the `sec + tan` series (ClassicalArithmeticCompletion), or about Sheffer sequenc
 
 ## Prior formalization
 
-- [lean-COMB](https://github.com/bjbraams/lean-COMB), by the author of this roadmap, at commit
+- [lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
   8341dcc, proves without `sorry` a first version of much of Layers 1–3, 4.2, 5.1–5.2 and 7.1.
   It was written to the GAPS statements of that project, not to this roadmap, and is a source,
   not the specification:
