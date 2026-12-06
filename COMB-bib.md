@@ -215,3 +215,8 @@
   to Stochastic Processes,” *Proceedings of the Cambridge Philosophical Society* 56, no. 4
   (1960), 367–380. Gives a multivariate inversion formula and applies it to enumeration and
   branching processes. [Publisher](https://doi.org/10.1017/S0305004100034666)
+* Ira M. Gessel, “A Combinatorial Proof of the Multivariable Lagrange Inversion Formula,”
+  *Journal of Combinatorial Theory, Series A* 45, no. 2 (1987), 178–195. Proves Good’s
+  multivariable Lagrange inversion formula combinatorially, gives a new form of it, and shows
+  how the various versions of the formula transform into one another.
+  [Publisher](https://doi.org/10.1016/0097-3165(87)90013-6)
