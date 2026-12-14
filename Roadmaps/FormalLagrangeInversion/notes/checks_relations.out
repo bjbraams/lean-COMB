@@ -1,7 +1,0 @@
-OK   reversionCoeff f s = -[X^s] (lagrangeSolution phi)^(-1), 20 random f, s = 0..5
-OK   formalCpow 0 (1/3) P = powOf P (1/3), P = 1 + 2X - X^2 + 5X^3, below degree 6
-OK   (X + aX^2)^(-1) at a = 2 equals (X + 2X^2)^(-1)
-   X * (X + 2X^2)^(-1) = -32*X**5 + 16*X**4 - 8*X**3 + 4*X**2 - 2*X + 1
-OK   X^-2 (X/(1-X)) = X^-2 - 2X^-1 + 1
-OK   negative control: c -> 2c gives 2X^-1 - 2 on the left, X^-1 - 1 on the right
-   Z -> Z/2: X^-1 - 1 maps to X^-1 + 1 (since -1 = 1 in Z/2)

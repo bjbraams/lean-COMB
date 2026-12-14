@@ -1,8 +1,0 @@
-(n+k)!: rho(1,0) = k + n + 1  rho(0,1) = k + n + 1
-classical (n+k)! extended by 0 fails at [(0, -1), (1, -2), (2, -3), (3, -4), (4, -5), (5, -6), (6, -7), (7, -8)]
-at (n, -n-1): F(n, -n) = 0! = 1, (n+k+1) F(n,k) = 0 * 0 = 0
-free unknowns on the box: [F_5_m6]
-every solution vanishes where n + k >= 0: True
-F(n,k) = (-1)^m/m!, m = -n-k-1 >= 0 (0 elsewhere) realizes the data: True
-(n+k)!/(n!k!): rho(1,0) = (k + n + 1)/(n + 1)  rho(0,1) = (k + n + 1)/(k + 1)
-C(n+k, k) extended by 0 for k < 0 realizes its data on n < 10, -14 <= k < 12: True

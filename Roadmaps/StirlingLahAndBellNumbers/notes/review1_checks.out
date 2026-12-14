@@ -1,3 +1,0 @@
-rising and falling expansions hold for n <= 8
-n=2 unsigned rising: x**2 + 2*x
-count by cycles = [n k], sign = (-1)^(n-c), signed counts = s(n,k), sum y^c = y^(n rising): n <= 5

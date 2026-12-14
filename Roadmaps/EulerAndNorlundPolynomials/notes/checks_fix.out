@@ -1,5 +1,0 @@
-F02 ok n<=9
-alpha [1/2, 1/2, 1/2] 1/2 beta [1/4, 1/2] 3/4 residual -1/8 -1/8
-F03 ok n<=6
-C09 ok: 5.2 identities n<=5, addition n<=3
-C10 ok
