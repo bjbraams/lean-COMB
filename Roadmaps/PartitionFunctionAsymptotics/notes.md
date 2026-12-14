@@ -1,7 +1,9 @@
 # PartitionFunctionAsymptotics: working notes
 
 Draft of the PartitionFunctionAsymptotics roadmap of `ROADMAP_PLANS.md` §2. Not submitted. Not
-part of the roadmap. `Suggested.lean` compiles against the pinned Mathlib (fc4f59e5) and Tau Ceti
+part of the roadmap. Retargeted 2026-12-06 to the submission pins Mathlib 1b1ccf4 and Tau Ceti
+2fd255d (namespace TauCetiRoadmap.PartitionFunctionAsymptotics); compiled there with
+`scratch_comb/compile.sh`. Earlier: `Suggested.lean` compiled against Mathlib (fc4f59e5) and Tau Ceti
 (d91980bd) with `declaration uses 'sorry'` warnings only (38 of them, no other diagnostics):
 `lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false
 Roadmaps/PartitionFunctionAsymptotics/Suggested.lean`.

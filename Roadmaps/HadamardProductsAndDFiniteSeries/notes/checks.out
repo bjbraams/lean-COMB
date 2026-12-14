@@ -48,7 +48,7 @@ OK   6.3 cos: y'' + y = 0
 OK   6.2 Catalan: x(1-4x) C'' + (2-10x) C' - 2C = 0
 OK   6.2 Catalan: x(1-4x) C' + (1-2x) C = 1
 OK   6.2 denominator of C'/C after conjugation is free of s
-OK   6.2 C'/C = a + b sqrt(1-4x) with b != 0, so dfiniteOrder C = 2 (not 1)
+OK   6.2 C'/C = a + b sqrt(1-4x) with b != 0, so C has no equation of order 1
    b = -1/(2*x*(4*x - 1))
 OK   6.2 B = (1-4x)^(-1/2): (1-4x) B' - 2B = 0 (order 1 <= degree 2)
 OK   6.1 e^x ⊙ e^x: (n+1)^2 a(n+1) - a(n) = 0, i.e. x y'' + y' - y = 0
@@ -58,4 +58,10 @@ OK   1.1 bilinearity: hadamard((1-2X)^-1 + 5 (1-3X)^-1, exp) = exp(2X) + 5 exp(3
 OK   1.2 linearity: diag(2/(1-x-y) + 3/(1-xy)) = 2 C(2n,n) + 3
 OK   6.3 y = 1 - cos X satisfies y''' + y' = 0
 OK   6.3 (1-X)^-1 substituted into 1 - cos X is sec X
+OK   5.1 exp: (n+1) a(n+1) - a(n) = 0
+OK   5.1 exp: y' - y = 0
+OK   5.1 sum n! x^n: x^2 y' + (x-1) y = -1 through x^19
+OK   5.1 sum n! x^n: x^2 y'' + (3x-1) y' + y = 0 through x^18
+OK   5.1 (1 - sqrt2 X)^-1: (2X^2 - 1) y'' + 8X y' + 4y = 0
+OK   5.1 sqrt2^n: a(n+2) - 2 a(n) = 0
 all checks passed

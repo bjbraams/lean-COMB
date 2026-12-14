@@ -1,60 +1,59 @@
-module
-
-public import Mathlib.Algebra.BigOperators.Finprod
-public import Mathlib.Algebra.Group.ForwardDiff
-public import Mathlib.Algebra.MvPolynomial.Basic
-public import Mathlib.Algebra.Polynomial.Monic
-public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.Algebra.Polynomial.Taylor
-public import Mathlib.FieldTheory.SplittingField.Construction
-public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import Mathlib.RingTheory.Coprime.Basic
-public import Mathlib.RingTheory.Localization.FractionRing
-public import Mathlib.RingTheory.Polynomial.Basic
-public import Mathlib.RingTheory.Polynomial.Pochhammer
-public import Mathlib.RingTheory.Polynomial.Resultant.Basic
-public import Mathlib.SetTheory.Cardinal.Finite
-public import Mathlib.Topology.Algebra.InfiniteSum.ConditionalInt
-public import TauCeti.RingTheory.Polynomial.Pochhammer
+import Mathlib
 
 /-!
 # Hypergeometric terms and creative telescoping: target signatures
 
 This file is not the roadmap: the roadmap is `README.md`, and this file is not an exhaustive
-checklist. It states, against the pinned Mathlib and Tau Ceti and each with `sorry`, the
-headlines of the README that carry a Lean name, each with every conclusion the README attaches
-to it, together with the definitions their statements need. The README's other headlines are
-targets of the same standing, stated there in prose with their locators or proof routes, and are
-not stated here: the defining iffs and evaluation lemmas of the definitions, the closure of
+checklist. It states, against the pinned Mathlib, the headlines of the README that carry a Lean
+name, each with every conclusion the README attaches to it, together with the definitions their
+statements need. The headline theorems are Gosper's theorem
+(`IsGosperForm.isGosperSummable_iff`, with the decision theorem
+`IsGosperForm.isGosperSummable_iff_exists_natDegree_le`), Sister Celine's and Zeilberger's theorems
+(`ProperHypergeometricTerm.exists_annihilator`,
+`ProperHypergeometricTerm.exists_telescoper`) with the specialization theorem
+`HasShiftQuotients.exists_telescoping`, and the Wilf–Zeilberger certification theorem
+(`IsWZPair.hasSum_symmetricIcc_eq`, `IsWZPair.tsum_eq`, `tendsto_sum_range_sub_of_wz`) with the
+companion identity `IsWZPair.tendsto_sum_Ico_companion`. The targets are stated with `sorry`.
+Five API lemmas are proved: `RatFunc₂.polyShift_injective`, which makes `RatFunc₂.shift` well
+defined, and four that hold by unfolding a definition, `gosperOp_apply`,
+`isHypergeometricTerm_pow`, `isHypergeometricTerm_factorial` and
+`isHypergeometricTerm_ascPochhammer_eval`. The README's other targets are of the same standing,
+stated there in prose with their locators or proof routes, and are not stated here: the
+defining iffs and evaluation lemmas of the definitions, the closure of
 hypergeometric terms under scalars and quotients (one step from `mul` and `inv`), the invariance
 under eventual equality (one step from `isHypergeometricTerm_iff_eventually`), the resultant
 form of shift-coprimality (one step from Mathlib's `Polynomial.resultant_eq_zero_iff`), the sum
 formula `∑_{k<n} t k = z n - z 0` (Mathlib's `Finset.sum_range_sub`), the WZ pair produced by a
-rational certificate (the case `J = 1` of `HasShiftQuotients.exists_telescoping`), and the
-finitely supported case of the WZ certification (a case of `IsWZPair.tsum_eq`).
+rational certificate (the case `J = 1` of `HasShiftQuotients.exists_telescoping`), the
+finitely supported case of the WZ certification (a case of `IsWZPair.tsum_eq`), the terms
+`∏ (aᵢ)ₖ / ∏ (bⱼ)ₖ · zᵏ / k!` (products and quotients of the standard terms), every shift being
+an automorphism (from `RatFunc₂.shift_shift`), the compatibility of `ρ(1, 0)`, `ρ(0, 1)` (from
+`shiftRatio_add`), `ρ(j, 0)` as a product of shifts of `ρ(1, 0)` (induction on
+`shiftRatio_add`), WZ pairs forming an additive group (the WZ equation is linear), and the
+form `z = y t` at large `k` of a hypergeometric antidifference (division by `v` in
+`IsHypergeometricTerm.exists_eval_mul_eq_eval_mul`).
 
 Conventions of the README are used throughout. Sequences are functions `ℕ → K` over a field
 `K`; a polynomial `p : K[X]` is evaluated at `k : ℕ` as `p.eval (k : K)`. The forward difference
 is Mathlib's `fwdDiff 1`. The predicates `IsHypergeometricTerm`, `IsGosperSummable`,
 `HasShiftQuotients` and `IsHypergeometricTerm₂` carry `[CharZero K]`: in characteristic `ℓ > 0`
 the nonzero polynomial `X ^ ℓ - X` vanishes at every natural number and would make them hold for
-every sequence. Bivariate polynomials are `MvPolynomial (Fin 2) K` with `n = X 0` and
-`k = X 1`, evaluated at `(n, k) : ℕ × ℤ` through `![(n : K), (k : K)]`; rational functions of
-`n, k` are the fraction field `RatFunc₂ K`. Bivariate functions are `ℕ → ℤ → K`. Lean's
-`x / 0 = 0` and `0⁻¹ = 0` are the only junk values used, and every statement that divides
-carries the hypothesis that the divisor is nonzero where the value matters. Definitions carry no
-`sorry`. The prototypes live in the namespace `COMB`.
+every sequence; for the bivariate predicates the relatively prime pair `n ^ ℓ - n`, `k ^ ℓ - k`,
+which vanishes at every point of `ℕ × ℤ`, does the same. Bivariate polynomials are
+`MvPolynomial (Fin 2) K` with `n = X 0` and `k = X 1`, evaluated at `(n, k) : ℕ × ℤ` through
+`![(n : K), (k : K)]`; rational functions of `n, k` are the fraction field `RatFunc₂ K`. Bivariate
+functions are `ℕ → ℤ → K`. Lean's `x / 0 = 0` and `0⁻¹ = 0` are the only junk values used, and every
+statement that divides carries the hypothesis that the divisor is nonzero where the value matters.
+Definitions carry no `sorry`. The prototypes live in the namespace
+`TauCetiRoadmap.HypergeometricTermsAndCreativeTelescoping`.
 -/
-
-@[expose] public section
 
 noncomputable section
 
 open Filter Finset Polynomial
 open scoped Topology
 
-namespace COMB
+namespace TauCetiRoadmap.HypergeometricTermsAndCreativeTelescoping
 
 /-! ## Layer 1: hypergeometric terms -/
 
@@ -113,24 +112,24 @@ theorem IsHypergeometricTerm.isHypergeometricTerm_add_iff [CharZero K] {s t : �
       ∃ P Q : K[X], P ≠ 0 ∧ Q ≠ 0 ∧ ∀ k : ℕ, P.eval (k : K) * s k = Q.eval (k : K) * t k := by
   sorry
 
-/-- 1.3: geometric sequences. -/
-theorem isHypergeometricTerm_pow [CharZero K] (z : K) : IsHypergeometricTerm fun k ↦ z ^ k := by
-  sorry
+/-- 1.3: geometric sequences, with `(p, q) = (1, z)` (proved API). -/
+theorem isHypergeometricTerm_pow [CharZero K] (z : K) : IsHypergeometricTerm fun k ↦ z ^ k :=
+  ⟨1, C z, one_ne_zero, fun k ↦ by simp [pow_succ, mul_comm]⟩
 
 /-- 1.3: values of a polynomial. -/
 theorem isHypergeometricTerm_eval [CharZero K] (P : K[X]) :
     IsHypergeometricTerm fun k ↦ P.eval (k : K) := by
   sorry
 
-/-- 1.3: factorials. -/
+/-- 1.3: factorials, with `(p, q) = (1, X + 1)` (proved API). -/
 theorem isHypergeometricTerm_factorial [CharZero K] :
-    IsHypergeometricTerm fun k ↦ (k.factorial : K) := by
-  sorry
+    IsHypergeometricTerm fun k ↦ (k.factorial : K) :=
+  ⟨1, X + 1, one_ne_zero, fun k ↦ by simp [Nat.factorial_succ]⟩
 
-/-- 1.3: rising factorials `(a)ₖ`. -/
+/-- 1.3: rising factorials `(a)ₖ`, with `(p, q) = (1, X + a)` (proved API). -/
 theorem isHypergeometricTerm_ascPochhammer_eval [CharZero K] (a : K) :
-    IsHypergeometricTerm fun k ↦ (ascPochhammer K k).eval a := by
-  sorry
+    IsHypergeometricTerm fun k ↦ (ascPochhammer K k).eval a :=
+  ⟨1, X + C a, one_ne_zero, fun k ↦ by simp [ascPochhammer_succ_eval, mul_comm, add_comm]⟩
 
 /-- 1.3: binomial coefficients `C(n, k)` as functions of `k`. -/
 theorem isHypergeometricTerm_choose [CharZero K] (n : ℕ) :
@@ -170,10 +169,9 @@ variable {K : Type*} [Field K]
 
 namespace Polynomial
 
-/-- 2.1: the coefficient below the leading one of a shifted polynomial. -/
-theorem coeff_comp_X_add_C_natDegree_sub_one (f : K[X]) (r : K) :
-    (f.comp (X + C r)).coeff (f.natDegree - 1) =
-      f.coeff (f.natDegree - 1) + f.natDegree * r * f.leadingCoeff := by
+/-- 2.1: the coefficient below the leading one (`nextCoeff`) of a shifted polynomial. -/
+theorem nextCoeff_comp_X_add_C (f : K[X]) (r : K) :
+    (f.comp (X + C r)).nextCoeff = f.nextCoeff + f.natDegree * r * f.leadingCoeff := by
   sorry
 
 /-- 2.1: in characteristic zero, two nonzero polynomials have a common factor after only
@@ -259,10 +257,10 @@ theorem IsHypergeometricTerm.exists_eval_mul_eq_eval_mul [CharZero K] {z t : ℕ
 def gosperOp (a b : K[X]) : K[X] →ₗ[K] K[X] :=
   LinearMap.mulLeft K a ∘ₗ taylor 1 - LinearMap.mulLeft K (b.comp (X - 1))
 
-/-- 3.3: the defining equation of `gosperOp`. -/
+/-- 3.3: the defining equation of `gosperOp` (proved API). -/
 theorem gosperOp_apply (a b x : K[X]) :
     gosperOp a b x = a * x.comp (X + 1) - b.comp (X - 1) * x := by
-  sorry
+  simp [gosperOp, taylor_apply]
 
 /-- 3.3: rational solutions of Gosper's equation are polynomials
 (Petkovšek–Wilf–Zeilberger, Theorem 5.2.1, p. 78). -/
@@ -309,19 +307,17 @@ theorem natDegree_cases_of_gosperOp_eq {a b c x : K[X]} (hx₀ : x ≠ 0)
     (hdeg : a.natDegree = b.natDegree) (hlc : a.leadingCoeff = b.leadingCoeff)
     (hx : gosperOp a b x = c) :
     (x.natDegree + a.natDegree = c.natDegree + 1 ∧ c ≠ 0) ∨
-      (x.natDegree : K) * a.leadingCoeff =
-        (b.comp (X - 1)).coeff (a.natDegree - 1) - a.coeff (a.natDegree - 1) := by
+      (x.natDegree : K) * a.leadingCoeff = (b.comp (X - 1)).nextCoeff - a.nextCoeff := by
   sorry
 
 open Classical in
 /-- 3.5: the degree bound `max (deg c + 1) d₀`, where `d₀` is the natural number with
-`d₀ · lc a = B - A` when there is one and `0` otherwise
-(a coarsening of the candidate degrees of Gosper's algorithm, Step 3.1,
+`d₀ · lc a = B - A`, with `A = nextCoeff a` and `B = nextCoeff (b(X - 1))`, when there is one
+and `0` otherwise (a coarsening of the candidate degrees of Gosper's algorithm, Step 3.1,
 Petkovšek–Wilf–Zeilberger, p. 88). -/
 def gosperDegreeBound (a b c : K[X]) : ℕ :=
   max (c.natDegree + 1)
-    (if h : ∃ d : ℕ, (d : K) * a.leadingCoeff =
-        (b.comp (X - 1)).coeff (a.natDegree - 1) - a.coeff (a.natDegree - 1)
+    (if h : ∃ d : ℕ, (d : K) * a.leadingCoeff = (b.comp (X - 1)).nextCoeff - a.nextCoeff
       then Nat.find h else 0)
 
 /-- 3.5: every polynomial solution of Gosper's equation has degree at most the bound. -/
@@ -414,10 +410,12 @@ abbrev evalNK (n : ℕ) (k : ℤ) (P : MvPolynomial (Fin 2) K) : K :=
   MvPolynomial.eval ![(n : K), (k : K)] P
 
 /-- 4.2: `F(n + 1, k) = u(n, k) F(n, k)` and `F(n, k + 1) = v(n, k) F(n, k)` with the
-denominators of chosen representations `u = P₁ / Q₁`, `v = P₂ / Q₂` cleared, at every
-`(n, k) : ℕ × ℤ` (Kauers–Paule, p. 93). -/
+denominators of reduced representations `u = P₁ / Q₁`, `v = P₂ / Q₂` cleared, at every
+`(n, k) : ℕ × ℤ` (adapted from Kauers–Paule, p. 93: cleared, reduced, and with `k ∈ ℤ`).
+In characteristic `0`, reducedness (`IsRelPrime`) makes the relations constrain `F` at every
+point but the finitely many common zeros of `P₁, Q₁` and of `P₂, Q₂`. -/
 def HasShiftQuotients [CharZero K] (F : ℕ → ℤ → K) (u v : RatFunc₂ K) : Prop :=
-  ∃ P₁ Q₁ P₂ Q₂ : MvPolynomial (Fin 2) K, Q₁ ≠ 0 ∧ Q₂ ≠ 0 ∧
+  ∃ P₁ Q₁ P₂ Q₂ : MvPolynomial (Fin 2) K, Q₁ ≠ 0 ∧ Q₂ ≠ 0 ∧ IsRelPrime P₁ Q₁ ∧ IsRelPrime P₂ Q₂ ∧
     algebraMap _ (RatFunc₂ K) P₁ / algebraMap _ _ Q₁ = u ∧
     algebraMap _ (RatFunc₂ K) P₂ / algebraMap _ _ Q₂ = v ∧
     ∀ (n : ℕ) (k : ℤ), evalNK n k Q₁ * F (n + 1) k = evalNK n k P₁ * F n k ∧
@@ -515,7 +513,7 @@ namespace ProperHypergeometricTerm
 /-- 5.1: Sister Celine's theorem: a nonzero `k`-free operator annihilates a proper
 hypergeometric term, with `I = 2α + 1` shifts in `k` and `J = deg_k P + 2β(2α + 1)` shifts in
 `n` (Petkovšek–Wilf–Zeilberger, Theorem 4.4.1, p. 65). -/
-theorem exists_annihilator [CharZero K] (F : ProperHypergeometricTerm K) (hF : F.poly ≠ 0) :
+theorem exists_annihilator [CharZero K] (F : ProperHypergeometricTerm K) :
     ∃ c : ℕ → ℕ → K[X],
       (∃ i ≤ 2 * F.nWeight + 1, ∃ j ≤ F.poly.degreeOf 1 + 2 * F.kWeight * (2 * F.nWeight + 1),
         c i j ≠ 0) ∧
@@ -527,7 +525,7 @@ theorem exists_annihilator [CharZero K] (F : ProperHypergeometricTerm K) (hF : F
 /-- 5.2: a nonzero annihilating operator yields a telescoper
 (Petkovšek–Wilf–Zeilberger, proof of Theorem 6.2.1, pp. 107–108). -/
 theorem exists_telescoper_of_annihilator [CharZero K] (F : ProperHypergeometricTerm K)
-    (hF : F.poly ≠ 0) (I J : ℕ) (c : ℕ → ℕ → K[X]) (hc : ∃ i ≤ I, ∃ j ≤ J, c i j ≠ 0)
+    (I J : ℕ) (c : ℕ → ℕ → K[X]) (hc : ∃ i ≤ I, ∃ j ≤ J, c i j ≠ 0)
     (hL : ∑ i ∈ range (I + 1), ∑ j ∈ range (J + 1),
       RatFunc₂.polyN (c i j) * F.shiftRatio j i = 0) :
     ∃ (J' : ℕ) (a : Fin (J' + 1) → K[X]), (∃ j, a j ≠ 0) ∧ ∃ R : RatFunc₂ K,
@@ -615,13 +613,12 @@ theorem IsWZPair.tendsto_sum_Ico_companion {F G : ℕ → ℤ → E} (h : IsWZPa
     Tendsto (fun L : ℕ ↦ ∑ j ∈ Ico (-(L : ℤ)) k, (f j - F 0 j)) atTop (𝓝 (g k)) := by
   sorry
 
-end Layer6
-
-/-! ## Supplier names used in the README -/
+-- The Mathlib names that the README gives in code font.
 
 #check @Polynomial.eq_zero_of_infinite_isRoot
 #check @Polynomial.resultant_eq_zero_iff
 #check @Polynomial.isCoprime_iff_aeval_ne_zero
+#check @Polynomial.nextCoeff
 #check @Polynomial.natDegree_comp
 #check @Polynomial.leadingCoeff_comp
 #check @Polynomial.taylor_apply
@@ -633,6 +630,7 @@ end Layer6
 #check @Finset.sum_Ico_eq_sub
 #check @IsFractionRing.liftAlgHom
 #check @IsFractionRing.div_surjective
+#check @IsRelPrime
 #check @MvPolynomial.degreeOf
 #check @LinearMap.pi
 #check @Function.HasFiniteSupport
@@ -641,6 +639,7 @@ end Layer6
 #check @SummationFilter.symmetricIcc
 #check @SummationFilter.hasSum_symmetricIcc_iff
 #check @tendsto_nhds_unique
-#check @TauCeti.sum_neg_one_pow_mul_choose_ascPochhammer
 
-end COMB
+end Layer6
+
+end TauCetiRoadmap.HypergeometricTermsAndCreativeTelescoping

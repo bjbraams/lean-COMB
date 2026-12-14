@@ -1,10 +1,9 @@
 # EulerAndNorlundPolynomials: working notes
 
 Draft of the EulerAndNorlundPolynomials roadmap of `ROADMAP_PLANS.md` §2. Not submitted. Not part
-of the roadmap. `Suggested.lean` compiles against the pinned Mathlib (fc4f59e5) and Tau Ceti
-(d91980bd) with `declaration uses 'sorry'` warnings only (56 of them, no other diagnostics):
-`lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false
-Roadmaps/EulerAndNorlundPolynomials/Suggested.lean`.
+of the roadmap. `Suggested.lean` compiles at the submission pins, Mathlib 1b1ccf4 and Tau Ceti 2fd255d, with
+56 `sorry` warnings only (`scratch_comb/compile.sh`; see "Retarget" below). The pre-retarget
+sections of these notes refer to the earlier pins fc4f59e5 / d91980bd.
 
 Size: 7 layers, 21 subsections, 68 bold headlines (53 with a Lean name), 6 owned definitions
 (`Polynomial.euler`, `eulerPowerSeries`, `higherOrderBernoulli`, `norlundPolynomial`,
@@ -149,3 +148,24 @@ Review: `rm/review-EulerAndNorlundPolynomials.md` (18 findings). Each was verifi
   symbolic `a`, and the negative control `G^{−1} ≠ G(−t)` (quadratic `1/4` vs `0`); recomputed in
   `checks2.py`.
 - F18 accepted: "open" dropped everywhere in the README.
+
+## Retarget to the submission pins (2026-12-06)
+
+- Removed: `TauCeti.NumberTheory.BernoulliPolynomials` / `.ZetaValues` imports (absent at 2fd255d)
+  and the names `TauCeti.bernoulli_eval_inv_two`, `TauCeti.bernoulliFun_ratCast`,
+  `TauCeti.mk_aeval_bernoulli_eq_bernoulliPowerSeries_mul_rescale_exp`,
+  `ZMod.hasSum_mul_zpow_neg_bernoulli` (all post-pin; listed in body.md).
+- Own instead: proved API lemmas `bernoulliFun_ratCast`, `bernoulli_eval_inv_two` (3.2) from
+  Mathlib's `bernoulliFun_eval_half`; 5.2 order 1 routed through Mathlib's
+  `Polynomial.bernoulli_generating_function`; the 4.2 ZMod alternative route dropped.
+- `DirichletCharacter.gaussSum_mul_tsum_inv_pow_eq_generalizedBernoulli` is at the pin
+  (`DirichletCharacter/LValues.lean`); overlay built, imported, `#check`ed, Scope boundary only.
+- New supplier StirlingLahAndBellNumbers (#4336) §1.2 (5.3, 7.3) and §1.3 (7.1): these own the
+  factorial-power coefficients and the polynomial Newton expansion that the routes used.
+- ExponentialFormulaAndLabelledStructures §2.2 is now the single route of 5.3 negative orders;
+  the 7.1 alternative and the Mathlib-only alternative of 5.3 were dropped.
+- Copies made textually verbatim (SOPG with `ℝ[X]`/`R[X]`, FLI `powOf` with `A⟦X⟧`).
+- Locator fix: DLMF Table 24.15.1 is on p. 596; Roman p. 99 negative-order formula carries the
+  index shift `n + k ↦ n`. All DLMF, Roman and Comtet locators re-read (work dir dlmf.txt,
+  roman.txt, comtet.txt).
+- Check scripts rerun: checks.py, checks2.py ALL OK.

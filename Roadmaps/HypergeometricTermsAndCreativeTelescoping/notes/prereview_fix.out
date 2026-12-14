@@ -1,0 +1,14 @@
+coeff X^2 of f(X+3): 11 formula 11
+constant f = 7, r = 3: coeff 0 of f(X+3): 7
+PWZ form (1, X, (X+1)(X+2)): (True, [])
+non-form (X+3, X(X+1), 1): (True, [2, 3])
+non-form without c != 0, (1, 1, 0): identity True
+Case 1: a=X^2, b=X, x=X+1 -> c = X**3 + X**2 + 1
+Case 2: a=X+1, b=X+3, x=X^2 -> c = X**2 + 3*X + 1
+Case 2: a=X+1, b=X+3, x=X -> c = 1
+Ex 5.4.1: a=X, b=X+2, x=C X - 1 -> c = 1
+Ex 5.4.1 kernel: x = X -> 0
+polyShift 1 0 (n k) = k*n + k ; polyShift 0 0 (n k) = k*n
+polyShift 1 0 n = n + 1 ; polyShift 2 (-1) (n^2 + k) = k + n**2 + 4*n + 3
+fr(l,-1) = 1/l ; fr(l,2) = (l + 1)*(l + 2)
+fr(l,3) == fr(l,-2) fr(l-2,5): True

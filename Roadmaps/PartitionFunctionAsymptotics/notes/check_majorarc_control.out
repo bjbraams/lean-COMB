@@ -1,0 +1,3 @@
+n=100: right 1.6950463, wrong exponent 0.16950463, sqrt(pi)/sqrt(n) 0.17724539, arc 2t_n 1.6949896
+n=1000: right 1.7477194, wrong exponent 0.055267739, sqrt(pi)/sqrt(n) 0.056049912, arc 2t_n 1.7477194
+n=10000: right 1.7646081, wrong exponent 0.017646081, sqrt(pi)/sqrt(n) 0.017724539, arc 2t_n 1.7646081

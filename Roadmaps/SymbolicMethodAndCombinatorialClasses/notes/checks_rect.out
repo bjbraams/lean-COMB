@@ -1,0 +1,4 @@
+card rect d m = d*m for d, m <= 4: True
+rect 0 3 empty: True ; rect 3 0 empty: True
+row lengths rect 2 3: [3, 3] ; rect 3 2: [2, 2, 2]
+negative control, closed bounds i <= 2, j <= 3: 12 cells vs 6

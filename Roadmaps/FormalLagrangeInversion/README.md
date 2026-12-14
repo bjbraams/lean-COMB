@@ -32,6 +32,22 @@ every exponent `r` of a `ℚ`-algebra that is a binomial ring; the tree function
 `n [Xⁿ] Tᵏ = k nⁿ⁻ᵏ/(n − k)!` for `k ≤ n`; and the count `n · #forests = k nⁿ⁻ᵏ` of the forests
 on `n` labelled vertices rooted at a given set of `k` vertices.
 
+The roadmap rests on Mathlib's power series, substitution, compositional inverse, exponential and
+binomial series, on Tau Ceti's formal logarithm, and on the Laurent substitution and residue
+calculus of [FormalLaurentPuiseux], which give the residue form of the formula over a field. It
+takes plane trees, their Łukasiewicz codes and the count of forests by type from
+[BienaymeGaltonWatsonTrees], for the tree expansions and the weighted cycle lemma, and rooted
+forests with their determinant formula from [LaplacianSpectraAndSpanningTrees], for the forest
+count. Its solution operator, power formula, tree function and formal powers are used by the
+roadmaps BellPolynomialsAndRiordanArrays, FiniteOperatorCalculus and EulerAndNorlundPolynomials
+(see *Downstream consumers*).
+
+Layer 1 builds powers and roots; Layer 2 formal differential equations; Layer 3 the Jacobian at
+the origin and the inverse and implicit function theorems; Layer 4 the solution operator and
+Lagrange inversion in its first, second, Laurent and residue forms; Layer 5 Raney's cycle lemma
+and the plane-tree expansions; Layer 6 the multivariate solution and Good's formula; and Layer 7
+the Fuss–Catalan series, the tree function and the count of rooted forests.
+
 ## Conventions
 
 - **Series.** `R⟦X⟧`, `MvPowerSeries σ R` and `R⸨X⸩` are Mathlib's power series, multivariate
@@ -46,10 +62,9 @@ on `n` labelled vertices rooted at a given set of `k` vertices.
 - **Logarithm.** `logOf f = log(1 + X)` evaluated at `f − 1` is Mathlib's `PowerSeries.logOf`;
   Tau Ceti proves that it is an injective homomorphism from series with constant coefficient `1`
   to series with constant coefficient `0`, with inverse `g ↦ exp(g)`.
-- **Junk values.** `powOf f a` is defined for every `f`; for `f(0) ≠ 1` its value is unspecified
-  (it is `1` when `f(0) − 1` is not nilpotent, since `logOf f` is then Mathlib's junk value `0`),
-  and no theorem uses that case.
-  `integral a` has coefficient `[Xⁿ⁻¹] a / n`, with `0⁻¹ = 0` at `n = 0`. Laurent substitution
+- **Junk values.** `powOf f a` is defined for every `f`; for `f(0) ≠ 1` its value is unspecified,
+  and no theorem uses that case except `powOf_zero`, which holds for every `f`.
+  `∫ a` has coefficient `[Xⁿ⁻¹] a / n`, with `0⁻¹ = 0` at `n = 0`. Laurent substitution
   `substOfIsUnit` takes a proof that `f` is a unit of `R⸨X⸩` and is meant for `f(0) = 0`.
   `Ring.inverse` in `lagrangeGoodMatrix` is `0` on non-units, and Good's formula assumes unit
   constant coefficients. `fussCatalan s n` is a natural-number quotient, exact by 7.1.
@@ -58,6 +73,14 @@ on `n` labelled vertices rooted at a given set of `k` vertices.
   of [BienaymeGaltonWatsonTrees] 1.1 and 2.1, and `rootedForests` that of
   [LaplacianSpectraAndSpanningTrees] 2.1; `Suggested.lean` carries verbatim copies, so the
   theorems of those roadmaps apply here as stated.
+- **Proved API.** Thirteen statements of `Suggested.lean` are short compositions of supplier
+  lemmas and are proved there; they are API of the owned definitions and sanity checks of them,
+  not targets: `constantCoeff_powOf`, `logOf_powOf`, `powOf_zero`, `powOf_one` (1.1);
+  `jacobianAtZero_X` (3.1); `constantCoeff_lagrangeSolution`, `coeff_one_lagrangeSolution`,
+  `lagrangeSolution_C` (4.1); `substInvOfIsUnit_ne_zero` (4.2);
+  `LaurentSeries.isUnit_coe_of_isUnit_coeff_one`, `isUnit_coe_lagrangeSolution` (4.5);
+  `isUnit_coe_substInvOfIsUnit` (4.6); and `MvPowerSeries.constantCoeff_lagrangeSolution` (6.1).
+  The other Lean-named statements are the targets.
 
 ## Layer 1: powers and roots
 
@@ -69,7 +92,8 @@ on `n` labelled vertices rooted at a given set of `k` vertices.
 `PowerSeries.logOf_inj`, `PowerSeries.subst_exp_logOf`, `PowerSeries.logOf_subst_exp`).
 
 **Definition** (`powOf`): `powOf f a = exp(a • logOf f)` for `f : A⟦X⟧` and `a : A` (Sambale,
-Definition 3.14, p. 16, for `f = 1 + α`; Goulden–Jackson, 1.1.6, pp. 5–6).
+Definition 3.14, p. 16, for `f = 1 + α`; Goulden–Jackson, 1.1.6, pp. 4–6, where `(1 + x)^y` is
+defined as the binomial series).
 
 - **Normalization** (`constantCoeff_powOf`, `logOf_powOf`, `eq_powOf_iff`): for `f(0) = 1`,
   `powOf f a` has constant coefficient `1` and logarithm `a • logOf f`, and it is the only series
@@ -77,8 +101,10 @@ Definition 3.14, p. 16, for `f = 1 + α`; Goulden–Jackson, 1.1.6, pp. 5–6).
 - **Exponent laws** (`powOf_zero`, `powOf_one`, `powOf_natCast`, `powOf_add`,
   `powOf_neg_mul_powOf`, `powOf_mul`): for `f(0) = 1`, `f⁰ = 1`, `f¹ = f`, `f^(n : A)` is the
   monoid power `fⁿ`, `f^(a + b) = f^a f^b`, `f^(−a)` is the inverse of `f^a`, and
-  `f^(ab) = (f^a)^b` (Sambale, Definition 3.14, p. 16; Goulden–Jackson, 1.1.6, pp. 5–6).
-  `powOf_zero` holds for every `f`.
+  `f^(ab) = (f^a)^b` (Sambale, Definition 3.14, p. 16; Goulden–Jackson, 1.1.6, pp. 4–6).
+  `powOf_zero` holds for every `f`. `constantCoeff_powOf`, `logOf_powOf`, `powOf_one` and
+  `powOf_zero` are each one supplier lemma (see the route) and are proved in `Suggested.lean`;
+  they are named as API of the owned `powOf`, used by later statements.
 - **Products, derivatives and substitution** (`mul_powOf`, `derivative_powOf`, `subst_powOf`):
   for `f(0) = g(0) = 1`, `(fg)^a = f^a g^a`; `f D(f^a) = a f^a Df`; and if `g(0) = 0`,
   `(f^a)(g) = (f(g))^a`.
@@ -96,8 +122,8 @@ substitution commutes with `exp`, `log` and scalar multiplication by
 `PowerSeries.subst_comp_subst_apply`.
 
 **Checks.**
-- `(1 + X)^(1/2)` over `ℚ` has coefficients `1, 1/2, −1/8, 1/16, −5/128, 7/256`, and its square is
-  `1 + X`.
+- `(1 + X)^(1/2)` over `ℚ` has coefficients `1, 1/2, −1/8, 1/16, −5/128, 7/256`.
+- The square of `(1 + X)^(1/2)` is `1 + X`.
 - `powOf (1 + X) (−1)` has coefficients `1, −1, 1, −1, …`, the inverse of `1 + X`.
 - `powOf f 0 = 1` for every `f`, including `f(0) ≠ 1`.
 - Negative control: `−(1 + X)^(1/2)` also squares to `1 + X`, with constant coefficient `−1`; the
@@ -132,7 +158,8 @@ quotient; `powOf_eq_subst_binomialSeries` follows by `subst_powOf` with `g = f �
 *Needs:* 1.1; Tau Ceti `PowerSeries.logOf_mul`, `PowerSeries.logOf_inj`.
 
 - **Unique roots** (`existsUnique_pow_eq`): for `f(0) = 1` and `m ≥ 1` there is exactly one `g`
-  with `g(0) = 1` and `gᵐ = f` (Sambale, Definition 3.14, p. 16; Goulden–Jackson, 1.1.9, p. 9).
+  with `g(0) = 1` and `gᵐ = f` (Sambale, Definition 3.14, p. 16; Goulden–Jackson, 1.1.9, p. 9,
+  over a ring without zero divisors; over every `ℚ`-algebra by the route below).
 
 Corollary in prose: the root is `powOf f (1/m)`, one step from `powOf_mul`, `powOf_natCast` and
 `powOf_one`.
@@ -156,42 +183,43 @@ Mathlib's exponential, logarithm, substitution and binomial series; Tau Ceti's l
 
 ### 2.1 The antiderivative
 
-*Needs:* Mathlib `PowerSeries.derivative`, `PowerSeries.derivative.ext`.
+*Needs:* Mathlib `PowerSeries.derivative`, `PowerSeries.derivative.ext`; Tau Ceti
+`MvPowerSeries.primitive`, `MvPowerSeries.pderiv_primitive`, `MvPowerSeries.coeff_primitive_pderiv`,
+`MvPowerSeries.eq_primitive_iff`.
 
-**Definition** (`integral`): the antiderivative with constant coefficient `0`,
-`[Xⁿ] integral a = [Xⁿ⁻¹] a / n` for `n ≥ 1`.
+The antiderivative `∫ a` of `a ∈ A⟦X⟧` is Tau Ceti's termwise primitive `MvPowerSeries.primitive`
+in the one variable of `A⟦X⟧ = MvPowerSeries Unit A`, just as Mathlib's `PowerSeries.derivative`
+is `MvPowerSeries.pderiv` in that variable: `[Xⁿ] ∫ a = [Xⁿ⁻¹] a / n` for `n ≥ 1`, and
+`[X⁰] ∫ a = 0`.
 
-- **API** (`constantCoeff_integral`, `derivative_integral`, `integral_derivative`):
-  `integral a` has constant coefficient `0`, `D (integral a) = a`, and
-  `integral (D f) = f − f(0)`.
-
-Corollary in prose: `Df = 0` if and only if `f` is constant, one step from
-`PowerSeries.derivative.ext`.
-
-*Proof route.* Coefficientwise: `[Xⁿ] D(integral a) = (n + 1) [Xⁿ] a/(n + 1)`.
-`integral_derivative` follows by `PowerSeries.derivative.ext`.
+Targets in prose, the one-variable forms of Tau Ceti's lemmas, each one step from the lemma
+named: `D(∫ a) = a` (`MvPowerSeries.pderiv_primitive`); `∫ (D f) = f − f(0)`
+(`MvPowerSeries.coeff_primitive_pderiv`); `g = ∫ a` if and only if `Dg = a` and `g(0) = 0`
+(`MvPowerSeries.eq_primitive_iff`); and `Df = 0` if and only if `f` is constant
+(`PowerSeries.derivative.ext`).
 
 **Checks.**
-- `integral (1 + X + X² + ⋯) = X + X²/2 + X³/3 + ⋯ = −log(1 − X)`.
-- `integral 1 = X`.
-- Negative control: `integral (D (1 + X)) = X`, not `1 + X`.
+- `∫ (1 + X + X² + ⋯) = X + X²/2 + X³/3 + ⋯ = −log(1 − X)`.
+- `∫ 1 = X`.
+- Negative control: `∫ (D (1 + X)) = X`, not `1 + X`.
 
 ### 2.2 The linear equation
 
 *Needs:* 1.1, 2.1; Mathlib `PowerSeries.derivative_subst`, `PowerSeries.derivative_exp`.
 
 - **Linear equation** (`derivative_eq_mul_iff`): `Dy = a y` and `y(0) = c` if and only if
-  `y = c exp(integral a)` (Goulden–Jackson, 1.1.5, p. 4; Stanley EC1, Example 1.1.11, p. 9).
+  `y = c exp(∫ a)` (Stanley EC1, Example 1.1.11, p. 9, for `c = 1`; Goulden–Jackson,
+  1.1.5(3), p. 4, for the uniqueness from derivative and constant coefficient).
 
-*Proof route.* `c exp(integral a)` solves the equation by the chain rule
+*Proof route.* `c exp(∫ a)` solves the equation by the chain rule
 (`PowerSeries.derivative_subst`, `PowerSeries.derivative_exp`). For any solution `z`,
-`z exp(−integral a)` has derivative `0` and constant coefficient `c`, and `exp(g) exp(−g) = 1` by
+`z exp(−∫ a)` has derivative `0` and constant coefficient `c`, and `exp(g) exp(−g) = 1` by
 the exponential law of 1.1.
 
 **Checks.**
 - `a = 2`, `c = 3`: `y = 3 e^(2X)`, coefficients `3, 6, 6, 4, 2`.
 - `a = 1/(1 − X)`, `c = 1`: `y = 1/(1 − X)`.
-- Negative control: `c = 0` gives `y = 0` for every `a`; the solution is not `exp(integral a)`.
+- Negative control: `c = 0` gives `y = 0` for every `a`; the solution is not `exp(∫ a)`.
 
 ### 2.3 Nonlinear equations
 
@@ -212,15 +240,17 @@ For polynomial `F` the same induction works at any initial value, since `F(y)` i
 products and `[Xⁿ] yʲ` depends only on `[X⁰] y, …, [Xⁿ] y` for every `y`.
 
 **Checks.**
-- Riccati (Goulden–Jackson, 1.1.8, p. 8): `Dy = 1 + y²`, `y(0) = 0` gives
+- Riccati: `Dy = 1 + y²`, `y(0) = 0` gives
   `tan X = X + X³/3 + 2X⁵/15 + 17X⁷/315 + 62X⁹/2835`.
-- `Dy = y²`, `y(0) = 1` gives `1/(1 − X)`; at `y(0) = 0` it gives `0`.
+- `Dy = y²`, `y(0) = 1` gives `1/(1 − X)`.
+- `Dy = y²`, `y(0) = 0` gives `0`.
 - Negative control: the series form needs `y(0) = 0`: for `F = ∑ yʲ` and `y(0) = 1` the
   constant coefficient of `F(X, y)` would be `∑ 1`, which does not converge.
 
 ### Dependencies
 
-Layer 1 (2.2); Mathlib's derivative, substitution and polynomial evaluation.
+Layer 1 (2.2); Mathlib's derivative, substitution and polynomial evaluation; Tau Ceti's termwise
+primitive.
 
 ## Layer 3: several variables
 
@@ -275,13 +305,14 @@ inverses `h, h′` satisfy `h = h(g(h′)) = h′`.
 
 *Proof route.* With `u = ∂_y a(0, 0)`, write `a = u y + b x + N(x, y)` with `N` of order `≥ 2`.
 The equation is `f = −u⁻¹(b X + N(X, f))`, whose degree-`d` part depends only on the parts of `f`
-of degree `< d`; define `f` by this recursion, and uniqueness is the same induction. Tau Ceti's
-`Polynomial.Monic.existsUnique_isRoot_constantCoeff_eq` gives only the monic polynomial case.
+of degree `< d`; define `f` by this recursion, and uniqueness is the same induction. The
+simple-root form of Hensel's lemma over `K⟦X⟧`, for monic polynomials in `y`, is
+[FormalLaurentPuiseux] 5.2.
 
 **Checks.**
 - `a = y − x − y²`: `f = x + x² + 2x³ + 5x⁴ + 14x⁵ + ⋯`, Catalan numbers `C_{n−1}`.
 - Negative control: `a = y² − x` has `∂_y a(0, 0) = 0`, and no `f` with `f(0) = 0` has `f² = X`,
-  since `f²` has even order.
+  since `f²` has order at least `2`, so that `[X¹] f² = 0`.
 - `a = y − c x` gives `f = c X` for every `c`.
 
 ### Dependencies
@@ -301,7 +332,9 @@ None inside the roadmap except 3.1; Mathlib's multivariate substitution.
 - **Existence and uniqueness** (`constantCoeff_lagrangeSolution`, `lagrangeSolution_eq`,
   `eq_lagrangeSolution`): for every `φ`, `f = lagrangeSolution φ` has `f(0) = 0` and
   `f = X φ(f)`, and every `g` with `g(0) = 0` and `g = X φ(g)` equals `f` (Goulden–Jackson,
-  Theorem 1.2.4, p. 17; Gessel, Theorem 2.1.1, p. 214).
+  Theorem 1.2.4, p. 17, for `φ(0)` invertible over a `ℚ`-algebra; Gessel, Theorem 2.1.1,
+  p. 214, over an integral domain containing `ℚ`; for every `φ` over a commutative ring by the
+  route below).
 - **Basic API** (`coeff_one_lagrangeSolution`, `lagrangeSolution_C`, `map_lagrangeSolution`):
   `[X¹] f = φ(0)`; a constant `φ = c` gives `f = c X`; and the solution commutes with every ring
   homomorphism of coefficients.
@@ -330,7 +363,7 @@ iteration. Reversion: `f ψ(f) = X φ(f) ψ(f) = X`, so `(X ψ)(f) = X`, and
 `TauCeti.LaurentSeries.substAlgHom`, `TauCeti.LaurentSeries.substAlgHom_comp_substAlgHom_apply`,
 `TauCeti.LaurentSeries.substAlgHom_X`,
 `TauCeti.LaurentSeries.coeff_neg_one_substAlgHom_mul_derivative`,
-`LaurentSeries.coeff_neg_one_derivative`.
+`LaurentSeries.coeff_neg_one_derivative` ([FormalLaurentPuiseux] 1.3, 3.1).
 
 - **Nonvanishing** (`substInvOfIsUnit_ne_zero`): over a nontrivial commutative ring the
   compositional inverse of a series with unit linear coefficient is nonzero, its linear
@@ -339,8 +372,9 @@ iteration. Reversion: `f ψ(f) = X φ(f) ψ(f) = X`, so `(X ψ)(f) = X`, and
   `g ∈ K⟦X⟧` with `g(0) = 0` and `[X¹] g ≠ 0`, compositional inverse `ḡ`, every Laurent series `H`
   and every integer `n`, `n [Xⁿ] H(ḡ) = [X⁻¹] H′ g⁻ⁿ`, where `H(ḡ)` is Tau Ceti's Laurent
   substitution `TauCeti.LaurentSeries.substAlgHom` (Stanley EC2, Theorem 5.4.2, (5.53), p. 39, and
-  Corollary 5.4.3, (5.64), p. 43; Gessel, (2.1.7) and (2.1.9), p. 215, with the residue proof on
-  pp. 238–239).
+  Corollary 5.4.3, (5.64), p. 43, over a field of characteristic `0`; Gessel, (2.1.7) and
+  (2.1.9), p. 215, with the residue proof on pp. 238–239, over an integral domain containing
+  `ℚ`; over every field by the route below).
 
 *Proof route.* `[Xⁿ] H(ḡ)` is the residue of `X⁻ⁿ⁻¹ H(ḡ)`. Substituting `g`, of order one,
 preserves residues after multiplication by `g′`
@@ -354,7 +388,8 @@ substituting `ḡ` and then `g` is substituting `ḡ(g) = X`
 
 **Checks.**
 - `g = X − X²`, `ḡ = X C(X)`, `H = X`, `n = 3`: `3 [X³] ḡ = 6 = [X⁻¹] X⁻³(1 − X)⁻³`.
-- `g = X − X²` and `g = 3X + X²` over `ℚ`, `H` a Laurent polynomial, all `n ∈ [−4, 6]`.
+- `g = X − X²` over `ℚ`, `H = X⁻² + 3X⁻¹ + 1 − X + 5X³`: the formula holds for `n ∈ [−4, 6]`.
+- `g = 3X + X²` over `ℚ`, the same `H`: the formula holds for `n ∈ [−3, 5]`.
 - At `n = 0` both sides are `0` for every `H`.
 - Negative control: without the factor `n` on the left, `n = 0` would claim `[X⁰] H(ḡ) = 0`,
   false for `H = 1`.
@@ -366,7 +401,8 @@ substituting `ḡ` and then `g` is substituting `ḡ(g) = X`
 - **Lagrange inversion** (`natCast_mul_coeff_subst_lagrangeSolution`): over a commutative ring,
   for every `φ` and `H` and every `n ≥ 1`, `n [Xⁿ] H(f) = [Xⁿ⁻¹] H′ φⁿ` (Stanley EC2, Corollary
   5.4.3, (5.65), p. 43; Gessel, Theorem 2.1.1, (2.1.1), p. 214; Goulden–Jackson, Theorem 1.2.4(1),
-  p. 17).
+  p. 17; these sources divide by `n` over a field of characteristic `0` or a `ℚ`-algebra,
+  Goulden–Jackson for `φ(0)` invertible; over a commutative ring by the route below).
 
 Corollaries in prose, each one step from the headline: over a `ℚ`-algebra,
 `[Xⁿ] H(f) = (1/n) [Xⁿ⁻¹] H′ φⁿ` (divide by `n`); for `1 ≤ k ≤ n`,
@@ -398,7 +434,8 @@ specialization `a_i ↦ [Xⁱ] φ`, `h_i ↦ [Xⁱ] H` maps the identity to `R`.
 - **Second form** (`coeff_subst_lagrangeSolution_mul_invOfUnit`): over a commutative ring, for every
   `φ`, `H` and `n ≥ 0`, `[Xⁿ] H(f)/(1 − X φ′(f)) = [Xⁿ] H φⁿ`, the inverse being
   `PowerSeries.invOfUnit` of a series with constant coefficient `1` (Gessel, Theorem 2.1.1,
-  (2.1.4), p. 214; Goulden–Jackson, Theorem 1.2.4(2), p. 17).
+  (2.1.4), p. 214, over an integral domain containing `ℚ`; Goulden–Jackson, Theorem 1.2.4(2),
+  p. 17, for `φ(0)` invertible over a `ℚ`-algebra; over a commutative ring by the route below).
 
 *Proof route.* In the universal fraction field of 4.3, where `f` is the compositional inverse of
 `g = X/φ`: since `X = f/φ(f)`, `1 − X φ′(f) = K₀(f)` with `K₀ = (φ − X φ′)/φ`, so the left side is
@@ -415,18 +452,21 @@ into the residue of `g⁻ⁿ⁻¹ K g′`. As `g′ = (φ − X φ′)/φ²`, th
 ### 4.5 Laurent series and integer exponents
 
 *Needs:* 4.1, 4.2, 4.3 (its universal case); Mathlib `LaurentSeries`, `HahnSeries.order`,
-`LaurentSeries.powerSeriesPart`, `LaurentSeries.derivative`; Tau Ceti
-`TauCeti.LaurentSeries.substAlgHom`.
+`HahnSeries.map`, `LaurentSeries.powerSeriesPart`, `LaurentSeries.derivative`,
+`PowerSeries.map_subst`; Tau Ceti `TauCeti.LaurentSeries.substAlgHom`.
 
 **Definition** (`LaurentSeries.substOfIsUnit`): for `f` a unit of `R⸨X⸩` and `H = X^(ord H) P`,
 `H(f) = f^(ord H) P(f)`.
 
 - **API** (`LaurentSeries.isUnit_coe_of_isUnit_coeff_one`, `LaurentSeries.substOfIsUnit_coe`,
   `LaurentSeries.substOfIsUnit_single`, `LaurentSeries.substOfIsUnit_add`,
-  `LaurentSeries.substOfIsUnit_mul`, `LaurentSeries.substOfIsUnit_eq_substAlgHom`): a series with
-  `f(0) = 0` and `[X¹] f` a unit is a unit of `R⸨X⸩`; for `f(0) = 0` the substitution extends
-  `PowerSeries.subst`, sends `c Xᵏ` to `c fᵏ` for every `k ∈ ℤ`, is additive and multiplicative,
-  and over a field it is Tau Ceti's `TauCeti.LaurentSeries.substAlgHom`.
+  `LaurentSeries.substOfIsUnit_mul`, `LaurentSeries.substOfIsUnit_eq_substAlgHom`,
+  `LaurentSeries.map_substOfIsUnit`): a series with `f(0) = 0` and `[X¹] f` a unit is a unit of
+  `R⸨X⸩`; for `f(0) = 0` the substitution extends `PowerSeries.subst`, sends `c Xᵏ` to `c fᵏ` for
+  every `k ∈ ℤ`, is additive and multiplicative, and over a field it is Tau Ceti's
+  `TauCeti.LaurentSeries.substAlgHom`; and for `f(0) = 0`, `[X¹] f` a unit and every ring
+  homomorphism `ψ : R →+* S`, it commutes with `ψ` applied coefficientwise (`HahnSeries.map` on
+  Laurent series, `PowerSeries.map` on `f`).
 - **Laurent Lagrange inversion** (`isUnit_coe_lagrangeSolution`,
   `zsmul_coeff_substOfIsUnit_lagrangeSolution`): if `φ` is a unit, `f` is a unit of `R⸨X⸩`, and
   for every Laurent series `H` and every integer `n`, `n [Xⁿ] H(f) = [Xⁿ⁻¹] H′ φⁿ` (Stanley EC2,
@@ -439,40 +479,68 @@ Theorem 5.4.2, (5.55), p. 39).
 *Proof route.* Writing `f = X u` with `u` a unit of `R⟦X⟧` makes `f` a unit (`X` is a unit of
 `R⸨X⸩`). The API is a computation with `H = X^(ord H) P`: for a product, the order may exceed the
 sum of the orders when leading coefficients multiply to `0`, and the excess power of `X` is
-absorbed by `f^d = Xᵈ(f)`. For the formula, use the universal case of 4.3 with `φ(0)` inverted:
-`φ` with indeterminate coefficients over `ℤ[a₀, a₀⁻¹, a₁, …]`, a domain, and its fraction field.
-There `f` is the compositional inverse of `g = X/φ` (4.1), `g⁻ⁿ = X⁻ⁿ φⁿ`, and the residue form
-4.2 over a field gives `n [Xⁿ] H(f) = [X⁻¹] H′ X⁻ⁿ φⁿ = [Xⁿ⁻¹] H′ φⁿ` for every Laurent `H`
-and every `n ∈ ℤ`; for fixed `n` both sides involve finitely many coefficients of `H` and `φ`, and
-specialization carries the identity to `R`.
+absorbed by `f^d = Xᵈ(f)`. Naturality: applying `ψ` coefficientwise sends `X^(ord H) P` to
+`X^(ord H) P^ψ`, with `P^ψ` the coefficientwise image of `P`; the order may grow when `ψ` kills
+leading coefficients, and the excess is absorbed as for products. The two factors of the definition
+then commute with `ψ` by Mathlib's `PowerSeries.map_subst` and because ring homomorphisms preserve
+units and their powers. For the formula, use the universal case of 4.3 with `φ(0)` inverted: `φ`
+with indeterminate coefficients over `ℤ[a₀, a₀⁻¹, a₁, …]`, a domain, and its fraction field. There
+`f` is the compositional inverse of `g = X/φ` (4.1), `g⁻ⁿ = X⁻ⁿ φⁿ`, and the residue form 4.2 over
+a field gives `n [Xⁿ] H(f) = [X⁻¹] H′ X⁻ⁿ φⁿ = [Xⁿ⁻¹] H′ φⁿ` for every Laurent `H` and every
+`n ∈ ℤ`, with `LaurentSeries.substOfIsUnit_eq_substAlgHom` identifying the substitution of 4.2
+there with `substOfIsUnit`; for fixed `n` both sides involve finitely many coefficients of `H` and
+`φ`. The embedding of the universal domain in its fraction field and the specialization
+`a_i ↦ [Xⁱ] φ` to `R` are ring homomorphisms, and they carry the identity by
+`LaurentSeries.map_substOfIsUnit`, `map_lagrangeSolution`, and the coefficientwise commutation of
+`HahnSeries.map` with `LaurentSeries.derivative`, with products and with taking a coefficient.
 
 **Checks.**
 - `φ = 1 + X`, `f = X/(1 − X)`, `H = X⁻¹`: `H(f) = X⁻¹ − 1`, and at `n = −1` both sides are `−1`.
-- For `φ ∈ {1 + X, (1 + X)², 2 + X}` over `ℚ`, `H = X⁻¹ + 2X⁻²` and similar, all
-  `n ∈ [−4, 6]`; and integer powers for `k, n ∈ [−4, 6]`.
+- For `φ ∈ {1 + X, (1 + X)², 2 + X}` over `ℚ` and `H = X⁻² + 3X⁻¹ + 1 − X + 5X³`, the formula
+  holds for all `n ∈ [−4, 6]`.
+- For the same three `φ`, the integer powers `n [Xⁿ] fᵏ = k [Xⁿ⁻ᵏ] φⁿ` hold for `k ∈ [−3, 3]`,
+  `n ∈ [−3, 5]`.
 - At `n = 0` both sides vanish: `[X⁻¹] H′ = 0`.
-- `substOfIsUnit` sends `0` to `0` (order `0`, power series part `0`) and a power series `P` to
-  `P(f)`.
+- `substOfIsUnit` sends `0` to `0` (order `0`, power series part `0`).
+- `substOfIsUnit` sends a power series `P` to `P(f)`.
+- `f = X/(1 − X)`: `substOfIsUnit` sends `X⁻²` to `f⁻² = X⁻² − 2X⁻¹ + 1`.
 - Negative control for `substOfIsUnit`: dropping the factor `f^(ord H)` would send `X⁻¹` to `1`.
+- `map_substOfIsUnit` for `ℤ[a] → ℤ`, `a ↦ 2`, `f = X + aX²`, `H = X⁻¹`: the left side maps
+  `X⁻¹ − a + a²X − ⋯` to `X⁻¹ − 2 + 4X − ⋯`, which is `(X + 2X²)⁻¹`.
+- `map_substOfIsUnit` for `ℤ → ZMod 2`, `f = X/(1 − X)`, `H = X⁻¹`: `X⁻¹ − 1` maps to `X⁻¹ + 1`,
+  which is `X⁻¹` substituted into `X/(1 − X)` over `ZMod 2`.
+- Negative control for the order step of the route (`ψ : ℤ → ZMod 2`, `f = X/(1 − X)`,
+  `H = 2X⁻¹ + 1`): `H` maps to `1`, of order `0`, not `ord H = −1`, so the order does not commute
+  with `ψ`.
+- `map_substOfIsUnit` in that case: `H(f) = 2X⁻¹ − 1` maps to `1`, and `1` substituted into
+  `X/(1 − X)` over `ZMod 2` is `1`.
 
 ### 4.6 The residue form over a commutative ring
 
-*Needs:* 4.2, 4.5; Mathlib `PowerSeries.substInvOfIsUnit`, `PowerSeries.map`.
+*Needs:* 4.2, 4.5 (`LaurentSeries.isUnit_coe_of_isUnit_coeff_one`,
+`LaurentSeries.substOfIsUnit_eq_substAlgHom`, `LaurentSeries.map_substOfIsUnit`); Mathlib
+`PowerSeries.substInvOfIsUnit`, `PowerSeries.constantCoeff_substInvOfIsUnit`,
+`PowerSeries.coeff_one_substInvOfIsUnit`, `PowerSeries.map`; Tau Ceti
+`PowerSeries.map_substInvOfIsUnit`.
 
 - **Lagrange–Bürmann** (`isUnit_coe_substInvOfIsUnit`,
   `zsmul_coeff_substOfIsUnit_substInvOfIsUnit`): over a commutative ring, the compositional
   inverse `ḡ` of a series `g` with `[X¹] g` a unit is a unit of `R⸨X⸩`; and if moreover
   `g(0) = 0`, then for every Laurent series `H` and every integer `n`,
   `n [Xⁿ] H(ḡ) = [X⁻¹] H′ g⁻ⁿ` (Stanley EC2, Theorem 5.4.2, (5.53), p. 39, and Corollary 5.4.3,
-  (5.64), p. 43; Gessel, (2.1.7) and (2.1.9), p. 215).
+  (5.64), p. 43, over a field of characteristic `0`; Gessel, (2.1.7) and (2.1.9), p. 215, over
+  an integral domain containing `ℚ`; over a commutative ring by the route below).
 
 *Proof route.* `ḡ` has constant coefficient `0` and unit linear coefficient
 (`PowerSeries.constantCoeff_substInvOfIsUnit`, `PowerSeries.coeff_one_substInvOfIsUnit`), so it is a
 unit by `LaurentSeries.isUnit_coe_of_isUnit_coeff_one`. For the formula, take the universal case
 `g = X(b₁ + b₂X + ⋯)` over `ℤ[b₁, b₁⁻¹, b₂, …]` with `H` of indeterminate coefficients; this domain
 embeds in its fraction field, where 4.2 holds and `LaurentSeries.substOfIsUnit_eq_substAlgHom`
-identifies the two substitutions. For fixed `n` both sides involve finitely many coefficients, and
-specialization carries the identity to `R`, as in 4.3.
+identifies the two substitutions. For fixed `n` both sides involve finitely many coefficients. The
+embedding and the specialization `b_i ↦ [Xⁱ] g` are ring homomorphisms; the compositional inverse
+commutes with them by Tau Ceti's `PowerSeries.map_substInvOfIsUnit` (for `g(0) = 0`), the Laurent
+substitution by `LaurentSeries.map_substOfIsUnit`, and `g⁻ⁿ` because ring homomorphisms preserve
+inverses of units; so the identity carries over to `R`, as in 4.5.
 
 **Checks.**
 - The Checks of 4.2, read over `ℚ`.
@@ -512,8 +580,9 @@ does not cover it.
   `⟨3, 0, 3, −5, 2, −2⟩`, with partial sums `3, 3, 6, 1, 3, 1`.
 - Random lists of length at most `8` with entries in `[−6, 6]` and sum `1`: exactly one index.
 - `[1]`: one index.
-- Negative controls: `[1, −1]` (sum `0`) has no good rotation; `[3, −1]` (sum `2`, an entry above
-  `1`) has one good rotation, not two, so the corollary needs entries at most `1`.
+- Negative control: `[1, −1]` (sum `0`) has no good rotation.
+- Negative control: `[3, −1]` (sum `2`, an entry above `1`) has one good rotation, not two, so the
+  corollary needs entries at most `1`.
 
 ### 5.2 Expansion over plane trees and forests
 
@@ -545,28 +614,36 @@ values in words of length `n` and entries at most `n`.
 
 *Needs:* 5.2; [BienaymeGaltonWatsonTrees] 2.1, 2.6.
 
-Targets in prose, each a weighted sum of a supplier count:
-- **Weighted cycle lemma**: for weights `w : ℕ → S` in a commutative semiring and `k ≤ n`, `n`
-  times the total weight `∏ᵢ w(dᵢ)` of the words of length `n` and sum `n − k` that satisfy
-  `IsForestCode k` is `k` times the total weight of all such words (Gessel, Lemma 4.5.2, p. 244,
-  and its application, pp. 243–244).
-- **Combinatorial Lagrange inversion for powers**: with `w = (d ↦ [Xᵈ] φ)`, the word form of 5.2
-  and the multinomial expansion of `φⁿ` give `n [Xⁿ] fᵏ = k [Xⁿ⁻ᵏ] φⁿ` for `1 ≤ k ≤ n` over any
-  commutative ring, the case `H = Xᵏ` of 4.3 by a second route.
+- **Weighted cycle lemma** (`nsmul_finsum_prod_map_isForestCode`): for weights `w : ℕ → S` in a
+  commutative semiring and all `k, n ≥ 0`, `n` times the total weight `∏ᵢ w(vᵢ)` of the words `v`
+  of length `n` with `v.sum + k = n` that satisfy `IsForestCode k` is `k` times the total weight
+  of all words of length `n` with `v.sum + k = n` (Gessel, §4.5, pp. 243–244: Lemma 4.5.1,
+  p. 243, for the codes, and Lemma 4.5.2 with its application to weighted sequences, p. 244).
+
+Corollary in prose (combinatorial Lagrange inversion for powers): with `w = (d ↦ [Xᵈ] φ)`, the
+word form of 5.2 and the multinomial expansion of `φⁿ` give `n [Xⁿ] fᵏ = k [Xⁿ⁻ᵏ] φⁿ` for
+`1 ≤ k ≤ n` over any commutative ring, the case `H = Xᵏ` of 4.3 by a second route.
 
 *Proof route.* The weight `∏ᵢ w(dᵢ)` depends only on the type `(m_i)` of the word, the number
 `m_i` of entries equal to `i`. For each type with `∑ m_i = n` and `∑ i m_i = n − k`, the count by
 type of [BienaymeGaltonWatsonTrees] 2.6 gives `n · #(forests of that type) = k · n!/∏ m_i!`, and
 by its 2.1 the forests of `k` trees are the words with `IsForestCode k`; there are `n!/∏ m_i!`
 words of that type. Multiply by `∏ w(i)^(m_i)` and sum over types. For `k = 0` and `n ≥ 1` both
-sides vanish, since `IsForestCode 0 w` would need `0 < W₀ = 0`.
+sides vanish, since `IsForestCode 0 w` would need `0 < W₀ = 0`; for `n = 0` both sides are `0`;
+and for `k > n` no word has `v.sum + k = n`, so both sums are empty. The index sets are finite:
+the words have length `n` and entries at most `n`.
 
 **Checks.**
 - `n = 3`, `k = 1`: the codes among the six words of sum `2` are `(2, 0, 0)` and `(1, 1, 0)`, and
   `3 (w₂w₀² + w₁²w₀) = 1 · (3 w₂w₀² + 3 w₁²w₀)`.
-- With symbolic weights, `1 ≤ k ≤ n ≤ 6`.
-- Negative control: for `k > n` the zero word of length `n` is not a code of `k` trees, and the
-  identity would read `0 = k · w(0)ⁿ`.
+- With symbolic weights, the identity holds for `n ≤ 7` and `0 ≤ k ≤ n + 2`.
+- `n = 3`, `k = 3`: the zero word is the only word and it is a code, and `3 w₀³ = 3 w₀³`.
+- `n = 3`, `k = 0`: there are ten words of sum `3` and no code, and both sides are `0`.
+- `k > n`, for example `n = 2`, `k = 3`: no word satisfies `v.sum + k = n`, and both sides are
+  `0`.
+- Negative control: with words of sum `n − k` in truncated subtraction in place of
+  `v.sum + k = n`, at `n = 2`, `k = 3` the zero word would be counted on the right and is not a
+  code of three trees, and the identity would read `0 = 3 w₀²`.
 
 ### Dependencies
 
@@ -585,7 +662,9 @@ component is that of the `(|e| + 1)`-st iterate of `f ↦ (xᵢ φᵢ(f))ᵢ` fr
   `MvPowerSeries.lagrangeSolution_eq`, `MvPowerSeries.eq_lagrangeSolution`,
   `MvPowerSeries.map_lagrangeSolution`): for finitely many variables and arbitrary `φᵢ`, the
   solution has zero constant coefficients, satisfies `fᵢ = xᵢ φᵢ(f)`, is the only such family,
-  and commutes with ring homomorphisms (Goulden–Jackson, Theorem 1.2.9, p. 21).
+  and commutes with ring homomorphisms (Goulden–Jackson, Theorem 1.2.9, p. 21, for `φᵢ(0)`
+  invertible over a `ℚ`-algebra; for arbitrary `φᵢ` over a commutative ring by the route
+  below).
 
 *Proof route.* As in 4.1, with the total degree: the map `f ↦ (xᵢ φᵢ(f))ᵢ` raises the order of
 differences by one. When the `φᵢ(0)` are units, `f` is also the compositional inverse of
@@ -606,22 +685,29 @@ differences by one. When the `φᵢ(0)` are units, `f` is also the compositional
 - **Lagrange–Good formula** (`MvPowerSeries.coeff_subst_lagrangeSolution`): over a commutative
   ring, if every `φᵢ(0)` is a unit, then for every `H` and every multi-index `n`,
   `[xⁿ] H(f) = [xⁿ] H φⁿ det(δᵢⱼ − (xⱼ/φᵢ) ∂φᵢ/∂xⱼ)` with `φⁿ = ∏ᵢ φᵢ^(nᵢ)` (Goulden–Jackson,
-  Theorem 1.2.9(1), p. 21; Good, Theorems 9 and 10, pp. 373–374; Sambale, Theorem 9.8, p. 61).
+  Theorem 1.2.9(1), p. 21, over a `ℚ`-algebra; Good, Theorems 9 and 10, pp. 373–374, for
+  analytic functions; Sambale, Theorem 9.8, p. 61, in characteristic `0` with `φᵢ(0) = 1`, in
+  Jacobian form; over a commutative ring by the route below).
 
 Corollary in prose: in one variable, `[Xⁿ] H(f) = [Xⁿ] H φⁿ (1 − X φ′/φ)`, the case of one
 index; it is equivalent to 4.4.
 
-*Proof route.* Goulden–Jackson, proof of Theorem 1.2.9 through Theorem 1.2.8, p. 19: with
-`gᵢ = xᵢ/φᵢ`, `H = F(g)` for `F = H(f)` by 6.1 and 3.2, and by linearity it suffices to show
-`[xⁿ] gᵐ φⁿ det(…) = δ_{m,n}`, that is `[xᵖ] φᵖ det(…) = δ_{p,0}` with `p = n − m`. Over any
-commutative ring `pₖ [xᵖ] φᵖ det(…) = 0`, because `pₖ φᵖ det(…)` is a sum of terms
-`(pⱼ − xⱼ∂ⱼ)(φᵖ adj(…)ⱼₖ)` by the Piola identity for the adjugate of a matrix of logarithmic
-derivatives, and `xⱼ∂ⱼ − pⱼ` kills the coefficient of `xᵖ`. The factor `pₖ` is removed in the
-universal coefficient ring, which is torsion-free, and specialization gives the general case.
+*Proof route* (differs from Goulden–Jackson, who derive 1.2.9 from their multivariate residue
+composition theorem 1.2.8, pp. 19–21, over Laurent series and a `ℚ`-algebra; only the reduction
+to monomials is shared). With `gᵢ = xᵢ/φᵢ`, `H = F(g)` for `F = H(f)` by 6.1 and 3.2, and by
+linearity it suffices to show `[xⁿ] gᵐ φⁿ det(…) = δ_{m,n}`, that is `[xᵖ] φᵖ det(…) = δ_{p,0}`
+with `p = n − m`. The rest is this roadmap's own route. Over any commutative ring
+`pₖ [xᵖ] φᵖ det(…) = 0`: the matrix is `M` with `Mᵢⱼ = θⱼ log gᵢ` for `θⱼ = xⱼ∂ⱼ`, a matrix of
+logarithmic derivatives, so `θₖ Mᵢⱼ = θⱼ Mᵢₖ`; the Piola identity `∑ⱼ θⱼ adj(M)ⱼₖ = 0` and
+`∑ⱼ Mᵢⱼ adj(M)ⱼₖ = δᵢₖ det M` give `pₖ φᵖ det M = ∑ⱼ (pⱼ − θⱼ)(φᵖ adj(M)ⱼₖ)`, and `θⱼ − pⱼ`
+kills the coefficient of `xᵖ`. The factor `pₖ` is removed in the universal coefficient ring,
+which is torsion-free, and specialization gives the general case.
 
 **Checks.**
-- `φ₁ = 1 + x + 2y`, `φ₂ = eˣ(1 + y)²`, `H = 1 + 3x − y + xy²`: the formula holds for
-  `n₁, n₂ ≤ 3`; negative control: without the determinant it fails.
+- `φ₁ = 1 + x + 2y`, `φ₂ = eˣ(1 + y)²`, `H = 1 + 3x − y + xy²`: the formula holds for every
+  `n` with `n₁ + n₂ ≤ 4`; at `n = (1, 1)` both sides are `5`.
+- Negative control: for the same `φ` and `H`, the formula without the determinant fails at
+  `n = (1, 0)`: `[x¹] H(f) = 3`, while `[x¹] H φ₁ = 4`.
 - One variable, `φ = 1 + X`: `H = X`, `n = 2` gives `1` on both sides; `H = X²`, `n = 3` gives `2`;
   `H = 1`, `n = 2` gives `0`.
 - Negative control: `φ = X` (not a unit) gives `Ring.inverse X = 0`, the identity matrix and
@@ -646,7 +732,8 @@ Layer 3 (3.2) and 6.1; Mathlib's partial derivatives and determinants.
   `catalan` (Graham–Knuth–Patashnik, (5.60), p. 201, at `r = 1`).
 - **Functional equation** (`PowerSeries.fussCatalanSeries_eq`, `PowerSeries.eq_fussCatalanSeries`):
   over every commutative ring and for every `s`, `C_s = 1 + X C_sˢ`, and `C_s` is its only
-  solution (Graham–Knuth–Patashnik, (5.59), p. 200, and (7.69), p. 362).
+  solution (Graham–Knuth–Patashnik, (5.59), p. 200, in the equivalent form
+  `B_t^{1−t} − B_t^{−t} = z`, and (7.69), p. 362).
 - **Powers** (`PowerSeries.natCast_mul_coeff_powOf_fussCatalanSeries`): over a commutative
   `ℚ`-algebra that is a binomial ring, for every `r` and `n ≥ 1`,
   `n [Xⁿ] C_s^r = r C(sn + r − 1, n − 1)` with `Ring.choose` (Graham–Knuth–Patashnik, (5.60),
@@ -663,21 +750,23 @@ uniqueness through 4.1, once the coefficients are known: 4.3 with `H = X` gives
 `n [Xⁿ] f = [Xⁿ⁻¹] (1 + X)^(sn) = C(sn, n − 1)`, and `Nat.add_one_mul_choose_eq` gives
 `(sn + 1) C(sn, n − 1) = n C(sn + 1, n) = n (sn + 1) fussCatalan s n`. This identifies the
 coefficients over `ℤ`, which has no torsion, and `map_lagrangeSolution` carries the identity to
-every commutative ring. Powers:
-`C_s^r = ((1 + X)^r)(f)` by `subst_powOf`, and 4.3 with `H = (1 + X)^r`, `H′ = r (1 + X)^(r−1)`
-(`derivative_powOf`) gives `n [Xⁿ] C_s^r = r [Xⁿ⁻¹] (1 + X)^(sn + r − 1)`, which is
-`r Ring.choose (sn + r − 1) (n − 1)` by 1.2.
+every commutative ring. Powers: `C_s^r = ((1 + X)^r)(f)` by `subst_powOf`, and 4.3 with
+`H = (1 + X)^r`, `H′ = r (1 + X)^(r−1)` (`derivative_powOf`) gives
+`n [Xⁿ] C_s^r = r [Xⁿ⁻¹] (1 + X)^(sn + r − 1)`, which is `r Ring.choose (sn + r − 1) (n − 1)` by
+1.2.
 
 **Checks.**
-- `fussCatalan 3 n = 1, 1, 3, 12, 55, 273`; `fussCatalan 2 n` is `catalan n` for `n ≤ 12`;
-  `fussCatalan 1 n = 1`; `fussCatalan 0 n = 1, 1, 0, 0, …`, and `C₀ = 1 + X`.
+- `fussCatalan 3 n = 1, 1, 3, 12, 55, 273` for `n = 0, …, 5`.
+- `fussCatalan 2 n` is `catalan n` for `n ≤ 12`.
+- `fussCatalan 1 n = 1` for every `n`.
+- `fussCatalan 0 n = 1, 1, 0, 0, …`, so `C₀ = 1 + X`.
 - For `s = 2` over `ℤ` the series is Mathlib's `PowerSeries.catalanSeries` mapped to `ℤ`, by
   `PowerSeries.catalanSeries_sq_mul_X_add_one` and uniqueness.
-- Powers: `s = 2`, `r = 2`: `[Xⁿ] C₂² = 2, 5, 14` for `n = 1, 2, 3`; and `s ≤ 3`,
-  `r ∈ {1/2, −1, 3, −5/3, −2s}`, `n ≤ 8`.
-- Negative control: `C(sn, n)/((s − 1)n + 1)` at `s = 0` gives `1, 0, 0, …`, not `C₀ = 1 + X`;
-  and at `s = 2`, `r = −2`, `n = 1` the form `r/(sn + r)` divides by `0` while the coefficient is
-  `−2`.
+- Powers: `s = 2`, `r = 2`: `[Xⁿ] C₂² = 2, 5, 14` for `n = 1, 2, 3`.
+- Powers: `s ≤ 3`, `r ∈ {1/2, −1, 3, −5/3, −2s}`, `n ≤ 8`.
+- Negative control: `C(sn, n)/((s − 1)n + 1)` at `s = 0` gives `1, 0, 0, …`, not `C₀ = 1 + X`.
+- Negative control: at `s = 2`, `r = −2`, `n = 1` the form `r/(sn + r)` divides by `0`, while
+  `n [Xⁿ] C_s^r = −2`.
 
 ### 7.2 The tree function
 
@@ -699,8 +788,10 @@ has the coefficients of `T`, so `T = X e^T` by 4.1; the powers are the same comp
 case `n = 0` forces `k = 0`, where both sides are `0`.
 
 **Checks.**
-- `T = X + X² + 3X³/2 + 8X⁴/3 + 125X⁵/24 + ⋯`, and `X e^T = T` up to `X⁹`.
-- `n = 3`, `k = 2`: `3 [X³] T² = 6`, so `[X³] T² = 2`; `k = n` gives `n [Xⁿ] Tⁿ = n`.
+- `T = X + X² + 3X³/2 + 8X⁴/3 + 125X⁵/24 + ⋯`.
+- `X e^T = T` up to `X⁹`.
+- `n = 3`, `k = 2`: `3 [X³] T² = 6`, so `[X³] T² = 2`.
+- `k = n` gives `n [Xⁿ] Tⁿ = n`.
 - Negative control: the series `∑ nⁿ⁻² Xⁿ/n!` of unrooted trees has `[X²] = 1/2`, while
   `X e^T` requires `1`.
 
@@ -715,7 +806,11 @@ case `n = 0` forces `k = 0`, where both sides are `0`.
 
 Corollaries in prose: there are `nⁿ⁻¹` rooted trees on `n ≥ 1` vertices (`R` a single vertex,
 summed over the `n` roots), and `C(n − 1, k − 1) nⁿ⁻ᵏ` forests of `k` rooted trees (summed over
-the `C(n, k)` root sets) (Stanley EC2, Proposition 5.3.2, p. 26).
+the `C(n, k)` root sets) (Stanley EC2, Proposition 5.3.2, p. 26). The case `|R| = 1`,
+`n · #forests = nⁿ⁻¹`, is Cayley's formula `nⁿ⁻²` of [SpanningTreesAndShortestPaths] 5.2 in
+another form, since the forests rooted at a single vertex are the spanning trees
+([LaplacianSpectraAndSpanningTrees] 2.1); 7.3 does not restate it but evaluates the determinant of
+[LaplacianSpectraAndSpanningTrees] 2.2 for every root set.
 
 *Proof route.* [LaplacianSpectraAndSpanningTrees] 2.2 with unit weights on the complete graph:
 the number of forests rooted at `R` is the determinant of `nI − J` restricted to the `m = n − k`
@@ -724,10 +819,14 @@ vertices off `R`. By `Matrix.det_smul` and `Matrix.det_one_add_replicateCol_mul_
 the determinant is `1`. Multiplying by `n` removes the exponent `n − k − 1`.
 
 **Checks.**
-- `n = 3`: `R = {0}` gives `3` trees; `R = {0, 1}` gives `2` forests; `R` all of `Fin 3` gives `1`.
-- `R = ∅` and `n ≥ 1`: no forest, and `0 = 0`; `n = 0`: one empty forest, and `0 = 0`.
-- Brute force on `K_n` for `0 ≤ k ≤ n ≤ 5`; the totals `C(n − 1, k − 1) nⁿ⁻ᵏ` and `nⁿ⁻¹`, and
-  `nⁿ⁻²` per root, which is Cayley's count of [SpanningTreesAndShortestPaths] 5.2.
+- `n = 3`, `R = {0}`: `3` trees.
+- `n = 3`, `R = {0, 1}`: `2` forests.
+- `n = 3`, `R` all of `Fin 3`: `1` forest.
+- `R = ∅` and `n ≥ 1`: no forest, and `0 = 0`.
+- `n = 0`: one empty forest, and `0 = 0`.
+- Brute force on `K_n`: the identity holds for `R = {0, …, k − 1}`, `0 ≤ k ≤ n ≤ 5`.
+- Brute force on `K_n`, `n ≤ 5`: the totals over root sets of size `k` are `C(n − 1, k − 1) nⁿ⁻ᵏ`.
+- Brute force on `K_n`, `1 ≤ n ≤ 5`: there are `nⁿ⁻²` forests rooted at each single vertex.
 - Negative control: `k nⁿ⁻ᵏ⁻¹` with natural subtraction at `k = n = 3` gives `3`, not `1`.
 
 ### Dependencies
@@ -737,22 +836,23 @@ for corollaries and 7.3.
 
 ## Downstream consumers
 
-- A roadmap of Riordan arrays and Bell polynomials uses `lagrangeSolution` for the `A`-sequence
-  `f = X A(f)` of a Riordan array and the Lagrange subgroup, the formulas of 4.3 and 4.4 for the
-  entries of Riordan arrays, and `lagrangeSolution_eq_substInvOfIsUnit` to pass to Mathlib's
-  compositional inverse.
-- A roadmap of the finite operator calculus of Rota uses the compositional inverse `f̄` of a delta
-  series through `lagrangeSolution_eq_substInvOfIsUnit` and the residue form 4.6 (the transfer
-  formulas), the powers `powOf` and the tree function with `e^(aT)` (the Abel polynomials).
+- BellPolynomialsAndRiordanArrays cites 4.1 (the solution operator with its uniqueness, for the
+  `A`-sequence `h = t A(h)` of a Riordan array) and the power corollary of 4.3 (the entries of
+  Lagrange arrays) in a remark of its 3.1, and the tree function of 7.2 with its powers in its 5.4.
+- FiniteOperatorCalculus cites 4.1 (the solution operator with its reversion) and the power
+  corollary of 4.3 for the transfer formulas of its 5.3, and the tree function of 7.2 with the
+  series `e^(aT)` in a prose corollary of its 5.4, on the Abel polynomials.
+- EulerAndNorlundPolynomials cites 1.1: `powOf`, of which it carries a verbatim copy, with the
+  exponent, product, derivative and substitution laws, in its 5.1–5.3 and 6.1–6.2.
 
 ## Scope and ownership
 
 The roadmap is complete when every target is a theorem of the `TauCeti` namespace with the
 hypotheses stated here, every owned definition has the API its Checks name, and every statement in
-`Suggested.lean` is proved.
+`Suggested.lean` is proved (thirteen are proved there, see *Conventions*).
 
 Owned here: `powOf` and its API, the binomial series as `exp(a log(1 + X))`, and roots (Layer 1);
-`integral` and formal differential equations (Layer 2); `jacobianAtZero`, the inverse and implicit
+formal differential equations (Layer 2); `jacobianAtZero`, the inverse and implicit
 function theorems (Layer 3); `lagrangeSolution`, Lagrange inversion in its first, second, Laurent
 and residue forms, and `LaurentSeries.substOfIsUnit` (Layer 4); Raney's cycle lemma for integers
 with sum `1`, the plane-tree and forest expansions of `fᵏ`, and the weighted cycle lemma (Layer 5);
@@ -764,8 +864,10 @@ the multivariate solution and Good's formula with `lagrangeGoodMatrix` (Layer 6)
 - The cycle lemma for words of natural numbers (entries at most `1` in the form of 5.1), the plane
   tree and forest counts, and the count by type are [BienaymeGaltonWatsonTrees] 2.4 and 2.6; the
   Łukasiewicz coding of forests is its 2.1. The weighted cycle lemma of 5.3 is the weighted sum
-  over types of its count by type (2.6), and is stated here in prose only. Its weighted forms of
-  §§3–4 are probabilistic, with nonnegative real weights, and do not give the ring-valued 5.2.
+  over types of its count by type (2.6), with weights in a commutative semiring. Its 4.1 states
+  the case of one tree with weights in `ℝ≥0∞`, `n Z_n(w) = ∑_{∑ x + 1 = n} ∏ w(xᵢ)`, the
+  nonnegative case of 5.3 at `k = 1`; its forms of §§3–4 are probabilistic, with nonnegative
+  weights, and do not give the ring-valued 5.3.
 - The hitting-time theorem for i.i.d. integer steps at least `−1`
   ([BranchingProcessesAndRandomGraphs] 1.1) and Kemperman's formula for tree sizes
   ([BienaymeGaltonWatsonTrees] 3.5) are probabilistic consequences of the cycle lemma; 5.1 is the
@@ -773,25 +875,53 @@ the multivariate solution and Good's formula with `lagrangeGoodMatrix` (Layer 6)
 - Cayley's formula `nⁿ⁻²`, the Prüfer correspondence and the count with prescribed degrees are
   [SpanningTreesAndShortestPaths] 5.1–5.2. The rooted-forest determinant is
   [LaplacianSpectraAndSpanningTrees] 2.2, which 7.3 evaluates on the complete graph.
-- Complex powers of series over `ℂ` and analytic reversion are
-  [AsymptoticExpansions] 1.4 and 2.3; Layer 1 is the algebraic counterpart over `ℚ`-algebras, and
-  4.1 the formal one for `f = X φ(f)`.
+- Complex powers of series and the reversion of asymptotic expansions are
+  [AsymptoticExpansions] 1.4 and 2.3, which are analytic statements (1.4 over a normed field, its
+  formal power over `ℂ`); this roadmap does not restate them, and their formal parts agree with
+  definitions here.
+  - The formal power formalCpow of their 1.4, the power `P^r` with constant term `exp(rℓ)` for
+    `P(0) = exp ℓ` and `r ∈ ℂ`, is at `ℓ = 0` (so `P(0) = 1`) the binomial series of `r`
+    evaluated at `P − 1`, which is `powOf P r` over `ℂ` by `powOf_eq_subst_binomialSeries` (`ℂ`
+    is a binomial ring).
+  - Their 2.3 defines the reversion coefficients `F_s` (reversionCoeff) of `f` with
+    `f(x) − x ∼ f₀ + f₁x⁻¹ + ⋯` by `F₀ = f₀` and `s F_s = [X^{s+1}] φˢ` for `s ≥ 1`, where
+    `φ = 1 + f₀X + f₁X² + ⋯`; their 1.4 inverts asymptotic power series through
+    `PowerSeries.substInvOfIsUnit`, for `P(0) = 0` and `[X¹] P ≠ 0`. With `t = x⁻¹` and
+    `u = y⁻¹` the equation `y = f(x)` reads `u = t/φ(t)`, so `t = lagrangeSolution φ` at `u`
+    (4.1, the compositional inverse of `X/φ`), and `y − x(y) = u⁻¹ − (lagrangeSolution φ)⁻¹(u)`,
+    the inverse taken in `ℂ⸨X⸩` (4.5); thus `F_s = −[Xˢ] (lagrangeSolution φ)⁻¹` for every
+    `s ≥ 0`. For `s ≥ 1` their defining formula is thus the case `k = −1`, `n = s` of the
+    integer-power corollary of 4.5 over `ℂ`, where `φ(0) = 1` is a unit.
 - Analytic tree functions, with their square-root singularity and coefficient asymptotics, are
   §5.2 of the roadmap AnalyticCombinatoricsSingularityAnalysis; Layer 7 is formal.
-- Roadmaps that use Lagrange inversion or formal implicit functions as route steps, without
-  stating them: [ReducibilityIdealsAndUltrafilterPatching] 4.8 (a graded formal implicit
-  function theorem over a field of characteristic `0`, by successive approximation) and
-  [SpecialFunctionsStruve] 6.2–6.3 (Lagrange–Bürmann used analytically).
+- [ReducibilityIdealsAndUltrafilterPatching] 4.8 states, as its part (4), a graded formal
+  implicit function theorem for charts `A → E⟦tᵢ⟧` of a graded local algebra, with `E` a field of
+  characteristic `0` and several equations; 3.3 here is ungraded, has one equation and works over
+  a commutative ring.
+- [SpecialFunctionsStruve] 6.2–6.3 use Lagrange–Bürmann analytically, as a route step, without
+  stating it.
 - Nearby results owned elsewhere: [ColemanPowerSeries] 2.16, the derivative law
   `Y D(B_n) = n B_n` for the binomial series `B_n` with integer exponent over a commutative ring,
   next to `derivative_powOf`; [RungeKuttaOrderTheoryAndBSeries] 2.4, the labelled rooted-tree count
   `∑ n!/σ(t) = nⁿ⁻¹`, next to the corollaries of 7.3; and
-  [DiophantineApproximationAndTranscendence] 5.1, the analytic theory of linear differential
-  systems, next to Layer 2.
+  [DiophantineApproximationAndTranscendence] 5.1 (D-finite series and minimal equations) and 5.3
+  (differential systems and Galochkin denominators), next to Layer 2.
 - Mathlib owns substitution, the compositional inverse for unit linear coefficient
   (`PowerSeries.substInvOfIsUnit`), `exp`, `log(1 + X)`, `PowerSeries.logOf`, the binomial series
-  over binomial rings and the Catalan series; Tau Ceti owns the logarithm laws, Laurent
-  substitution over fields and the residue calculus.
+  over binomial rings and the Catalan series; Tau Ceti owns the logarithm laws and the termwise
+  primitive. Laurent substitution over a field, the derivative of Laurent series and the residue
+  calculus, with the change of variables `Res(f(φ) φ′) = Res(f)` for `φ` of order one, are
+  [FormalLaurentPuiseux] 1.3, 2.1 and 3.1, consumed through their Tau Ceti declarations; 4.5
+  extends the substitution to units of `R⸨X⸩` over a commutative ring. Hensel factor lifting over
+  `K⟦X⟧` is its 5.2, next to the implicit function theorem 3.3, which takes an arbitrary
+  `a ∈ R⟦x, y⟧`.
+- Sheffer sequences and delta operators are [SpecialFunctionsOrthogonalPolynomialsGeneral] 10.3:
+  over a `ℚ`-algebra, for `u(0) = 0`, `u′(0) = 1` and `v` the compositional inverse
+  `PowerSeries.substInvOfIsUnit` of `u`, the characterization of Sheffer sequences by
+  `v(D) p_{n+1} = (n + 1) p_n` and the statement that `v(D)` is a delta operator. This roadmap
+  states nothing about operators on polynomials; its 4.1 and 4.6 describe the same `v`: if
+  `u = X/φ` with `φ(0) = 1`, then `v = lagrangeSolution φ` (`lagrangeSolution_eq_substInvOfIsUnit`),
+  and 4.6 gives the coefficients of `v` and of its integer powers.
 
 ## Exact supplier contracts
 
@@ -810,9 +940,10 @@ the multivariate solution and Good's formula with `lagrangeGoodMatrix` (Layer 6)
   `Ring.choose`: the binomial series (1.2, 7.1).
 - `PowerSeries.derivative`, `PowerSeries.derivative_subst`, `PowerSeries.derivative.ext`: the
   derivative and uniqueness from derivative and constant coefficient (Layers 1–2).
-- `PowerSeries.invOfUnit`, `PowerSeries.map`: inverses and changes of coefficients (4.1, 4.4).
-- `LaurentSeries.powerSeriesPart`, `HahnSeries.order`, `LaurentSeries.derivative`: Laurent series
-  (4.5, 4.6).
+- `PowerSeries.invOfUnit`, `PowerSeries.map`, `PowerSeries.map_subst`: inverses, changes of
+  coefficients and their commutation with substitution (4.1, 4.4, 4.5).
+- `LaurentSeries.powerSeriesPart`, `HahnSeries.order`, `HahnSeries.map`,
+  `LaurentSeries.derivative`: Laurent series and coefficientwise maps (4.5, 4.6).
 - `MvPowerSeries.subst`, `MvPowerSeries.coeff`, `MvPowerSeries.coeff_subst`, `MvPowerSeries.pderiv`,
   `MvPowerSeries.isUnit_iff_constantCoeff`, `Matrix.det`, `Ring.inverse`: several variables
   (Layers 3, 6).
@@ -830,15 +961,29 @@ the multivariate solution and Good's formula with `lagrangeGoodMatrix` (Layer 6)
   coefficient `1`, with inverse `exp` (1.1, 1.3).
 - `PowerSeries.exists_pow_eq_of_constantCoeff_eq_pow`
   (`TauCeti/RingTheory/PowerSeries/Hensel.lean`): roots over fields (1.3, comparison only).
-- `Polynomial.Monic.existsUnique_isRoot_constantCoeff_eq`
-  (`TauCeti/RingTheory/PowerSeries/Hensel.lean`): the monic implicit function theorem (3.3,
-  comparison only).
-- `TauCeti.LaurentSeries.substAlgHom`,
+- `MvPowerSeries.primitive`, `MvPowerSeries.pderiv_primitive`,
+  `MvPowerSeries.coeff_primitive_pderiv`, `MvPowerSeries.eq_primitive_iff`
+  (`TauCeti/RingTheory/MvPowerSeries/Primitive/Basic.lean`): over a `ℚ`-algebra, the termwise
+  primitive, a right inverse of the partial derivative, with `∫ (∂f) = f` minus its terms free of
+  the variable (2.1, 2.2).
+- `TauCeti.LaurentSeries.substAlgHom`, `TauCeti.LaurentSeries.substAlgHom_comp_substAlgHom_apply`,
+  `TauCeti.LaurentSeries.substAlgHom_X`,
   `TauCeti.LaurentSeries.coeff_neg_one_substAlgHom_mul_derivative`
-  (`TauCeti/RingTheory/LaurentSeries/Substitution/Basic.lean`): Laurent substitution over a field
-  and the residue change of variables for series of order one (4.4–4.6).
+  (`TauCeti/RingTheory/LaurentSeries/Substitution/Basic.lean`): Laurent substitution over a field,
+  its composition law and the residue change of variables for series of order one (4.2, 4.4–4.6).
 - `LaurentSeries.coeff_neg_one_derivative` (`TauCeti/RingTheory/LaurentSeries/Derivative.lean`):
-  residues of derivatives vanish (4.6).
+  residues of derivatives vanish (4.2, 4.6).
+- `PowerSeries.map_substInvOfIsUnit` (`TauCeti/RingTheory/PowerSeries/SubstInv.lean`): for
+  `P(0) = 0` and `[X¹] P` a unit, the compositional inverse commutes with every ring homomorphism
+  of coefficients (4.6).
+
+### From [FormalLaurentPuiseux]
+
+- 1.3, 2.1, 3.1: Laurent substitution over a field, the derivative of Laurent series, residues of
+  derivatives and the residue change of variables, consumed through the Tau Ceti declarations
+  above (4.2, 4.4, 4.5, 4.6).
+- 5.2: Hensel factor lifting over `K⟦X⟧`, named in 3.3 and in *Scope and ownership*; not used by a
+  route.
 
 ### From [BienaymeGaltonWatsonTrees]
 
@@ -877,9 +1022,9 @@ the multivariate solution and Good's formula with `lagrangeGoodMatrix` (Layer 6)
 
 ## Prior formalization
 
-- [lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
-  8341dcc, proves without `sorry` most of this roadmap in other forms, written to its own
-  statements and cited here as a source, not as the specification:
+- [lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this
+  roadmap, at commit 8341dcc, proves without `sorry` most of this roadmap in other forms, written
+  to its own statements and cited here as a source, not as the specification:
   - COMB/FormalSeries/Powers.lean: powOf with constantCoeff_powOf, logOf_powOf, eq_powOf_iff,
     powOf_zero, powOf_add, powOf_powOf, powOf_natCast, powOf_one, existsUnique_pow_eq,
     coeff_powOf_one_add_X and powOf_one_add_X_eq_binomialSeries, with the definition of 1.1.
@@ -917,43 +1062,45 @@ the multivariate solution and Good's formula with `lagrangeGoodMatrix` (Layer 6)
   - COMB/Catalan/LabelledTree.lean: treeFunction, treeFunction_eq, and
     mul_natCard_isRootedForest_roots for the root set `{0, …, k − 1}` with `1 ≤ k ≤ n`, counted
     as simple graphs rather than edge sets.
-- Mathlib PR #39498 (umbral operators and delta operators on `R[X]`) is related work on the side
-  of the finite operator calculus, which consumes this roadmap.
 
 ## References
 
-- I. M. Gessel, Lagrange inversion, *J. Combin. Theory Ser. A* 144 (2016), 212–249 (journal
-  version). Used: Theorem 2.1.1, (2.1.1)–(2.1.5), p. 214; (2.1.7)–(2.1.9), p. 215; Lemma 4.5.2
-  and its application, pp. 243–244.
+- I. M. Gessel, Lagrange inversion, *J. Combin. Theory Ser. A* 144 (2016), 212–249. Numbers and
+  pages are those of the journal version. Used: Theorem 2.1.1, (2.1.1)–(2.1.5), p. 214;
+  (2.1.7)–(2.1.9), p. 215; the residue proof, pp. 238–239; §4.5, pp. 243–244, with Lemma 4.5.1,
+  p. 243, and Lemma 4.5.2 and its application, p. 244.
 - I. J. Good, Generalizations to several variables of Lagrange's expansion, with applications to
   stochastic processes, *Proc. Cambridge Philos. Soc.* 56 (1960), 367–380. Used: Theorems 9 and 10,
   pp. 373–374.
 - I. P. Goulden and D. M. Jackson, *Combinatorial Enumeration*, Wiley, 1983; reprinted Dover,
-  2004. Used: 1.1.5, p. 4; 1.1.6, pp. 5–6; 1.1.8, p. 8; 1.1.9, p. 9; Theorem 1.2.4, p. 17;
+  2004. Used: 1.1.5(3), p. 4; 1.1.6, pp. 4–6; 1.1.9, p. 9; Theorem 1.2.4, p. 17;
   Theorem 1.2.8, p. 19; Theorem 1.2.9, p. 21.
 - R. L. Graham, D. E. Knuth and O. Patashnik, *Concrete Mathematics*, 2nd ed., Addison-Wesley,
   1994. Used: (5.58)–(5.60), pp. 200–201; §7.5, pp. 360–363, with (7.67)–(7.69), p. 362;
   exercise 7.13, p. 373.
 - M. Kauers and P. Paule, *The Concrete Tetrahedron*, Springer, 2011. Used: Theorem 2.9, p. 33.
 - S. K. Lando, *Lectures on Generating Functions*, AMS, 2003. Used: Theorem 5.10, p. 82.
-- B. Sambale, An invitation to formal power series, *Jahresber. Dtsch. Math.-Ver.* 125 (2023)
-  (journal version). Used: Definition 3.14, p. 16;
+- B. Sambale, An invitation to formal power series, *Jahresber. Dtsch. Math.-Ver.* 125 (2023),
+  3–69. Numbers and pages are those of the journal version. Used: Definition 3.14, p. 16;
   Theorem 4.1, p. 17; Theorem 9.7, p. 60; Theorem 9.8, p. 61.
 - R. P. Stanley, *Enumerative Combinatorics*, Vol. 1, 2nd ed., Cambridge University Press, 2012.
-  Used: Example 1.1.11, p. 9.
+  Pages are those of the printed second edition. Used: Example 1.1.11, p. 9.
 - R. P. Stanley, *Enumerative Combinatorics*, Vol. 2, 2nd ed., Cambridge University Press, 2024.
-  Used: Proposition 5.3.1, p. 24; Proposition 5.3.2, p. 26; Lemma 5.3.7, p. 33; Theorem 5.4.2,
-  (5.53)–(5.55), p. 39; §5.4, (5.58)–(5.62), pp. 40–41; Corollary 5.4.3, (5.64)–(5.65), p. 43;
-  Example 5.4.4, (5.66), p. 44.
+  Pages are those of the printed second edition. Used: Proposition 5.3.1, p. 24;
+  Proposition 5.3.2, p. 26; Lemma 5.3.7, p. 33; Theorem 5.4.2, (5.53)–(5.55), p. 39; §5.4,
+  (5.58)–(5.62), pp. 40–41; Corollary 5.4.3, (5.64)–(5.65), p. 43; Example 5.4.4, (5.66), p. 44.
 
 [AsymptoticExpansions]: ../AsymptoticExpansions/README.md
 [BienaymeGaltonWatsonTrees]: ../BienaymeGaltonWatsonTrees/README.md
 [BranchingProcessesAndRandomGraphs]: ../BranchingProcessesAndRandomGraphs/README.md
 [ColemanPowerSeries]: ../ColemanPowerSeries/README.md
 [DiophantineApproximationAndTranscendence]: ../DiophantineApproximationAndTranscendence/README.md
+[FormalLaurentPuiseux]: ../FormalLaurentPuiseux/README.md
 [LaplacianSpectraAndSpanningTrees]: ../LaplacianSpectraAndSpanningTrees/README.md
 [ReducibilityIdealsAndUltrafilterPatching]:
   ../RiemannHypothesisForDirichletLFunctions/ReducibilityIdealsAndUltrafilterPatching/README.md
 [RungeKuttaOrderTheoryAndBSeries]: ../RungeKuttaOrderTheoryAndBSeries/README.md
 [SpanningTreesAndShortestPaths]: ../SpanningTreesAndShortestPaths/README.md
+[SpecialFunctionsOrthogonalPolynomialsGeneral]:
+  ../SpecialFunctionsOrthogonalPolynomialsGeneral/README.md
 [SpecialFunctionsStruve]: ../SpecialFunctionsStruve/README.md

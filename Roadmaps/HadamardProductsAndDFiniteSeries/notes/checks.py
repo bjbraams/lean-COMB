@@ -194,7 +194,7 @@ def reduce_s(p):
 nn_r, dd_r = reduce_s(nn), reduce_s(dd)
 report("6.2 denominator of C'/C after conjugation is free of s", sp.Poly(dd_r, s).degree() == 0)
 bcoef = sp.simplify(sp.Poly(nn_r, s).coeff_monomial(s) / dd_r)
-report("6.2 C'/C = a + b sqrt(1-4x) with b != 0, so dfiniteOrder C = 2 (not 1)", bcoef != 0)
+report("6.2 C'/C = a + b sqrt(1-4x) with b != 0, so C has no equation of order 1", bcoef != 0)
 print("   b =", bcoef)
 # algebraic degree of C is 2: bound d = 2 attained
 # order of 1/sqrt(1-4x) is 1 < 2
@@ -220,4 +220,21 @@ report("6.3 y = 1 - cos X satisfies y''' + y' = 0",
        sp.simplify(sp.diff(1 - sp.cos(x), x, 3) + sp.diff(1 - sp.cos(x), x)) == 0)
 report("6.3 (1-X)^-1 substituted into 1 - cos X is sec X",
        ser(1 / (1 - (1 - sp.cos(x)))) == ser(sp.sec(x)))
+# 5.1 checks of the D-finite / P-recursive equivalence
+E = [Fr(1, factorial(n)) for n in range(N + 2)]
+report("5.1 exp: (n+1) a(n+1) - a(n) = 0", all((n + 1) * E[n + 1] - E[n] == 0 for n in range(N)))
+report("5.1 exp: y' - y = 0", sp.simplify(sp.diff(sp.exp(x), x) - sp.exp(x)) == 0)
+F = [factorial(n) for n in range(22)]
+# x^2 y' + (x - 1) y = -1: coefficient of x^m is (m-1) a(m-1) + a(m-1) - a(m) = m a(m-1) - a(m), m >= 1; m = 0: -a0 = -1
+report("5.1 sum n! x^n: x^2 y' + (x-1) y = -1 through x^19",
+       -F[0] == -1 and all(m * F[m - 1] - F[m] == 0 for m in range(1, 20)))
+# x^2 y'' + (3x - 1) y' + y: coefficient of x^m is m(m-1) a_m + 3 m a_m - (m+1) a_(m+1) + a_m
+report("5.1 sum n! x^n: x^2 y'' + (3x-1) y' + y = 0 through x^18",
+       all((m * (m - 1) + 3 * m + 1) * F[m] - (m + 1) * F[m + 1] == 0 for m in range(19)))
+r2 = sp.sqrt(2)
+yy = 1 / (1 - r2 * x)
+report("5.1 (1 - sqrt2 X)^-1: (2X^2 - 1) y'' + 8X y' + 4y = 0",
+       sp.simplify((2 * x ** 2 - 1) * sp.diff(yy, x, 2) + 8 * x * sp.diff(yy, x) + 4 * yy) == 0)
+report("5.1 sqrt2^n: a(n+2) - 2 a(n) = 0",
+       all(sp.simplify(r2 ** (n + 2) - 2 * r2 ** n) == 0 for n in range(20)))
 print("all checks passed")

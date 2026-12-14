@@ -1,0 +1,3 @@
+nullspace dim 1
+equals C(n,k): True
+only trivial (A, B) for deg <= 4: True

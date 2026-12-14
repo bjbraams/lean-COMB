@@ -138,3 +138,16 @@ not cite it.
   `mul_eq_one_comm`). F12: Prior formalization corrected against lean-COMB 8341dcc (no first-kind
   binomial recurrence, no `k = 2` values, ordinary gf of the second kind only). F13: locators
   aligned between README and docstrings.
+
+## Retarget to the submission pins (2026-12-06)
+
+- Pins: Mathlib 1b1ccf4, Tau Ceti 2fd255d. Namespace `TauCetiRoadmap.StirlingLahAndBellNumbers`.
+- Not at the pin: `TauCeti.pow_eq_sum_stirlingSecond_mul_descPochhammer_eval`,
+  `TauCeti.fwdDiff_iter_pow_apply_zero`. Now owned: 1.3 `X_pow_eq_sum_stirlingSecond_mul_descPochhammer`
+  (route by evaluation over ℤ at naturals + `Polynomial.eq_of_infinite_eval_eq` + map); the
+  evaluated form is a prose corollary used in routes. Explicit formula (3.2) rerouted through
+  Mathlib `fwdDiff_iter_choose_zero`, `fwdDiff_iter_eq_sum_shift`, `Finset.sum_comm`.
+- Locators: GKP (6.10) p. 262 and Stanley (1.94d) p. 74 added; Comtet [4a] is in §5.4 before
+  Theorem 5.4A (Theorem A is [4b]–[4d]), corrected.
+- #3561 checked at head 6386894: 1.1 `egf` verbatim, 2.1, 2.2 (over ℚ), 2.3 as cited.
+- 50 Lean-named theorems, 50 `sorry`; compiles with only sorry warnings.

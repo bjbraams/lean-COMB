@@ -1,21 +1,20 @@
 # Roadmap: Stirling, Lah and Bell numbers
 
-**Summary.** The Stirling numbers of the first kind `[n k]` count permutations of an `n`-element
-set by number of cycles, the Stirling numbers of the second kind `S(n, k)` count set partitions by
+**Summary.** The Stirling numbers of the first kind `[n k]` count permutations of an `n`-element set
+by number of cycles, the Stirling numbers of the second kind `S(n, k)` count set partitions by
 number of blocks, the Lah numbers `L(n, k)` count set partitions into linearly ordered blocks, and
-the Bell numbers `ϖₙ` count all set partitions. Mathlib defines `[n k]`, `S(n, k)` and `ϖₙ` by
-their recurrences. This roadmap defines the signed Stirling numbers `s(n, k) = (-1)^(n-k) [n k]`
-in `ℤ`, the Lah numbers in `ℕ` by their recurrence, the number of cycles of a permutation (fixed
-points counted) and partitions into linearly ordered blocks, and proves:
-- the coefficients of the rising factorial are `[n k]` over every semiring and those of the
-  falling factorial are `s(n, k)` over every ring; `Xⁿ = ∑ₖ (-1)^(n-k) S(n, k) X^(k↑)` over every
-  ring; the orthogonality relations `∑ₖ S(n, k) s(k, m) = δₙₘ = ∑ₖ s(n, k) S(k, m)` and Stirling
-  inversion over every commutative ring;
+the Bell numbers `ϖₙ` count all set partitions. Mathlib defines `[n k]`, `S(n, k)` and `ϖₙ` by their
+recurrences. This roadmap defines the signed Stirling numbers `s(n, k) = (-1)^(n-k) [n k]` in `ℤ`,
+the Lah numbers in `ℕ` by their recurrence and partitions into linearly ordered blocks, and proves:
+- the coefficients of the rising factorial are `[n k]` over every semiring and those of the falling
+  factorial are `s(n, k)` over every ring; `Xⁿ = ∑ₖ S(n, k) X^(k↓)` and
+  `Xⁿ = ∑ₖ (-1)^(n-k) S(n, k) X^(k↑)` over every ring; the orthogonality relations
+  `∑ₖ S(n, k) s(k, m) = δₙₘ = ∑ₖ s(n, k) S(k, m)` and Stirling inversion over every commutative
+  ring;
 - the binomial recurrences `S(n + 1, m + 1) = ∑ₖ C(n, k) S(k, m)` and
   `[n + 1, m + 1] = ∑ₖ [n k] C(k, m)`, and `S(n + 1, 2) = 2ⁿ - 1`, `[n + 1, 2] = n! Hₙ`;
-- for a finite type with `n` elements, the permutations with `k` cycles number `[n k]`, the sign
-  of a permutation with `c` cycles is `(-1)^(n-c)`, and the surjections onto a `k`-element type
-  number `k! S(n, k)`;
+- for a finite type with `n` elements, the permutations with `k` cycles, fixed points counted as
+  cycles, number `[n k]`, and the surjections onto a `k`-element type number `k! S(n, k)`;
 - over a commutative `ℚ`-algebra: column exponential generating functions with zero constant term
   give the bivariate one, `k! ∑ₙ [n k] Xⁿ/n! = (log (1/(1 - X)))ᵏ`,
   `k! ∑ₙ s(n, k) Xⁿ/n! = (log (1 + X))ᵏ` and `k! ∑ₙ L(n, k) Xⁿ/n! = (X/(1 - X))ᵏ`; over every
@@ -31,12 +30,14 @@ points counted) and partitions into linearly ordered blocks, and proves:
   number `L(n, k)`; the matrices `((-1)^(n-k) L(n, k))` and `(L(n, k))` are mutually inverse; and
   `L(n, k) = ∑ⱼ [n j] S(j, k)`.
 
-The roadmap rests on Mathlib's Stirling, Bell and Pochhammer vocabulary, its permutation cycle
-types, symmetric polynomials and formal power series, and on Tau Ceti's expansion of powers in
-falling factorials, forward differences, complete homogeneous generating function and formal
-logarithm. It consumes the set-partition count and the exponential generating functions of the
-second kind and of the Bell numbers from the roadmap on the exponential formula and labelled
-structures, the Eulerian numbers and Worpitzky's identity of
+The roadmap rests on Mathlib's Stirling, Bell and Pochhammer vocabulary, its permutations, symmetric
+polynomials, forward differences and formal power series, and on Tau Ceti's number of cycles of a
+permutation with its sign formula (`TauCeti.orbitCount`, the cycle count of
+[BelyiMaps](../BelyiMaps/README.md) 0.5), falling-factorial lemmas, complete homogeneous generating
+function and formal logarithm. It consumes the set-partition count and the exponential generating
+functions of the second kind and of the Bell numbers from
+[ExponentialFormulaAndLabelledStructures](../ExponentialFormulaAndLabelledStructures/README.md) 1.1,
+2.1 and 2.2, the Eulerian numbers and Worpitzky's identity of
 [ClassicalArithmeticCompletion](../ClassicalArithmeticCompletion/README.md) 2.18 and 2.39, and the
 complex Lah numbers of [SpecialFunctionsGamma](../SpecialFunctionsGamma/README.md) 4.3.
 
@@ -53,24 +54,25 @@ complex Lah numbers of [SpecialFunctionsGamma](../SpecialFunctionsGamma/README.m
 - **Factorial powers.** `X^(n↑) = ascPochhammer R n = X(X + 1)⋯(X + n - 1)` over a semiring and
   `X^(n↓) = descPochhammer R n = X(X - 1)⋯(X - n + 1)` over a ring.
 - **Bell numbers.** `ϖₙ = Nat.bell n` (Mathlib, by `ϖ(n + 1) = ∑ᵢ C(n, i) ϖ(n - i)`).
-- **Permutations and partitions.** Types are finite with decidable equality, possibly empty.
-  `Equiv.Perm.numCycles σ` is the number of parts of Mathlib's `Equiv.Perm.partition σ`, which
-  counts fixed points as cycles of length one (Mathlib's `Equiv.Perm.cycleType` omits them). Counts
+- **Permutations and partitions.** Types are finite with decidable equality, possibly empty. The
+  number of cycles of a permutation `σ` is Tau Ceti's `TauCeti.orbitCount σ`, the number of classes
+  of `Equiv.Perm.SameCycle σ`, which is the cycle count of BelyiMaps 0.5. It counts fixed points as
+  cycles of length one (Mathlib's `Equiv.Perm.cycleType` omits them), and it is the number of parts
+  of Mathlib's `Equiv.Perm.partition σ` (`Equiv.Perm.orbitCount_eq_card_parts_partition`). Counts
   are `Nat.card` of subtypes. A partition of a finset `s` into linearly ordered blocks is an element
   of `Finpartition.WithBlockOrders s`: a `Finpartition s` with an enumeration `B ≃ Fin #B` of each
   block.
 - **Eulerian numbers.** The descent count of `σ : Equiv.Perm (Fin n)` is the number of `i` with
   `i + 1 < n` and `σ(i + 1) < σ(i)`, and `A(n, q)` is the number of `σ` with `q` descents, as in
   ClassicalArithmeticCompletion 2.18; `Suggested.lean` carries a local copy.
-- **Generating functions.** Formal power series over a commutative `ℚ`-algebra `A` for
-  exponential generating functions, over a commutative ring for ordinary ones. The exponential
-  generating function of `a : ℕ → A` is `∑ₙ aₙ Xⁿ/n!`, the definition of the roadmap on the
-  exponential formula and labelled structures, 1.1, of which `Suggested.lean` carries a verbatim
-  copy. The exponential of a series `C` with constant coefficient `0` is
-  `(PowerSeries.exp A).subst C`; `log (1 + X)` is Mathlib's `PowerSeries.log A`, and
-  `log (1/(1 - X))` is `PowerSeries.logOf (PowerSeries.mk 1)`, where `PowerSeries.mk 1` is
-  `1/(1 - X)` and `PowerSeries.logOf f` is `log` composed with `f - 1`. `Hₙ` is Mathlib's
-  `harmonic n` in `ℚ`.
+- **Generating functions.** Formal power series over a commutative `ℚ`-algebra `A` for exponential
+  generating functions, over a commutative ring for ordinary ones. The exponential generating
+  function of `a : ℕ → A` is `∑ₙ aₙ Xⁿ/n!`, the definition of
+  ExponentialFormulaAndLabelledStructures 1.1, of which `Suggested.lean` carries a verbatim copy.
+  The exponential of a series `C` with constant coefficient `0` is `(PowerSeries.exp A).subst C`;
+  `log (1 + X)` is Mathlib's `PowerSeries.log A`, and `log (1/(1 - X))` is
+  `PowerSeries.logOf (PowerSeries.mk 1)`, where `PowerSeries.mk 1` is `1/(1 - X)` and
+  `PowerSeries.logOf f` is `log` composed with `f - 1`. `Hₙ` is Mathlib's `harmonic n` in `ℚ`.
 - **Powers and junk values.** `0⁰ = 1` throughout, in `jⁿ` at `j = 0` and in Dobiński's formula.
   Natural subtraction appears in `n - m` for `m ≤ n` (a hypothesis), in `n - j` for `j ≤ n` (a
   hypothesis), and in sign exponents, where it is harmless as above.
@@ -90,12 +92,14 @@ Pochhammer recurrences are the starting point; nothing in this layer uses a supp
   `signedStirlingFirst_succ_zero`, `signedStirlingFirst_succ_succ`). `s(0, 0) = 1`,
   `s(0, k + 1) = 0`, `s(n + 1, 0) = 0` and `s(n + 1, k + 1) = s(n, k) - n s(n, k + 1)`
   [Ch, Theorem 8.7(a), (8.26), p. 293].
-- **Triangle and absolute values** (`signedStirlingFirst_eq_zero_of_lt`,
-  `signedStirlingFirst_self`, `natAbs_signedStirlingFirst`). `s(n, k) = 0` for `n < k`,
-  `s(n, n) = 1` and `|s(n, k)| = [n k]`.
+- **Triangle and absolute values** (`signedStirlingFirst_eq_zero_of_lt`, `signedStirlingFirst_self`,
+  `natAbs_signedStirlingFirst`). `s(n, k) = 0` for `n < k`, `s(n, n) = 1` and `|s(n, k)| = [n k]`.
 
-**Suggested proof:** unfold, and for the recurrence use `Nat.stirlingFirst_succ_succ` with
-`(-1)^(n-k) = -(-1)^(n-(k+1))` for `k < n`; the cases `k ≥ n` are the triangle.
+These seven statements are the API of the definition. `Suggested.lean` proves them (no `sorry`);
+they are not targets.
+
+**Proof** (as in `Suggested.lean`): unfold, and for the recurrence use `Nat.stirlingFirst_succ_succ`
+with `(-1)^(n-k) = -(-1)^(n-(k+1))` for `k < n`; the cases `k ≥ n` are the triangle.
 
 **Checks.**
 - `s(3, ·) = (0, 2, -3, 1)` and `s(4, ·) = (0, -6, 11, -6, 1)`.
@@ -123,53 +127,69 @@ falling case uses `X^((n+1)↓) = X^(n↓) (X - n)` and the recurrence of 1.1.
 **Checks.**
 - `X^(3↑) = X³ + 3X² + 2X` and `X^(4↓) = X⁴ - 6X³ + 11X² - 6X`.
 - Over `ℤ`, every coefficient of `X^(n↑)` and `X^(n↓)` for `n ≤ 8` agrees with `[n k]` and
-  `s(n, k)` (script).
+  `s(n, k)`.
 - Negative control: the coefficient of `X` in `X^(3↑)` is `[3 1] = 2`, not `[3 2] = 3`; the index
   is not reversed.
 
-### 1.3 Powers in rising factorials
+### 1.3 Powers in factorial powers
 
-*Needs:* Tau Ceti `TauCeti.pow_eq_sum_stirlingSecond_mul_descPochhammer_eval`; Mathlib
-`ascPochhammer_eval_neg_eq_descPochhammer`, `ascPochhammer_map`, `descPochhammer_map`.
+*Needs:* Mathlib `Nat.pow_eq_sum_stirlingSecond_mul_descFactorial`,
+`descPochhammer_eval_eq_descFactorial`, `Polynomial.eq_of_infinite_eval_eq`, `descPochhammer_map`;
+for the rising form `ascPochhammer_eval_neg_eq_descPochhammer`, `ascPochhammer_map`; for the prose
+corollary `Polynomial.eval_finsetSum`.
 
+- **Powers in falling factorials** (`X_pow_eq_sum_stirlingSecond_mul_descPochhammer`). Over every
+  ring, `Xⁿ = ∑_{k ≤ n} S(n, k) X^(k↓)` [GKP, (6.10), p. 262; St, (1.94d), p. 74].
 - **Powers in rising factorials** (`X_pow_eq_sum_stirlingSecond_mul_ascPochhammer`). Over every
-  ring, `Xⁿ = ∑ₖ (-1)^(n-k) S(n, k) X^(k↑)` [GKP, (6.12), p. 263].
+  ring, `Xⁿ = ∑_{k ≤ n} (-1)^(n-k) S(n, k) X^(k↑)` [GKP, (6.12), p. 263].
 
-The expansion `Xⁿ = ∑ₖ S(n, k) X^(k↓)` is Tau Ceti's
-`TauCeti.pow_eq_sum_stirlingSecond_mul_descPochhammer_eval` at `x = X` in `R[X]`, with the
-falling factorial of `R[X]` evaluated at `X` identified with that of `R` by `descPochhammer_map`;
-it is not restated.
+Mathlib has only the evaluation of the falling form at natural numbers
+(`Nat.pow_eq_sum_stirlingSecond_mul_descFactorial`); the polynomial identities over every ring are
+not in Mathlib or Tau Ceti, and Tau Ceti's Mahler-basis form on `ℤ_p` (Nearby, not here) does not
+give it.
 
-**Suggested proof:** apply the Tau Ceti expansion in the ring `R[X]` at `x = -X`, rewrite each
-`(descPochhammer R[X] k).eval (-X)` by `ascPochhammer_eval_neg_eq_descPochhammer` as
-`(-1)ᵏ X^(k↑)` (with `ascPochhammer_map` along `C` to return to `R`), and multiply by `(-1)ⁿ`.
+Evaluated at an element `x` of a ring (`Polynomial.eval_finsetSum`), the falling form gives
+`xⁿ = ∑ₖ S(n, k) x^(k↓)`; this is a prose corollary, and it is the form used in the routes below.
+
+**Suggested proof:** for the falling form work over `ℤ`: at every natural number `m` the two sides
+evaluate to `mⁿ` and `∑ₖ S(n, k) m(m - 1)⋯(m - k + 1)`, which agree by
+`Nat.pow_eq_sum_stirlingSecond_mul_descFactorial` and `descPochhammer_eval_eq_descFactorial`, so the
+polynomials are equal by `Polynomial.eq_of_infinite_eval_eq`; map to `R` along `ℤ → R` with
+`descPochhammer_map`. The rising form is the falling form with `X` negated, as in GKP: compose it
+with `-X`, rewrite each `(X^(k↓)).comp (-X)` as `(-1)ᵏ X^(k↑)` by
+`ascPochhammer_eval_neg_eq_descPochhammer` over `R[X]` at `-X` (with `ascPochhammer_map` and
+`descPochhammer_map` along `C`), multiply by `(-1)ⁿ`, and use `(-1)^(n-k) (-1)ᵏ = (-1)ⁿ` for
+`k ≤ n`.
 
 **Checks.**
+- `n = 3`: `X^(1↓) + 3 X^(2↓) + X^(3↓) = X + 3X² - 3X + X³ - 3X² + 2X = X³`.
 - `n = 2`: `X^(2↑) - X^(1↑) = X² + X - X = X²`.
-- Over `ℤ`, the identity holds for every `n ≤ 8` (script).
-- Negative control: without the signs, `n = 2` gives `X^(2↑) + X^(1↑) = X² + 2X`.
+- Over `ℤ`, both forms hold for every `n ≤ 8`.
+- Negative control: with the rising factorials in the falling form, `n = 2` gives
+  `X^(1↑) + X^(2↑) = X² + 2X`; the rising form needs the signs.
+- Negative control: `n = 0`: `X⁰ = 1 = S(0, 0) X^(0↓)`; a sum over `1 ≤ k ≤ n` gives `0`.
 
 ### 1.4 Orthogonality and inversion
 
-*Needs:* 1.2; Tau Ceti `TauCeti.pow_eq_sum_stirlingSecond_mul_descPochhammer_eval`,
-`TauCeti.monic_descPochhammer`; Mathlib `mul_eq_one_comm`.
+*Needs:* 1.2, 1.3; Mathlib `mul_eq_one_comm`.
 
 - **Orthogonality** (`sum_stirlingSecond_mul_signedStirlingFirst`,
   `sum_signedStirlingFirst_mul_stirlingSecond`). For all `n, m`,
   `∑_{k ≤ n} S(n, k) s(k, m) = δₙₘ` and `∑_{k ≤ n} s(n, k) S(k, m) = δₙₘ`
   [St, Proposition 1.9.1(a), p. 76; GKP, (6.31), p. 266].
 - **Falling-factorial coordinates** (`eq_sum_coeff_mul_stirlingSecond`). Over a commutative ring,
-  if `f = ∑_{k ≤ N} c_k X^(k↓)` then `c_m = ∑_{j ≤ N} [Xʲ] f · S(j, m)` for `m ≤ N`; in particular
-  the coordinates of a polynomial in falling factorials are unique.
+  if `f = ∑_{k ≤ N} c_k X^(k↓)` then `c_m = ∑_{j ≤ N} [Xʲ] f · S(j, m)` for `m ≤ N`.
 - **Stirling inversion** (`forall_eq_sum_stirlingSecond_iff`). For sequences `a, b` in a
   commutative ring, `bₙ = ∑ₖ S(n, k) aₖ` for all `n` if and only if `aₙ = ∑ₖ s(n, k) bₖ` for all
   `n` [St, Proposition 1.9.1(b), p. 76, there over a field; the proof works over every
   commutative ring].
 
-The statement that the lower triangular matrices `(S(n, k))` and `(s(n, k))` indexed by
+Since the right side of the coordinate formula depends only on `f`, the coordinates of a
+polynomial in falling factorials are unique; this is how 2.1, 4.5 and 6.3 use it. The statement
+that the lower triangular matrices `(S(n, k))` and `(s(n, k))` indexed by
 `Fin (N + 1)` are mutually inverse is a restatement of the two orthogonality sums.
 
-**Suggested proof:** for the first relation, expand `Xⁿ` by the Tau Ceti expansion in `ℤ[X]` and
+**Suggested proof:** for the first relation, expand `Xⁿ` by 1.3 in `ℤ[X]` and
 each `X^(k↓)` by 1.2, and compare coefficients of `Xᵐ`. The second follows from the first for the
 truncated matrices over `Fin (N + 1)`, which are square, by `mul_eq_one_comm`. The coordinate
 formula substitutes 1.2 into `f` and applies the second relation; inversion substitutes one side
@@ -177,20 +197,19 @@ into the other and applies the two relations, the sums being triangular.
 
 **Checks.**
 - `n = 3`, `m = 1`: `∑ₖ S(3, k) s(k, 1) = 1·1 + 3·(-1) + 1·2 = 0`.
-- With `aₖ = 1`, `bₙ = ϖₙ`, inversion gives `∑ₖ s(n, k) ϖₖ = 1` for `n = 0, …, 7` (script).
+- With `aₖ = 1`, `bₙ = ϖₙ`, inversion gives `∑ₖ s(n, k) ϖₖ = 1` for `n = 0, …, 7`.
 - `X² + 1 = 1 + X^(1↓) + X^(2↓)`, and the coordinate formula returns `(1, 1, 1)`.
 - Negative control: the unsigned sum `∑ₖ S(3, k) [k 1]` is `6`, not `0`.
 
 ### Dependencies
 
-Layer 1 uses Mathlib and Tau Ceti only.
+Layer 1 uses Mathlib only.
 
 ## Layer 2: further identities
 
 ### 2.1 Binomial recurrences
 
-*Needs:* 1.2, 1.4; Tau Ceti `TauCeti.pow_eq_sum_stirlingSecond_mul_descPochhammer_eval`; Mathlib
-`descPochhammer_succ_left`, `ascPochhammer_succ_left`, `add_pow`.
+*Needs:* 1.2, 1.3, 1.4; Mathlib `descPochhammer_succ_left`, `ascPochhammer_succ_left`, `add_pow`.
 
 - **Second kind** (`stirlingSecond_succ_succ_eq_sum_choose`).
   `S(n + 1, m + 1) = ∑_{k ≤ n} C(n, k) S(k, m)` [GKP, (6.15), p. 265].
@@ -198,11 +217,11 @@ Layer 1 uses Mathlib and Tau Ceti only.
   `[n + 1, m + 1] = ∑_{k ≤ n} [n k] C(k, m)` [GKP, (6.16), p. 265].
 
 **Suggested proof:** for the second kind, write `X^(n+1) = X ((X - 1) + 1)ⁿ`, expand by `add_pow`
-and each `(X - 1)ᵏ` by the Tau Ceti expansion in `ℤ[X]` composed with `X - 1`, and use
-`X · (X - 1)^(m↓) = X^((m+1)↓)` (`descPochhammer_succ_left`); comparing with the Tau Ceti
-expansion of `X^(n+1)` by the uniqueness of coordinates in 1.4 gives the identity. For the first
-kind, `X^((n+1)↑) = X · (X + 1)^(n↑)` (`ascPochhammer_succ_left`), expand `(X + 1)^(n↑)` by 1.2
-and `add_pow`, and compare coefficients of `X^(m+1)`.
+and each `(X - 1)ᵏ` by 1.3 in `ℤ[X]` composed with `X - 1`, and use `X · (X - 1)^(m↓) = X^((m+1)↓)`
+(`descPochhammer_succ_left`); comparing with the expansion 1.3 of `X^(n+1)` by the uniqueness of
+coordinates in 1.4 gives the identity. For the first kind, `X^((n+1)↑) = X · (X + 1)^(n↑)`
+(`ascPochhammer_succ_left`), expand `(X + 1)^(n↑)` by 1.2 and `add_pow`, and compare coefficients of
+`X^(m+1)`.
 
 **Checks.**
 - `S(4, 2) = C(3, 1) S(1, 1) + C(3, 2) S(2, 1) + C(3, 3) S(3, 1) = 3 + 3 + 1 = 7`.
@@ -228,16 +247,15 @@ and `add_pow`, and compare coefficients of `X^(m+1)`.
 
 ### 2.3 Power sums
 
-*Needs:* Tau Ceti `TauCeti.pow_eq_sum_stirlingSecond_mul_descPochhammer_eval`,
-`TauCeti.sum_Ico_descPochhammer_eval`.
+*Needs:* 1.3; Tau Ceti `TauCeti.sum_Ico_descPochhammer_eval`.
 
 `∑_{k<n} kᵐ = ∑ⱼ S(m, j) n^((j+1)↓)/(j + 1)` over a field of characteristic zero, and its
-cleared form over every ring, is a prose corollary: expand `kᵐ` by the Tau Ceti expansion and sum
+cleared form over every ring, is a prose corollary: expand `kᵐ` by 1.3 evaluated at `k` and sum
 each falling factorial over `[0, n)` by `TauCeti.sum_Ico_descPochhammer_eval`.
 
 **Checks.**
 - `m = 2`, `n = 4`: `0 + 1 + 4 + 9 = 14 = S(2, 1)·4·3/2 + S(2, 2)·4·3·2/3`.
-- The formula holds for `m < 7`, `n < 9` (script).
+- The formula holds for `m < 7`, `n < 9`.
 - Negative control: summing over `k ≤ n` instead of `k < n` at `m = 2`, `n = 4` gives `30`.
 
 ### Dependencies
@@ -246,37 +264,50 @@ Layer 2 uses Layer 1, Mathlib and Tau Ceti.
 
 ## Layer 3: permutations by cycles and surjections
 
-The definition is `Equiv.Perm.numCycles`.
+This layer has no definition of its own: the number of cycles of a permutation is Tau Ceti's
+`TauCeti.orbitCount` (Conventions).
 
 ### 3.1 Cycles of permutations
 
-*Needs:* 1.1; Mathlib `Equiv.Perm.partition`, `Equiv.Perm.parts_partition`,
-`Equiv.Perm.sum_cycleType`, `Equiv.Perm.sign_of_cycleType`, `Equiv.Perm.partition_eq_of_isConj`,
-`Equiv.Perm.decomposeOption`, `Fintype.equivFin`.
+*Needs:* [BelyiMaps](../BelyiMaps/README.md) 0.5 (the cycle count with fixed points, its invariance
+under transport and the sign identity); Tau Ceti `TauCeti.orbitCount`, `Equiv.orbitCount_permCongr`,
+`Equiv.Perm.orbitCount_pos`, `TauCeti.orbitCount_add_one_eq_of_semiconj`,
+`TauCeti.orbitCount_mul_swap_add_one`, `TauCeti.orbitCount_mul_comm`; Mathlib
+`Equiv.Perm.decomposeOption`, `Equiv.Perm.decomposeOption_symm_apply`, `Fintype.equivFin`,
+`Nat.stirlingFirst_succ_succ`; for the prose corollaries 1.1, 1.2 and Tau Ceti
+`Equiv.Perm.sign_eq_neg_one_pow_card_sub_orbitCount`.
 
-- **Number of cycles** (`Equiv.Perm.numCycles`). The number of parts of `σ.partition`.
-- **API** (`Equiv.Perm.numCycles_eq_card_cycleType_add`, `Equiv.Perm.numCycles_one`,
-  `Equiv.Perm.numCycles_conj`, `Equiv.Perm.numCycles_le_card`). The number of cycles is the number
-  of cycles of length at least two plus the number of fixed points; the identity has `card α`
-  cycles; the number is invariant under conjugation and at most `card α`.
-- **Sign** (`Equiv.Perm.sign_eq_neg_one_pow_numCycles`). A permutation of an `n`-element type
-  with `c` cycles has sign `(-1)^(n-c)`.
-- **Count** (`card_numCycles_eq_stirlingFirst`). The permutations of an `n`-element type with `k`
+- **Count** (`card_orbitCount_eq_stirlingFirst`). The permutations of an `n`-element type with `k`
   cycles number `[n k]` [St, Lemma 1.3.6, p. 26; GKP, (6.8), p. 261].
 
-The counting forms `∑_σ y^(numCycles σ) = y^(n↑)` and `∑_{numCycles σ = k} sign σ = s(n, k)` are
-prose corollaries of the count, the sign formula and 1.2.
+The number of cycles and its API are not owned here. Tau Ceti
+(`TauCeti/GroupTheory/Perm/OrbitCount/Basic.lean`), realising BelyiMaps 0.5, has the definition
+`TauCeti.orbitCount`, its comparison `Equiv.Perm.orbitCount_eq_card_parts_partition` with the number
+of parts of Mathlib's `Equiv.Perm.partition`, the value `TauCeti.orbitCount_one` at the identity,
+the invariance under conjugation `TauCeti.orbitCount_conj` and under relabelling
+`Equiv.orbitCount_permCongr`, the bound `Equiv.Perm.orbitCount_le_card` by the number of points, and
+the sign formula `Equiv.Perm.sign_eq_neg_one_pow_card_sub_orbitCount`: a permutation of an
+`n`-element type with `c` cycles has sign `(-1)^(n-c)`. The decomposition of the number of cycles
+into the cycles of length at least two and the fixed points is also BelyiMaps 0.5. None of these is
+restated; the count is stated on `TauCeti.orbitCount`.
 
-**Suggested proof:** the API follows from `Equiv.Perm.parts_partition`, which adds one part of
-size `1` for each fixed point to `σ.cycleType`, and `Equiv.Perm.partition_eq_of_isConj`. For the
-sign, `Equiv.Perm.sign_of_cycleType` gives `(-1)^(#supp σ + #cycleType σ)` and
-`Equiv.Perm.sum_cycleType` shows `#supp σ ≥ 2 #cycleType σ`, so the two exponents have the same
-parity. For the count, transport to `Fin n` along `Fintype.equivFin` (the number of cycles is
-invariant under relabelling, as for conjugation) and induct with
-`Equiv.Perm.decomposeOption : Perm (Option α) ≃ Option α × Perm α`: a permutation of
-`Option α` fixing `none` has one cycle more than its restriction, and each of the `n` other
-choices of the image of `none` keeps the number of cycles, which is the recurrence
-`[n + 1, k + 1] = n [n, k + 1] + [n k]`.
+Write `c(σ)` for the number of cycles. The counting forms `∑_σ y^(c(σ)) = y^(n↑)` and
+`∑_{c(σ) = k} sign σ = s(n, k)` are prose corollaries: the first of the count and 1.2, the second of
+the count, the sign formula above and the definition in 1.1.
+
+**Suggested proof:** induction on the number of points. Relabelling keeps the number of cycles
+(`Equiv.orbitCount_permCongr`), so with `Fintype.equivFin` it suffices to pass from a finite type
+`α` with `n` elements to `Option α`. The inverse of
+`Equiv.Perm.decomposeOption : Perm (Option α) ≃ Option α × Perm α` sends `(i, τ)` to
+`swap none i * optionCongr τ` (`Equiv.Perm.decomposeOption_symm_apply`). The permutation
+`optionCongr τ` has one cycle more than `τ`, by `TauCeti.orbitCount_add_one_eq_of_semiconj` along
+`some`, which misses exactly `none`; this is the case `i = none`. For `i = some a`, the product
+`swap none (some a) * optionCongr τ` has as many cycles as `optionCongr τ * swap (some a) none`
+(`TauCeti.orbitCount_mul_comm`), which has one cycle fewer than `optionCongr τ`
+(`TauCeti.orbitCount_mul_swap_add_one`, since `optionCongr τ` fixes `none`), so it has as many
+cycles as `τ`. Hence the permutations of `Option α` with `k + 1` cycles number
+`[n k] + n [n, k + 1]`, which is `Nat.stirlingFirst_succ_succ`; none has `0` cycles
+(`Equiv.Perm.orbitCount_pos`), and the only permutation of an empty type has `0` cycles.
 
 **Checks.**
 - On `Fin 3`: the identity has `3` cycles, a transposition `2`, a `3`-cycle `1`; the counts
@@ -289,17 +320,22 @@ choices of the image of `none` keeps the number of cycles, which is the recurren
 ### 3.2 Surjections
 
 *Needs:* Mathlib `Nat.stirlingSecond_succ_succ`, `Fintype.equivFin`; for the prose corollaries,
-Tau Ceti `TauCeti.fwdDiff_iter_pow_apply_zero`, Mathlib `fwdDiff_iter_eq_sum_shift`, and the
-roadmap on the exponential formula and labelled structures, 2.1.
+Mathlib `Nat.pow_eq_sum_stirlingSecond_mul_descFactorial`,
+`Nat.descFactorial_eq_factorial_mul_choose`, `Finset.sum_comm`, `fwdDiff_iter_eq_sum_shift`,
+`fwdDiff_iter_choose_zero`, and ExponentialFormulaAndLabelledStructures 2.1.
 
-- **Surjections** (`card_surjective`). The surjections from an `n`-element type onto a
-  `k`-element type number `k! S(n, k)` [St, §1.9, Twelvefold Way, entry 3, p. 75].
+- **Surjections** (`card_surjective_eq_factorial_mul_stirlingSecond`). The surjections from an
+  `n`-element type onto a `k`-element type number `k! S(n, k)` [St, §1.9, Twelvefold Way, entry 3,
+  p. 75].
 
-The explicit formula `k! S(n, k) = ∑ⱼ (-1)^(k-j) C(k, j) jⁿ` [GKP, (6.19), p. 265; St, (1.94a),
-p. 74] composes Tau Ceti's `TauCeti.fwdDiff_iter_pow_apply_zero` with Mathlib's
-`fwdDiff_iter_eq_sum_shift`; it is a prose corollary. That `S(n, k)` counts the set partitions of
-an `n`-element set into `k` blocks is the roadmap on the exponential formula and labelled
-structures, 2.1, and is not restated.
+The explicit formula `k! S(n, k) = ∑ⱼ (-1)^(k-j) C(k, j) jⁿ` in `ℤ` [GKP, (6.19), p. 265; St,
+(1.94a), p. 74] is a prose corollary: as functions of `j : ℕ`, `jⁿ = ∑ₘ m! S(n, m) C(j, m)` by
+`Nat.pow_eq_sum_stirlingSecond_mul_descFactorial` and `Nat.descFactorial_eq_factorial_mul_choose`.
+Substitute this into the alternating sum and exchange the two finite sums (`Finset.sum_comm`); for
+each `m` the inner sum `∑ⱼ (-1)^(k-j) C(k, j) C(j, m)` is the `k`-th forward difference of
+`j ↦ C(j, m)` at `0` (`fwdDiff_iter_eq_sum_shift`), which is `δₖₘ` (`fwdDiff_iter_choose_zero`).
+That `S(n, k)` counts the set partitions of an `n`-element set into `k` blocks is
+ExponentialFormulaAndLabelledStructures 2.1, and is not restated.
 
 **Suggested proof:** transport to `Fin n → Fin k`. A surjection `Fin (n + 1) → Fin (k + 1)`
 either restricts to a surjection on the first `n` points (`k + 1` choices of the last value) or
@@ -315,7 +351,9 @@ recurrence times `(k + 1)!`.
 
 ### Dependencies
 
-Layer 3 uses Layer 1 (signed values in the counting forms), Mathlib and Tau Ceti.
+Layer 3 uses Mathlib and Tau Ceti's number of cycles of a permutation (BelyiMaps 0.5); its prose
+corollaries use Layer 1 (1.1 and 1.2 in the counting forms) and
+ExponentialFormulaAndLabelledStructures 2.1.
 
 ## Layer 4: generating functions
 
@@ -330,19 +368,20 @@ Layer 3 uses Layer 1 (signed values in the counting forms), Mathlib and Tau Ceti
 
 No vanishing hypothesis on `a` is needed: the hypothesis forces `a(n, k) = 0` for `k > n`, since
 `Lᵏ` has order at least `k` and `A` is a `ℚ`-algebra. The bivariate generating functions
-`∑ₙ (∑ₖ [n k] yᵏ) Xⁿ/n! = exp (y log (1/(1 - X)))`, which is `∑ₙ y^(n↑) Xⁿ/n!` by 1.2 and the
-series `(1 - X)^(-y)` [GKP, (7.55), p. 352], and `∑ₙ (∑ₖ L(n, k) yᵏ) Xⁿ/n! = exp (yX/(1 - X))`
-[Co, Theorem 3.3B, [3j], p. 135] are one-step corollaries: this headline applied to 4.2 and 6.4.
-The second-kind form `∑ₙ (∑ₖ S(n, k) yᵏ) Xⁿ/n! = exp (y (eˣ - 1))` [GKP, (7.54), p. 352] is not
-a target here: it is the exponential formula of the roadmap on the exponential formula and
-labelled structures, 1.1, with the weights `(0, y, y, …)`, together with its 2.1.
+`∑ₙ (∑ₖ [n k] yᵏ) Xⁿ/n! = exp (y log (1/(1 - X)))`, which is `∑ₙ y^(n↑) Xⁿ/n!` by 1.2 and the series
+`(1 - X)^(-y)` [GKP, (7.55), p. 352], and `∑ₙ (∑ₖ L(n, k) yᵏ) Xⁿ/n! = exp (yX/(1 - X))` [Co, Theorem
+3.3B, [3j], p. 135] are one-step corollaries: this headline applied to 4.2 and 6.4. The second-kind
+form `∑ₙ (∑ₖ S(n, k) yᵏ) Xⁿ/n! = exp (y (eˣ - 1))` [GKP, (7.54), p. 352] is not a target here: it is
+the exponential formula of ExponentialFormulaAndLabelledStructures 1.1, with the weights
+`(0, y, y, …)`, together with its 2.1.
 
 **Suggested proof:** by `PowerSeries.coeff_subst'` the coefficient of `Xⁿ` in `exp (y L)` is
 `∑ₖ (yᵏ/k!) [Xⁿ] Lᵏ`, a finite sum since `[Xⁿ] Lᵏ = 0` for `k > n`; substitute the hypothesis.
 
 **Checks.**
-- `a(n, k) = S(n, k)`, `L = eˣ - 1` (the column generating functions of the supplier): the
-  coefficients of `exp (y (eˣ - 1))` are the row polynomials of `S` up to `X⁸` (script).
+- `a(n, k) = S(n, k)`, `L = eˣ - 1` (the column generating functions of
+  ExponentialFormulaAndLabelledStructures 2.2): the coefficients of `exp (y (eˣ - 1))` are the row
+  polynomials of `S` up to `X⁸`.
 - `a(n, k) = [n k]`, `L = log (1/(1 - X))`, `y = -1`: `n!`-scaled coefficients `1, -1, 0, 0, …`,
   which are those of `1 - X`.
 - Negative control: with `L = 1`, `a(0, k) = 1/k!` and `a(n, k) = 0` for `n ≥ 1` satisfy the
@@ -351,31 +390,37 @@ labelled structures, 1.1, with the weights `(0, y, y, …)`, together with its 2
 
 ### 4.2 Exponential generating functions of the first kind
 
-*Needs:* 1.1; Mathlib `PowerSeries.log`, `PowerSeries.logOf`, `PowerSeries.derivative_subst`;
-Tau Ceti `PowerSeries.logOf_eq_mk_iff`, `PowerSeries.derivative_mk_inv_smul`,
-`PowerSeries.logOf_mul`, `PowerSeries.logOf_one_sub_C_mul_X`.
+*Needs:* 1.1; Mathlib `PowerSeries.log`, `PowerSeries.logOf`, `PowerSeries.derivative_log`,
+`PowerSeries.derivative_pow`, `PowerSeries.derivative.ext`, `HasUniqueDiv.of_module_rat`,
+`PowerSeries.mk_one_pow_eq_mk_choose_add`; Tau Ceti `PowerSeries.logOf_eq_mk_iff`,
+`PowerSeries.derivative_mk_inv_smul`.
 
-- **First kind** (`egf_stirlingFirst`). Over a commutative `ℚ`-algebra, for every `k`,
-  `k! ∑ₙ [n k] Xⁿ/n! = (log (1/(1 - X)))ᵏ` and `k! ∑ₙ s(n, k) Xⁿ/n! = (log (1 + X))ᵏ`
-  [GKP, (7.50), p. 352; Ch, Theorem 8.3, (8.16), p. 282, and Corollary 8.1, (8.18), p. 283].
+- **First kind, unsigned** (`egf_stirlingFirst`). Over a commutative `ℚ`-algebra, for every `k`,
+  `k! ∑ₙ [n k] Xⁿ/n! = (log (1/(1 - X)))ᵏ`
+  [GKP, (7.50), p. 352; Ch, Corollary 8.1, (8.18), p. 283].
+- **First kind, signed** (`egf_signedStirlingFirst`). Over a commutative `ℚ`-algebra, for every
+  `k`, `k! ∑ₙ s(n, k) Xⁿ/n! = (log (1 + X))ᵏ` [Ch, Theorem 8.3, (8.16), p. 282].
 
-The second-kind analogue `k! ∑ₙ S(n, k) Xⁿ/n! = (eˣ - 1)ᵏ` is the roadmap on the exponential
-formula and labelled structures, 2.2, and is not restated.
+The second-kind analogue `k! ∑ₙ S(n, k) Xⁿ/n! = (eˣ - 1)ᵏ` is
+ExponentialFormulaAndLabelledStructures 2.2, and is not restated.
 
-**Suggested proof:** induction on `k`. Write `G = log (1/(1 - X)) = ∑_{n≥1} Xⁿ/n`: by
-`PowerSeries.logOf_mul` and `PowerSeries.logOf_one_sub_C_mul_X` at `c = 1`, `G = -logOf (1 - X)`
-has coefficients `1/n`, so by `PowerSeries.derivative_mk_inv_smul` its derivative is
-`PowerSeries.mk 1`. With `Fₖ = ∑ₙ [n k] Xⁿ/n!` the recurrence gives
-`(1 - X) F'ₖ₊₁ = Fₖ`, and `(Gᵏ⁺¹/(k + 1)!)' = (Gᵏ/k!) · PowerSeries.mk 1`; both sides of the
-claim have constant coefficient `0` for `k + 1 ≥ 1`, and over a `ℚ`-algebra a series is
-determined by its derivative and constant coefficient. The signed case is the same with
-`log (1 + X) = logOf (1 + X)`, derivative `(1 + X)⁻¹`, and the recurrence of 1.1.
+**Suggested proof:** induction on `k`. Write `G = log (1/(1 - X)) = ∑_{n≥1} Xⁿ/n`: since
+`mk 1 · mk 1 = mk (n ↦ n + 1)` (`PowerSeries.mk_one_pow_eq_mk_choose_add` at `d = 1`) is the
+derivative of `mk 1`, and `constantCoeff (mk 1) = 1`, `PowerSeries.logOf_eq_mk_iff` with `s = 1`
+gives the coefficients `1/n` of `G`, so by `PowerSeries.derivative_mk_inv_smul` its
+derivative is `PowerSeries.mk 1`. With `Fₖ = ∑ₙ [n k] Xⁿ/n!` the recurrence gives
+`(1 - X) F'ₖ₊₁ = Fₖ`, and `(Gᵏ⁺¹/(k + 1)!)' = (Gᵏ/k!) · PowerSeries.mk 1` by
+`PowerSeries.derivative_pow`; both sides of the claim have constant coefficient `0` for
+`k + 1 ≥ 1`, so they are equal by `PowerSeries.derivative.ext`, whose hypothesis `HasUniqueDiv A`
+holds for a `ℚ`-algebra by `HasUniqueDiv.of_module_rat`. The signed case is the same with
+`log (1 + X)`, whose derivative `∑ₙ (-1)ⁿ Xⁿ = (1 + X)⁻¹` is `PowerSeries.derivative_log`, and
+the recurrence of 1.1.
 
 **Checks.**
 - `k = 0`: both sides are `1`.
 - `log (1/(1 - X))` has coefficients `0, 1, 1/2, 1/3, …`; `k = 2`, `n = 3`:
   `2 · [3 2]/3! = 1 = [X³] (X + X²/2 + X³/3)²`.
-- The identities hold for `k ≤ 4` up to `X⁸` (script).
+- The identities hold for `k ≤ 4` up to `X⁸`.
 - Negative control: `[X²] log (1 + X) = -1/2`, while `[2 1]/2! = 1/2`; the unsigned numbers do not
   go with `log (1 + X)`.
 
@@ -392,13 +437,13 @@ determined by its derivative and constant coefficient. The signed case is the sa
 
 **Checks.**
 - `k = 0`: `∑ₙ S(n, 0) Xⁿ = 1` and the empty product is `1`.
-- The identity holds for `k ≤ 4` up to `X⁸` (script).
+- The identity holds for `k ≤ 4` up to `X⁸`.
 - Negative control: at `k = 1` without the factor `(1 - X)` the left side is `X + X² + X³ + ⋯`,
   not `X`.
 
 ### 4.4 Symmetric-function forms
 
-*Needs:* 1.2, 4.3; Mathlib `MvPolynomial.esymm`, `MvPolynomial.hsymm`,
+*Needs:* 1.2, 4.3; Mathlib `ascPochhammer_succ_right`, `MvPolynomial.esymm`, `MvPolynomial.hsymm`,
 `MvPolynomial.aeval_esymm_eq_multiset_esymm`, `Multiset.prod_X_add_C_coeff`; Tau Ceti
 `TauCeti.mk_aeval_hsymm_eq_prod_mk_pow`.
 
@@ -426,10 +471,9 @@ natural numbers is a natural number; the identity in `ℤ` therefore descends to
 
 ### 4.5 Eulerian numbers and Stirling numbers
 
-*Needs:* ClassicalArithmeticCompletion 2.18 (the definition) and 2.39(b), (d); Tau Ceti
-`TauCeti.pow_eq_sum_stirlingSecond_mul_descPochhammer_eval`; Mathlib `Nat.add_choose_eq`,
-`Nat.descFactorial_eq_factorial_mul_choose`, `Polynomial.eq_of_infinite_eval_eq`,
-`PowerSeries.mk_add_choose_mul_one_sub_pow_eq_one`; 1.4.
+*Needs:* 1.3, 1.4; ClassicalArithmeticCompletion 2.18 (the definition) and 2.39(b), (d); Mathlib
+`Nat.add_choose_eq`, `Nat.descFactorial_eq_factorial_mul_choose`,
+`Polynomial.eq_of_infinite_eval_eq`, `PowerSeries.mk_add_choose_mul_one_sub_pow_eq_one`.
 
 - **Eulerian to Stirling** (`factorial_mul_stirlingSecond_eq_sum_eulerianNumber`). For `m ≤ n`,
   `m! S(n, m) = ∑ₖ A(n, k) C(k, n - m)` [GKP, (6.39), p. 269].
@@ -447,8 +491,8 @@ ClassicalArithmeticCompletion 2.39(d), stated at natural arguments, together wit
 
 **Suggested proof:** by ClassicalArithmeticCompletion 2.39(b), (d), `xⁿ = ∑ₖ A(n, k) C(x + k, n)`
 at every natural `x`, hence over `ℚ[X]`. Vandermonde (`Nat.add_choose_eq`) gives
-`C(x + k, n) = ∑ⱼ C(k, n - j) C(x, j)` and `C(x, j) = x^(j↓)/j!`; comparing with the Tau Ceti
-expansion by the uniqueness of coordinates (1.4) gives `j! S(n, j) = ∑ₖ A(n, k) C(k, n - j)`.
+`C(x + k, n) = ∑ⱼ C(k, n - j) C(x, j)` and `C(x, j) = x^(j↓)/j!`; comparing with the expansion
+1.3 by the uniqueness of coordinates (1.4) gives `j! S(n, j) = ∑ₖ A(n, k) C(k, n - j)`.
 
 **Checks.**
 - `A(3, ·) = (1, 4, 1)`, `A(4, ·) = (1, 11, 11, 1)` (brute force over permutations).
@@ -460,7 +504,7 @@ expansion by the uniqueness of coordinates (1.4) gives `j! S(n, j) = ∑ₖ A(n,
 
 ### Dependencies
 
-Layer 4 uses Layer 1 (4.4 through 1.2, 4.5 through 1.4), Mathlib, Tau Ceti and
+Layer 4 uses Layer 1 (4.4 through 1.2, 4.5 through 1.3 and 1.4), Mathlib, Tau Ceti and
 ClassicalArithmeticCompletion 2.18 and 2.39. The prose corollaries of 4.1 use 6.4 (Layer 6 does
 not use Layer 4, so there is no cycle).
 
@@ -468,16 +512,16 @@ not use Layer 4, so there is no cycle).
 
 ### 5.1 Bell numbers as row sums
 
-*Needs:* 1.4, 2.1; Mathlib `Nat.bell_succ`; for the prose corollary, the roadmap on the
-exponential formula and labelled structures, 2.1.
+*Needs:* 2.1; Mathlib `Nat.bell_succ`; for the prose corollaries, 1.4 and
+ExponentialFormulaAndLabelledStructures 2.1.
 
-- **Row sums** (`bell_eq_sum_stirlingSecond`). `ϖₙ = ∑ₖ S(n, k)` [Co, Theorem 5.4A, [4a],
+- **Row sums** (`bell_eq_sum_stirlingSecond`). `ϖₙ = ∑ₖ S(n, k)` [Co, §5.4, [4a],
   p. 210].
 
-That `ϖₙ` counts the set partitions of an `n`-element set follows from this headline and the
-roadmap on the exponential formula and labelled structures, 2.1, and `∑ⱼ s(n, j) ϖⱼ = 1` is
-inversion (1.4) with `aₖ = 1`; these two are prose corollaries. The exponential generating
-function `exp (eˣ - 1)` of the Bell numbers is that roadmap's 2.2 and is not a target here.
+That `ϖₙ` counts the set partitions of an `n`-element set follows from this headline and
+ExponentialFormulaAndLabelledStructures 2.1, and `∑ⱼ s(n, j) ϖⱼ = 1` is inversion (1.4) with
+`aₖ = 1`; these two are prose corollaries. The exponential generating function `exp (eˣ - 1)` of the
+Bell numbers is that roadmap's 2.2 and is not a target here.
 
 **Suggested proof:** induction on `n`: `ϖ(n + 1) = ∑ᵢ C(n, i) ϖᵢ = ∑ᵢ C(n, i) ∑ₘ S(i, m)`, which
 is `∑ₘ S(n + 1, m + 1)` by 2.1.
@@ -492,45 +536,46 @@ is `∑ₘ S(n + 1, m + 1)` by 2.1.
 *Needs:* 5.1; Mathlib `Nat.pow_eq_sum_stirlingSecond_mul_descFactorial`, `hasSum_nat_add_iff'`,
 `hasSum_sum`, `NormedSpace.expSeries_div_hasSum_exp`, `Real.exp_eq_exp_ℝ`.
 
-- **Dobiński** (`hasSum_pow_mul_pow_div_factorial`). For every real `r`,
-  `∑ⱼ jⁿ rʲ/j! = eʳ ∑ₖ S(n, k) rᵏ`, and `∑ⱼ jⁿ/j! = e ϖₙ`, with `0⁰ = 1` [MS, Theorem 3.29(4), p.
-  63; MS, Theorem 3.20, (3.19), p. 60, and Co, Theorem 5.4A, [4d], p. 210, both there for `n ≥ 1`].
+- **Touchard-polynomial form** (`hasSum_pow_mul_pow_div_factorial`). For every `n` and every real
+  `r`, `∑ⱼ jⁿ rʲ/j! = eʳ ∑ₖ S(n, k) rᵏ`, with `0⁰ = 1` [MS, Theorem 3.29(4), p. 63].
+- **Dobiński** (`hasSum_pow_div_factorial`). For every `n`, `∑ⱼ jⁿ/j! = e ϖₙ`, with `0⁰ = 1`
+  [MS, Theorem 3.20, (3.19), p. 60, and Co, Theorem 5.4A, [4d], p. 210, both there for `n ≥ 1`].
 
 The `tsum` form `ϖₙ = e⁻¹ ∑ⱼ jⁿ/j!` is a prose corollary.
 
 **Suggested proof:** expand `jⁿ = ∑ₖ S(n, k) j^(k↓)` by
-`Nat.pow_eq_sum_stirlingSecond_mul_descFactorial`. For each `k`, the terms with `j < k` vanish,
-and after the shift `j = i + k` (`hasSum_nat_add_iff'`) the series is
-`rᵏ ∑ᵢ rⁱ/i! = rᵏ eʳ` (`NormedSpace.expSeries_div_hasSum_exp` with `Real.exp_eq_exp_ℝ`). Sum the
-finitely many series by `hasSum_sum`; at `r = 1` apply 5.1. For `r ≥ 0` the per-`k` series is
-also Tau Ceti's Poisson factorial-moment series
-`TauCeti.Probability.hasSum_descFactorial_poissonMeasure`, which is stated for `r : ℝ≥0` only.
+`Nat.pow_eq_sum_stirlingSecond_mul_descFactorial`. For each `k`, the terms with `j < k` vanish, and
+after the shift `j = i + k` (`hasSum_nat_add_iff'`) the series is `rᵏ ∑ᵢ rⁱ/i! = rᵏ eʳ`
+(`NormedSpace.expSeries_div_hasSum_exp` with `Real.exp_eq_exp_ℝ`). Sum the finitely many series by
+`hasSum_sum`. Dobiński's formula is the case `r = 1` with 5.1.
 
 **Checks.**
-- `n = 0`: `∑ 1/j! = e = e ϖ₀`; `n = 2`: `∑ j²/j! = 2e` (to 30 digits, script).
+- `n = 0`: `∑ 1/j! = e = e ϖ₀`; `n = 2`: `∑ j²/j! = 2e` (to 30 digits).
 - `n = 3`, `r = 2`: `e² (2 + 3·4 + 8) = 22 e² = 162.5592341764743…`.
 - `n = 2`, `r = -1`: `∑ⱼ j² (-1)ʲ/j! = e⁻¹ (-1 + 1) = 0`.
 - Negative control: with `0⁰ = 0`, `n = 0` gives `e - 1` instead of `e`.
 
 ### 5.3 Touchard's congruence
 
-*Needs:* 1.2, 1.4, 5.1; Mathlib `Polynomial.lsum`, `descPochhammer_mul`,
-`descPochhammer_eval_eq_descFactorial`, `Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero`,
-`ZMod.pow_card`, `add_pow_char_pow`, `ZMod.natCast_eq_natCast_iff`.
+*Needs:* 1.2, 1.4, 5.1; Mathlib `Polynomial.lsum`, `descPochhammer_mul`, `monic_descPochhammer`,
+`descPochhammer_natDegree`, `descPochhammer_eval_eq_descFactorial`,
+`Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero`, `ZMod.pow_card`, `add_pow_char_pow`,
+`ZMod.natCast_eq_natCast_iff`.
 
 - **Touchard's congruence for prime powers** (`bell_add_prime_pow_modEq`). For every prime `p`
-  and all `m, n`, `ϖ(n + pᵐ) ≡ m ϖₙ + ϖ(n + 1) (mod p)` [Co, Chapter V, Supplement,
-  Exercise 11, p. 225].
+  and all `m, n`, `ϖ(n + pᵐ) ≡ m ϖₙ + ϖ(n + 1) (mod p)` [Co, Chapter V, Exercise 11, p. 225].
 
 Touchard's congruence `ϖ(n + p) ≡ ϖₙ + ϖ(n + 1) (mod p)` is the case `m = 1`.
 
 **Suggested proof:** let `φ : (ZMod p)[X] → ZMod p` be the linear map with `φ(Xⁿ) = ϖₙ`
 (`Polynomial.lsum`). By 1.2 and `∑ⱼ s(k, j) ϖⱼ = 1` (5.1, 1.4), `φ(X^(k↓)) = 1` for every `k`.
 Since `X^(k↓) · (X^(j↓)).comp (X - k) = X^((k+j)↓)` (`descPochhammer_mul`),
-`φ(X^(k↓) · q.comp (X - k)) = φ(q)` for every `q`. In `ZMod p`, `X^(p↓) = X^p - X` (both are monic
-of degree `p` and vanish on all of `ZMod p`, by `descPochhammer_eval_eq_descFactorial` and
-`ZMod.pow_card`; apply `Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero` to the
-difference) and `q.comp (X - p) = q`, so `φ(X^p q) = φ((X + 1) q)` for every `q`, hence
+`φ(X^(k↓) · q.comp (X - k)) = φ(q)` for every `q`. In `ZMod p`, `X^(p↓) = X^p - X` (both are
+monic, by `monic_descPochhammer` over the field `ZMod p`, of degree `p`, by
+`descPochhammer_natDegree`, and vanish on all of `ZMod p`, by
+`descPochhammer_eval_eq_descFactorial` and `ZMod.pow_card`; apply
+`Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero` to the difference) and
+`q.comp (X - p) = q`, so `φ(X^p q) = φ((X + 1) q)` for every `q`, hence
 `φ(f(X^p) q) = φ(f(X + 1) q)` for every polynomial `f`. By induction on `m`, with
 `(X + 1)^(p^m) = X^(p^m) + 1` (`add_pow_char_pow`), `φ(X^(p^m) q) = φ(X q) + m φ(q)`; take
 `q = Xⁿ` and lift to `ℕ` by `ZMod.natCast_eq_natCast_iff`.
@@ -539,15 +584,15 @@ difference) and `q.comp (X - p) = q`, so `φ(X^p q) = φ((X + 1) q)` for every `
 - `p = 2`, `m = 1`, `n = 0`: `ϖ₂ = 2 ≡ ϖ₀ + ϖ₁ = 2 (mod 2)`.
 - `p = 3`, `m = 2`, `n = 0`: `ϖ₉ = 21147 ≡ 0 ≡ 2ϖ₀ + ϖ₁ = 3 (mod 3)`.
 - `m = 0`: `ϖ(n + 1) ≡ ϖ(n + 1)`.
-- The congruence holds for `p ∈ {2, 3, 5, 7, 11}`, `m < 4`, `n < 40` (script).
+- The congruence holds for `p ∈ {2, 3, 5, 7, 11}`, `m < 4`, `n < 40`.
 - Negative control: the reading `ϖ(pm + n)` gives at `p = 3`, `m = 2`, `n = 0`
   `ϖ₆ = 203 ≡ 2`, not `0 (mod 3)`.
 - Negative control: for the composite modulus `4`, `ϖ₄ = 15 ≡ 3`, while `ϖ₀ + ϖ₁ = 2`.
 
 ### Dependencies
 
-Layer 5 uses Layers 1 and 2, Mathlib and Tau Ceti; its prose corollaries use the roadmap on the
-exponential formula and labelled structures, 2.1 and 2.2.
+Layer 5 uses Layers 1 and 2 and Mathlib; its prose corollaries use
+ExponentialFormulaAndLabelledStructures 2.1 and 2.2.
 
 ## Layer 6: Lah numbers
 
@@ -567,21 +612,30 @@ of the complex Lah numbers).
 - **Values** (`Nat.lah_eq_zero_of_lt`, `Nat.lah_self`, `Nat.lah_one_right`,
   `Nat.lah_succ_self_left`). `L(n, k) = 0` for `n < k`, `L(n, n) = 1`, `L(n + 1, 1) = (n + 1)!`,
   `L(n + 1, n) = n(n + 1)`.
-- **Closed form** (`Nat.lah_mul_factorial`).
+- **Closed form** (`Nat.lah_succ_succ_mul_factorial`).
   `L(n + 1, k + 1) (k + 1)! = C(n, k) (n + 1)!` [Ch, (8.44), p. 303; GKP, Exercise 6.31, p. 312].
 - **Bridge** (`Complex.lah_eq_natCast`). The complex Lah numbers of SpecialFunctionsGamma 4.3 are
   the casts of `Nat.lah`.
 
-The division form `L(n, k) = C(n - 1, k - 1) n!/k!` for `1 ≤ k ≤ n` is a prose corollary of the
-closed form.
+The defining equations, the recurrence and the values are the API of the definition.
+`Suggested.lean` proves them (no `sorry`); they are not targets. The closed form and the bridge are
+the targets of this section. The division form `L(n, k) = C(n - 1, k - 1) n!/k!` for `1 ≤ k ≤ n` is
+a prose corollary of the closed form.
 
-**Suggested proof:** the values and the closed form by induction with the recurrence and Pascal's
-rule; the bridge by cases on `k = 0`, `n < k` and the closed form.
+`Nat.lah` is defined here alongside `Complex.lah` rather than consuming it, because the counting
+statement of 6.2 and the integer sums of 6.3 need values in `ℕ` and `ℤ`, and because
+SpecialFunctionsGamma 4.3 defines its numbers in `ℂ` by the division form and states neither the
+recurrence nor the closed form as a target (it uses the recurrence only in a route); both are
+here, and the bridge joins the two definitions.
+
+**Suggested proof:** the recurrence is the defining equation at `k = j + 1`, and the values follow
+by induction with it (as in `Suggested.lean`); the closed form by induction with the recurrence and
+Pascal's rule; the bridge by cases on `k = 0`, `n < k` and the closed form.
 
 **Checks.**
 - `L(3, ·) = (0, 6, 6, 1)`, `L(4, ·) = (0, 24, 36, 12, 1)`.
 - `L(n + 1, k + 1) (k + 1)! = C(n, k) (n + 1)!` for `n, k < 10`, and `Complex.lah n k` equals the
-  cast for `n, k < 11` (script).
+  cast for `n, k < 11`.
 - Negative control: the division form read without its range at `n = 1`, `k = 0` gives
   `C(0, 0) 1!/0! = 1`, while `L(1, 0) = 0`; it needs `k ≥ 1`.
 - Negative control: Comtet's signed numbers `(-1)ⁿ L(n, k)` are `(-6, -6, -1)` at `n = 3`; the
@@ -609,13 +663,15 @@ its own (`L(n, k - 1)` ways) or it is inserted into one of the `n + k` positions
 
 ### 6.3 Inverse relations
 
-*Needs:* 1.2, 1.4, 6.1; SpecialFunctionsGamma 4.3 (the two Lah expansions over `ℂ`); Tau Ceti
-`TauCeti.pow_eq_sum_stirlingSecond_mul_descPochhammer_eval`; Mathlib
+*Needs:* 1.2, 1.3, 1.4, 6.1; SpecialFunctionsGamma 4.3 (the two Lah expansions over `ℂ`); Mathlib
 `Polynomial.eq_of_infinite_eval_eq`, `ascPochhammer_map`, `descPochhammer_map`, `mul_eq_one_comm`.
 
-- **Inverse matrices** (`sum_neg_one_pow_mul_lah_mul_lah`). For all `n, m`,
-  `∑_{k ≤ n} (-1)^(n-k) L(n, k) L(k, m) = δₙₘ` and `∑_{k ≤ n} L(n, k) (-1)^(k-m) L(k, m) = δₙₘ`
-  [Co, Chapter III, Exercise 2(3), p. 156; Ch, Theorem 8.18, (8.53), p. 308, at `s = -1`].
+- **Inverse matrices, first relation** (`sum_neg_one_pow_mul_lah_mul_lah`). For all `n, m`,
+  `∑_{k ≤ n} (-1)^(n-k) L(n, k) L(k, m) = δₙₘ` [Co, Chapter III, Exercise 2(3), p. 156; Ch,
+  Theorem 8.18, (8.53), p. 308, at `s = -1`; Ai, Exercise 2.41, p. 76].
+- **Inverse matrices, second relation** (`sum_lah_mul_neg_one_pow_mul_lah`). For all `n, m`,
+  `∑_{k ≤ n} L(n, k) (-1)^(k-m) L(k, m) = δₙₘ` (the same locators; the product in the other
+  order).
 - **Stirling product** (`lah_eq_sum_stirlingFirst_mul_stirlingSecond`).
   `L(n, k) = ∑ⱼ [n j] S(j, k)` [Ch, Remark 8.6, pp. 304–305; Co, Chapter III, Exercise 2(4),
   p. 156, in signed form].
@@ -626,18 +682,19 @@ commutative ring are SpecialFunctionsGamma 4.3, stated over `ℂ`, transported b
 `ascPochhammer_map`, `descPochhammer_map`; that `((-1)ⁿ L(n, k))` is an involution is the first
 relation with the sign split as `(-1)ⁿ (-1)ᵏ`. Both are prose corollaries.
 
-**Suggested proof:** the expansions above, composed, express `X^(n↑)` in rising factorials; by
-the uniqueness of coefficients (the rising factorials are monic of distinct degrees) the
-composite matrix is the identity, which is the second relation
-`∑ₖ L(n, k) (-1)^(k-m) L(k, m) = δₙₘ`, and the first follows from it for the truncated square
-matrices by `mul_eq_one_comm`. For the Stirling product expand `X^(n↑)` by 1.2 and each
-`Xʲ` by the Tau Ceti expansion, and compare with the first Lah expansion by the uniqueness of
+**Suggested proof:** expand `X^(n↓)` in rising factorials and each `X^(k↑)` in falling factorials
+by the expansions above (over `ℤ`); this gives
+`X^(n↓) = ∑ₘ (∑ₖ (-1)^(n-k) L(n, k) L(k, m)) X^(m↓)`, and the uniqueness of falling-factorial
+coordinates (`eq_sum_coeff_mul_stirlingSecond`, 1.4) gives the first relation. The second
+follows from it for the truncated square matrices over `Fin (N + 1)`, which are lower
+triangular, by `mul_eq_one_comm`. For the Stirling product expand `X^(n↑)` by 1.2 and each
+`Xʲ` by 1.3, and compare with the first Lah expansion by the uniqueness of
 coordinates in 1.4.
 
 **Checks.**
 - `n = 2`, `m = 1`: the terms of the first sum are `0, -2, 2`.
 - `n = 5`, `k = 2`: `∑ⱼ [5 j] S(j, 2) = 240 = L(5, 2)`.
-- Both relations hold for `n, m < 10` (script).
+- Both relations hold for `n, m < 10`.
 - Negative control: the unsigned sum `∑ₖ L(2, k) L(k, 1)` is `4`, not `0`.
 - Negative control: the reversed product `∑ⱼ S(5, j) [j 2]` is `250`, not `240`.
 
@@ -650,45 +707,47 @@ coordinates in 1.4.
 
 **Suggested proof:** for `k ≥ 1`, `(X · PowerSeries.mk 1)ᵏ = Xᵏ ∑ₙ C(k - 1 + n, k - 1) Xⁿ` by
 `PowerSeries.mk_one_pow_eq_mk_choose_add`, and the coefficient `C(n - 1, k - 1)` of `Xⁿ` is
-`k! L(n, k)/n!` by `Nat.lah_mul_factorial`; `k = 0` is `L(n, 0) = δₙ₀`.
+`k! L(n, k)/n!` by `Nat.lah_succ_succ_mul_factorial`; `k = 0` is `L(n, 0) = δₙ₀`.
 
 **Checks.**
 - `k = 1`: `∑ₙ n! Xⁿ/n! = X/(1 - X)` (from `n = 1`).
 - `k = 2`, `n = 3`: `2 · 6/3! = 2 = [X³] X²(1 + 2X + ⋯)`.
-- The identity holds for `k ≤ 4` up to `X⁸` (script).
+- The identity holds for `k ≤ 4` up to `X⁸`.
 - Negative control: without the factor `k!`, at `k = 2`, `n = 2` the left side has coefficient
   `L(2, 2)/2! = 1/2`, while `[X²] (X/(1 - X))² = 1`.
 
 ### Dependencies
 
-Layer 6 uses Layer 1 (1.2, 1.4), Mathlib, Tau Ceti and SpecialFunctionsGamma 4.3.
+Layer 6 uses Layer 1 (1.2, 1.3, 1.4), Mathlib and SpecialFunctionsGamma 4.3.
 
 ## Downstream consumers
 
-- Exponential Riordan arrays and partial Bell polynomials: the signed Stirling numbers (1.1), the
-  matrices `(s(n, k))`, `([n k])` and `(L(n, k))` through their column generating functions (4.2,
-  6.4), the column-to-bivariate step (4.1) and orthogonality (1.4); the partial Bell polynomials
-  at the constant sequence `1`, at the factorials and at `(j - 1)!` give `S(n, k)`, `L(n, k)` and
-  `[n k]`.
-- Connection constants of polynomial sequences and umbral calculus: the coefficients of the
-  factorial powers (1.2), powers in rising factorials (1.3), coordinates and inversion (1.4), and
-  the Lah numbers with their bridge and inverse relations (6.1, 6.3).
-- Euler and Nörlund polynomials: values of `s(n, k)`, `S(n, k)` and `L(n, k)` in Checks.
+- BellPolynomialsAndRiordanArrays 5.4 and 6.4 (the special values of the partial Bell polynomials,
+  and the Stirling and Lah arrays as exponential Riordan arrays): the signed Stirling numbers (1.1),
+  orthogonality (1.4), the column generating functions of the first kind (4.2), the Lah numbers
+  (6.1) and their column generating function (6.4).
+- EulerAndNorlundPolynomials 5.3, 7.1 and 7.3: the signed Stirling numbers (1.1), the coefficients
+  of the factorial powers (1.2), powers in falling factorials (1.3) and `[n + 1, 2] = n! Hₙ` (2.2),
+  each in a route.
+- FiniteOperatorCalculus 6.5 names the expansions of 1.2, 1.3 and 6.3 and the inverse relations of
+  1.4 and 6.3 as instances of its connection constants; no route there rests on them.
 
 ## Scope and ownership
 
 The roadmap is complete when Tau Ceti proves every target above. `Suggested.lean` states the
-headlines that carry a Lean name, each with every conclusion the README attaches to it; it is not
-an exhaustive acceptance test, and the other headlines are targets of the same standing, stated
-in prose.
+headlines that carry a Lean name, each with every conclusion the README attaches to it; every
+statement of the Summary is among them. It proves the API of the two recursive definitions (the
+seven statements of 1.1, and the defining equations, the recurrence and the values of 6.1), which
+are not targets. It is not an exhaustive acceptance test, and the other headlines are targets of the
+same standing, stated in prose.
 
 Owned here:
 - the signed Stirling numbers of the first kind with their API, the coefficients of both factorial
-  powers, powers in rising factorials, orthogonality, falling-factorial coordinates and Stirling
-  inversion (Layer 1);
+  powers, powers in falling and rising factorials, orthogonality, falling-factorial coordinates and
+  Stirling inversion (Layer 1);
 - the binomial recurrences, the values at `k = 2` and the power-sum formula (Layer 2);
-- the number of cycles of a permutation, its API and sign formula, the count of permutations by
-  cycles, the count of surjections and the explicit formula (Layer 3);
+- the count of permutations by number of cycles with its two counting forms, the count of
+  surjections and the explicit formula (Layer 3);
 - the column-to-bivariate step, the exponential generating functions of the first kind (signed and
   unsigned), the bivariate generating functions of the first kind and of the Lah numbers, the
   ordinary generating function of the second kind, the symmetric-function forms, the relation
@@ -697,30 +756,53 @@ Owned here:
 - `ϖₙ = ∑ₖ S(n, k)`, Dobiński's formula and Touchard's congruence for prime powers (Layer 5);
 - the Lah numbers in `ℕ`, their recurrence, closed form and bridge to the complex Lah numbers,
   partitions into linearly ordered blocks and their count, the inverse relations and the Stirling
-  product (Layer 6).
+  product, and the Lah expansions over every commutative ring and the Lah involution (prose)
+  (Layer 6).
 
 Consumed, not restated:
-- From the roadmap on the exponential formula and labelled structures: its exponential generating
-  function and the exponential formula (1.1; the definition copied verbatim), the count of set
-  partitions of an `n`-element set into `k` blocks as `S(n, k)` (2.1), the exponential generating
-  functions `(eˣ - 1)ᵏ/k!` of the columns of `S` and `exp (eˣ - 1)` of the Bell numbers (2.2), and
-  the bivariate generating function `exp (y (eˣ - 1))` of the second kind (1.1 with 2.1). This
-  roadmap does not restate them; it uses 2.1 only in prose corollaries (3.2, 5.1). Its 2.3, the
-  exponential generating function of permutations whose cycle lengths satisfy a predicate, is the
-  nearest result to 3.1 and 4.2; the count of permutations by number of cycles, the sign formula
-  and the first-kind generating functions are here.
+- BelyiMaps 0.5, realised in Tau Ceti (`TauCeti/GroupTheory/Perm/OrbitCount/Basic.lean`): the number
+  of cycles of a permutation with fixed points counted, its comparison with Mathlib's partition, its
+  value at the identity, its invariance under conjugation and relabelling, the bound by the number
+  of points and the sign formula. This roadmap defines no cycle count and restates none of these; it
+  owns the count of the permutations with `k` cycles, which BelyiMaps does not state.
+- ExponentialFormulaAndLabelledStructures: its exponential generating function and the exponential
+  formula (1.1; the definition copied verbatim), the count of set partitions of an `n`-element set
+  into `k` blocks as `S(n, k)` (2.1), the exponential generating functions `(eˣ - 1)ᵏ/k!` of the
+  columns of `S` and `exp (eˣ - 1)` of the Bell numbers (2.2), and the bivariate generating function
+  `exp (y (eˣ - 1))` of the second kind (1.1 with 2.1). This roadmap does not restate them; it uses
+  2.1 only in prose corollaries (3.2, 5.1). Its 2.3, the exponential generating function of
+  permutations whose cycle lengths satisfy a predicate, is the nearest result to 3.1 and 4.2; the
+  count of permutations by number of cycles and the first-kind generating functions are here.
 - ClassicalArithmeticCompletion 2.18 and 2.39: the descent count and the Eulerian numbers, their
   symmetry and Worpitzky's identity at natural arguments. The polynomial form of Worpitzky's
   identity is a prose corollary in 4.5.
 - SpecialFunctionsGamma 4.3: the complex Lah numbers `Complex.lah` (copied verbatim) and the Lah
   expansions over `ℂ`. This roadmap owns the natural-number Lah numbers, the bridge, the inverse
-  relations, the Stirling product, the counting interpretation and the generating function.
+  relations, the Stirling product, the counting interpretation and the generating function, and,
+  as prose corollaries in 6.3, the Lah expansions over every commutative ring and the Lah
+  involution.
 
-Boundary in one sentence: a statement whose subject is the signed Stirling numbers, the Lah
-numbers in `ℕ`, the number of cycles of a permutation, partitions into ordered blocks, an identity
-between the Stirling, Lah, Bell and Eulerian arrays, or Dobiński's formula is here; set
-partitions counted by `S(n, k)`, the exponential formula, the second-kind and Bell generating
-functions, Worpitzky's identity and the complex Lah numbers are with the suppliers above.
+Nearby, not here:
+[SpecialFunctionsGeneralizedHypergeometric](../SpecialFunctionsGeneralizedHypergeometric/README.md)
+3.4 expands the powers of the Euler operator `z d/dz` with the coefficients `S(k, j)` inside the
+statement of its differential equation, and SpecialFunctionsGamma 4.3 uses the recurrence of the Lah
+numbers in the route of its expansions; neither states a Stirling or Lah identity that is a target
+here. Likewise PadicDifferentialEquationsAndRigidCohomology RD.1.11 uses the Lah closed form in the
+Checks of the Dwork exponential module, and ClassicalArithmeticCompletion 2.2 uses
+`nʲ = ∑ₖ k! S(j, k) C(n, k)` in a route; neither states a target here. Tau Ceti's Mahler-basis
+expansion of the monomials (`TauCeti/NumberTheory/Padics/MahlerBasis/Polynomial.lean`), cited by
+[PadicFunctionalAnalysis](../PadicFunctionalAnalysis/README.md), states `xᵏ = ∑ₙ n! S(k, n) C(x, n)`
+as continuous maps `ℤ_p → ℤ_p`: the evaluated form of 1.3 in another setting, which does not give
+the polynomial identity over every ring. Tau Ceti's factorial moments of the Poisson law
+(`TauCeti/Probability/Distributions/Poisson/Basic.lean`) give, for a rate `r ≥ 0` only, the series
+`∑ⱼ j^(k↓) rʲ/j! = rᵏ eʳ` that the route of 5.2 sums for every real `r`; 5.2 does not use them.
+
+Boundary in one sentence: a statement whose subject is the signed Stirling numbers, the Lah numbers
+in `ℕ`, the number of permutations with a given number of cycles, partitions into ordered blocks, an
+identity between the Stirling, Lah, Bell and Eulerian arrays, or Dobiński's formula is here; the
+number of cycles of a permutation with its sign formula, set partitions counted by `S(n, k)`, the
+exponential formula, the second-kind and Bell generating functions, Worpitzky's identity at natural
+arguments and the complex Lah numbers are with the suppliers above.
 
 ## Exact supplier contracts
 
@@ -733,22 +815,26 @@ functions, Worpitzky's identity and the complex Lah numbers are with the supplie
   `Nat.bell_succ`; `ascPochhammer` (semiring) and `descPochhammer` (ring) with
   `ascPochhammer_succ_right`, `descPochhammer_succ_right`, `ascPochhammer_succ_left`,
   `descPochhammer_succ_left`, `ascPochhammer_eval_neg_eq_descPochhammer`, `descPochhammer_mul`,
-  `descPochhammer_eval_eq_descFactorial`, `ascPochhammer_map`; used in Layers 1–6.
+  `descPochhammer_eval_eq_descFactorial`, `monic_descPochhammer`, `descPochhammer_natDegree`,
+  `ascPochhammer_map`, `descPochhammer_map`; used in Layers 1–6.
 - Polynomials and sums: `Polynomial.eq_of_infinite_eval_eq`, `Polynomial.lsum`,
-  `Polynomial.eval_eq_sum_range`, `Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero`,
-  `add_pow`, `Nat.add_choose_eq`, `Nat.descFactorial_eq_factorial_mul_choose`, `harmonic` with
-  `harmonic_succ`, `fwdDiff_iter_eq_sum_shift`, `mul_eq_one_comm` (square matrices are
-  Dedekind-finite); used in 1.4, 2.1–2.2, 3.2, 4.5, 5.3, 6.3.
-- Permutations and partitions: `Equiv.Perm.partition`, `Equiv.Perm.parts_partition`,
-  `Equiv.Perm.sum_cycleType`, `Equiv.Perm.sign_of_cycleType`,
-  `Equiv.Perm.partition_eq_of_isConj`, `Equiv.Perm.decomposeOption`, `Fintype.equivFin`,
-  `Finpartition`; used in 3.1, 3.2, 6.2.
+  `Polynomial.as_sum_range'`, `Polynomial.eval_eq_sum_range`, `Polynomial.eval_finsetSum`,
+  `Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero`, `add_pow`, `Nat.add_choose_eq`,
+  `Nat.descFactorial_eq_factorial_mul_choose`, `harmonic` with `harmonic_succ`,
+  `mul_eq_one_comm` (square matrices are Dedekind-finite); used in 1.2–1.4, 2.1–2.2, 3.2, 4.5,
+  5.3, 6.3.
+- Forward differences and sums: `fwdDiff_iter_eq_sum_shift`, `fwdDiff_iter_choose_zero`,
+  `Finset.sum_comm`; used in 3.2.
+- Permutations and partitions: `Equiv.Perm.decomposeOption` with
+  `Equiv.Perm.decomposeOption_symm_apply`, `Fintype.equivFin`, `Finpartition`;
+  `Equiv.Perm.SameCycle`, `Equiv.Perm.partition` and `Equiv.Perm.cycleType`, named in Conventions
+  and in the Checks of 3.1; used in 3.1, 3.2, 6.2.
 - Symmetric polynomials: `MvPolynomial.esymm`, `MvPolynomial.hsymm`,
   `MvPolynomial.aeval_esymm_eq_multiset_esymm`, `Multiset.prod_X_add_C_coeff`; used in 4.4.
 - Formal power series: `PowerSeries.exp`, `PowerSeries.coeff_exp`, `PowerSeries.log`
-  (`log (1 + X)`), `PowerSeries.logOf`, `PowerSeries.subst`, `PowerSeries.coeff_subst'`,
-  `PowerSeries.HasSubst.of_constantCoeff_zero'`,
-  `PowerSeries.derivative_subst`,
+  (`log (1 + X)`) with `PowerSeries.derivative_log`, `PowerSeries.logOf`, `PowerSeries.subst`,
+  `PowerSeries.coeff_subst'`, `PowerSeries.HasSubst.of_constantCoeff_zero'`,
+  `PowerSeries.derivative_pow`, `PowerSeries.derivative.ext` with `HasUniqueDiv.of_module_rat`,
   `PowerSeries.mk_one_pow_eq_mk_choose_add`, `PowerSeries.mk_add_choose_mul_one_sub_pow_eq_one`;
   used in Layer 4 and 6.4.
 - Analysis and arithmetic: `NormedSpace.expSeries_div_hasSum_exp`, `Real.exp_eq_exp_ℝ`,
@@ -757,23 +843,30 @@ functions, Worpitzky's identity and the complex Lah numbers are with the supplie
 
 ### From Tau Ceti
 
-- `TauCeti.pow_eq_sum_stirlingSecond_mul_descPochhammer_eval`: `xᵐ = ∑ⱼ S(m, j) x^(j↓)` for `x`
-  in every ring; used in 1.3, 1.4, 2.1, 2.3, 4.5, 6.3.
-- `TauCeti.monic_descPochhammer`: the falling factorial is monic over every ring; used in 1.4.
-- `TauCeti.sum_Ico_descPochhammer_eval`: the sum of `x^(m↓)` over an integer interval; used in
-  2.3.
-- `TauCeti.fwdDiff_iter_pow_apply_zero`: `Δᵏ[tᵐ](0) = k! S(m, k)`; used in 3.2.
+- The number of cycles of a permutation, in `TauCeti/GroupTheory/Perm/OrbitCount/Basic.lean`, which
+  realises BelyiMaps 0.5: `TauCeti.orbitCount` with `Equiv.Perm.orbitCount_eq_card_parts_partition`,
+  `TauCeti.orbitCount_one`, `TauCeti.orbitCount_conj`, `Equiv.orbitCount_permCongr`,
+  `Equiv.Perm.orbitCount_le_card`, `Equiv.Perm.orbitCount_pos`, `TauCeti.orbitCount_mul_comm`,
+  `TauCeti.orbitCount_add_one_eq_of_semiconj` (adjoining a fixed point adds a cycle),
+  `TauCeti.orbitCount_mul_swap_add_one` (splicing a fixed point into another cycle removes a cycle)
+  and the sign formula `Equiv.Perm.sign_eq_neg_one_pow_card_sub_orbitCount`; used in 3.1.
+- `TauCeti.sum_Ico_descPochhammer_eval`: the sum of `x^(m↓)` over an integer interval; used in 2.3.
 - `TauCeti.mk_aeval_hsymm_eq_prod_mk_pow`: the generating function of the complete homogeneous
   symmetric polynomials as a product of geometric series; used in 4.4.
-- `TauCeti.Probability.hasSum_descFactorial_poissonMeasure`: the factorial moments of the Poisson
-  law, for `r : ℝ≥0`; an alternative step in 5.2 for `r ≥ 0`.
-- The formal logarithm: `PowerSeries.logOf_eq_mk_iff`,
-  `PowerSeries.derivative_mk_inv_smul`, `PowerSeries.logOf_mul`,
-  `PowerSeries.logOf_one_sub_C_mul_X`; used in 4.2.
+- The formal logarithm: `PowerSeries.logOf_eq_mk_iff` (the characterisation of `logOf f` by its
+  coefficients) and `PowerSeries.derivative_mk_inv_smul`; used in 4.2.
 
-### From the roadmap on the exponential formula and labelled structures
+### From BelyiMaps
 
-That roadmap is consumed in prose only:
+[BelyiMaps](../BelyiMaps/README.md) 0.5 (Cycle data): the cycle count of a permutation with fixed
+points counted, its comparison with Mathlib's `Equiv.Perm.partition`, its invariance under
+conjugation and under transport, and the sign identity `sign σ = (-1)^(n-c)` for a permutation of
+`n` points with `c` cycles. Tau Ceti realises it by `TauCeti.orbitCount` and the lemmas listed
+above; used in 3.1.
+
+### From ExponentialFormulaAndLabelledStructures
+
+[ExponentialFormulaAndLabelledStructures](../ExponentialFormulaAndLabelledStructures/README.md):
 - 1.1: the exponential generating function `∑ₙ aₙ Xⁿ/n!` over a commutative `ℚ`-algebra `R`, of
   which `Suggested.lean` carries a verbatim copy, used in 4.1, 4.2, 6.4; and the exponential
   formula over `R`: for weights `c` with `c₀ = 0`, the sum over the set partitions of `Fin n` of
@@ -815,14 +908,15 @@ falling factorials and conversely over `ℂ` with these coefficients; used in 6.
 
 ## Prior formalization
 
-- [lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
-  8341dcc, proves without `sorry` most of the identities of Layers 1 and 3–6 and the second-kind
-  binomial recurrence of Layer 2, as a source and not as the specification. The modules are
-  COMB/Stirling/Basic.lean (signedStirlingFirst, defined there with the exponent n + k, which has
-  the parity of n - k; coeff_ascPochhammer, coeff_descPochhammer,
-  X_pow_eq_sum_stirlingSecond_mul_ascPochhammer, both orthogonality relations, their matrix forms
-  and eq_sum_coeff_mul_stirlingSecond), COMB/Stirling/Counting.lean (card_perm_eq_stirlingFirst, a
-  Finset filter count by the number of parts of Equiv.Perm.partition;
+- [lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at
+  commit 8341dcc, proves without `sorry` most of the identities of Layers 1 and 3–6 and the
+  second-kind binomial recurrence of Layer 2, as a source and not as the specification. The modules
+  are COMB/Stirling/Basic.lean (signedStirlingFirst, defined there with the exponent n + k, which
+  has the parity of n - k; coeff_ascPochhammer, coeff_descPochhammer,
+  X_pow_eq_sum_stirlingSecond_mul_descPochhammer, X_pow_eq_sum_stirlingSecond_mul_ascPochhammer,
+  both orthogonality relations, their matrix forms, eq_sum_coeff_mul_stirlingSecond and the
+  explicit formula factorial_mul_stirlingSecond_eq_sum), COMB/Stirling/Counting.lean
+  (card_perm_eq_stirlingFirst, a Finset filter count by the number of parts of Equiv.Perm.partition;
   card_finpartition_eq_stirlingSecond; card_surjective_eq for maps Fin n → Fin k;
   card_finpartition_eq_bell), COMB/Stirling/GeneratingFunction.lean (the ordinary generating
   function of the second kind, the exponential generating functions of both kinds and the bivariate
@@ -838,9 +932,8 @@ falling factorials and conversely over `ℂ` with these coefficients; used in 6.
   of partitions with k parts and block enumerations). It has no number of cycles as a definition, no
   sign formula, no symmetric-function forms, no congruence for prime powers, no Dobiński formula at
   real r and no bridge to the complex Lah numbers.
-- atlas-lean, at commit f99a5a5dc, proves that the finite partitions of a finset are counted by
-  the Bell numbers (Finpartition.card_eq_bell), as cited by the roadmap on the exponential formula
-  and labelled structures.
+- atlas-lean, at commit f99a5a5dc, proves that the finite partitions of a finset are counted by the
+  Bell numbers (Finpartition.card_eq_bell), as cited by ExponentialFormulaAndLabelledStructures.
 
 ## References
 
@@ -851,13 +944,15 @@ falling factorials and conversely over `ℂ` with these coefficients; used in 6.
   Definition 8.2, (8.39), p. 302; (8.44), Remark 8.6, Theorems 8.14, 8.18, 8.19, pp. 302–309.
 - [Co] L. Comtet, *Advanced Combinatorics*, revised and enlarged ed., Reidel, 1974: Theorem 3.3B,
   [3j], p. 135; Chapter III, Exercise 2, p. 156; Theorems 5.2C–D, [2d]–[2e], pp. 207–208;
-  Theorem 5.4A, [4a], [4d], p. 210; Chapter V, Exercise 11, p. 225.
+  §5.4, [4a], and Theorem 5.4A, [4d], p. 210; Chapter V, Exercise 11, p. 225.
 - [GKP] R. L. Graham, D. E. Knuth, O. Patashnik, *Concrete Mathematics*, 2nd ed., Addison-Wesley,
-  1994: (6.8), p. 261; (6.11)–(6.13), p. 263; Tables 264–265, (6.15), (6.16), (6.19),
-  pp. 264–265; (6.31), p. 266; (6.39), p. 269; Exercise 6.31, p. 312; Table 352,
-  (7.47), (7.50), (7.54), (7.55), p. 352.
+  1994: (6.8), p. 261; (6.10), p. 262; (6.11)–(6.13), p. 263; Tables 264–265, (6.15), (6.16),
+  (6.19), pp. 264–265; (6.31), p. 266; (6.39), p. 269; Exercise 6.31, p. 312; Table 352, (7.47),
+  (7.50), (7.54), (7.55), p. 352. Page and table numbers are those of the first printing of the
+  second edition (1994, ISBN 0-201-55802-5), whose tables carry the number of their page.
 - [MS] T. Mansour, M. Schork, *Commutation Relations, Normal Ordering, and Stirling Numbers*,
   CRC Press, 2016: Theorem 3.20, (3.19), p. 60; Theorem 3.29, p. 63.
 - [St] R. P. Stanley, *Enumerative Combinatorics, Volume 1*, 2nd ed., Cambridge University Press,
-  2012: Lemma 1.3.6, Proposition 1.3.7, (1.28), (1.29), pp. 26–27; Proposition 1.4.4, (1.37),
-  p. 33; (1.94a), (1.94c), p. 74; §1.9, p. 75; Proposition 1.9.1, p. 76.
+  2012: Lemma 1.3.6, Proposition 1.3.7, (1.28), (1.29), pp. 26–27; Proposition 1.4.4, (1.37), p. 33;
+  (1.94a), (1.94c), (1.94d), p. 74; §1.9, p. 75; Proposition 1.9.1, p. 76. Page numbers are those of
+  the printed book.

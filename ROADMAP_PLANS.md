@@ -118,7 +118,8 @@ and the selected statements of its sections that other roadmaps own:
   - Size: 6 layers, 50 theorems.
   - Owned: 2.5; 2.6.
   - External: the rationality predicate of ClassicalArithmeticCompletion 2.26; Tau Ceti's
-    `PowerSeries.IsDFinite` with its ring operations and P-recursive equivalence.
+    `PowerSeries.IsDFinite` with its ring operations (the P-recursive equivalence is not at the
+    submission pin and is owned here, 5.1); `dfiniteOrder` of DiophantineApproximationAndTranscendence 5.1.
 - **SymbolicMethodAndCombinatorialClasses** (`math.CO`): combinatorial classes, the labelled and
   unlabelled constructions, inversion formulas, and the tree and Catalan families they count.
   - Size: 6 layers, 32 theorems.
@@ -307,6 +308,9 @@ build in the shared cache; they are named in prose and are to be imported and ch
 roadmap is filed. The Mathlib pull requests on umbral and delta operators (#39410, #39465, #39498)
 were closed without merging; they are cited as prior art.
 
+Wave 1 was retargeted on 2026-12-06 to the submission pins of the roadmap repository, Mathlib
+`1b1ccf4` and Tau Ceti `2fd255d`; waves 2 and 3 are to be retargeted the same way.
+
 ## 7. Decisions
 
 Settled inside the family:
@@ -334,3 +338,13 @@ Settled with the owner of the family, as the drafts stand:
 To report upstream:
 - ClassicalArithmeticCompletion on main: two locators to report to its owner (Stanley EC1
   Proposition 1.4.4 is on p. 33, cited as p. 40; Theorem 4.1.1 on p. 464, cited as p. 535).
+
+## 8. Filed pull requests
+
+Wave 1 (2026-12-06): FormalLagrangeInversion #4333, HadamardProductsAndDFiniteSeries #4334,
+SymbolicMethodAndCombinatorialClasses #4335, StirlingLahAndBellNumbers #4336,
+HypergeometricTermsAndCreativeTelescoping #4337, PartitionFunctionAsymptotics #4338.
+
+Wave 2 (2026-12-06): BellPolynomialsAndRiordanArrays #4358, EulerAndNorlundPolynomials #4359.
+
+Wave 3 (2026-12-06): FiniteOperatorCalculus #4385.

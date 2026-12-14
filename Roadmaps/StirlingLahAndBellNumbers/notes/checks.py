@@ -56,7 +56,12 @@ ok2 = all(sp.Poly(falling(n), x).coeff_monomial(x ** k) == s(n, k) for n in rang
 out("coeff rising = [n k], coeff falling = s(n,k), n<9:", ok, ok2)
 out("negative control: coeff_1 of x^(3 up) =", sp.Poly(rising(3), x).coeff_monomial(x), "=[3 1]; [3 2] =", c[3][2])
 
-out("== 1.3 powers in rising factorials")
+out("== 1.3 powers in falling and rising factorials")
+ok = all(sp.expand(x ** n - sum(S[n][k] * falling(k) for k in range(n + 1))) == 0 for n in range(9))
+out("x^n = sum S(n,k) x^(k down), n<9:", ok)
+out("n=3:", sp.expand(falling(1) + 3 * falling(2) + falling(3)),
+    "; with rising factorials at n=2:", sp.expand(S[2][1] * rising(1) + S[2][2] * rising(2)),
+    "; n=0 sum over 1<=k<=0:", sum(S[0][k] * falling(k) for k in range(1, 1)))
 ok = all(sp.expand(x ** n - sum((-1) ** (n - k) * S[n][k] * rising(k) for k in range(n + 1))) == 0 for n in range(9))
 out("x^n = sum (-1)^(n-k) S(n,k) x^(k up), n<9:", ok)
 out("n=2:", sp.expand(rising(2) - rising(1)), "; without signs:", sp.expand(rising(2) + rising(1)))

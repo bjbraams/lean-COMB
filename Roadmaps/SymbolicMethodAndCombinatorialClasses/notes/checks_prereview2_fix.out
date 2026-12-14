@@ -1,0 +1,6 @@
+Z.egf coeffs [Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)]
+U.egf coeffs [Fraction(0, 1), Fraction(1, 1), Fraction(1, 2), Fraction(1, 6), Fraction(1, 24), Fraction(1, 120), Fraction(1, 720), Fraction(1, 5040)] e^x-1: [Fraction(0, 1), Fraction(1, 1), Fraction(1, 2), Fraction(1, 6), Fraction(1, 24), Fraction(1, 120), Fraction(1, 720), Fraction(1, 5040)]
+narayana 0 k [1, 0, 0, 0]
+cyclic orders k=1..6 [1, 1, 2, 6, 24, 120] [1, 1, 2, 6, 24, 120]
+Delta^2 p(0) 6 = 2!*3 = 6
+binary necklaces [2, 3, 4, 6, 8, 14, 20, 36, 60]

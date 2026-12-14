@@ -2,18 +2,17 @@
 
 **Summary.** A sequence `t : ℕ → K` over a field of characteristic `0` is a hypergeometric term when
 `p(k) t(k + 1) = q(k) t(k)` for polynomials `p ≠ 0` and `q`, so that `t(k + 1)/t(k)` is the
-rational function `q/p`. This roadmap builds the algebra of these terms and the three classical
-theorems of symbolic summation that rest on it:
+rational function `q/p` wherever `p(k) t(k) ≠ 0`. This roadmap builds the algebra of these terms and
+the three classical theorems of symbolic summation that rest on it:
 - **Gosper's theorem.** Over a field of characteristic `0`, let `t` be a hypergeometric term with
   infinitely many nonzero values. Every hypergeometric `z` with `z(k + 1) − z(k) = t(k)` is
-  `y(k) t(k)` for a rational function `y`. Writing `t(k + 1)/t(k) = (a(k)/b(k)) c(k + 1)/c(k)`
-  with `gcd(a(X), b(X + h)) = 1` for all `h ∈ ℕ` (such a form exists, and with two coprimality
-  conditions more and `b`, `c` monic it is unique), such a `z` exists if and only if Gosper's
-  equation `a(X) x(X + 1) − b(X − 1) x(X) = c(X)` has a polynomial solution, of degree at most an
-  explicit bound; then `z(k) = b(k − 1) x(k) t(k)/c(k)` satisfies `z(k + 1) − z(k) = t(k)` at
-  every `k` with `p(k) c(k) c(k + 1) ≠ 0`, and every hypergeometric antidifference agrees with it
-  up to an additive constant at all large `k`. Indefinite hypergeometric summation is thereby a
-  finite linear system.
+  `y(k) t(k)` at all large `k` for a rational function `y`. Writing
+  `t(k + 1)/t(k) = (a(k)/b(k)) c(k + 1)/c(k)` with `gcd(a(X), b(X + h)) = 1` for all `h ∈ ℕ`
+  (such a form exists, and with two coprimality conditions more and `b`, `c` monic it is unique),
+  such a `z` exists if and only if Gosper's equation `a(X) x(X + 1) − b(X − 1) x(X) = c(X)` has a
+  polynomial solution, of degree at most an explicit bound; then
+  `z(k) = b(k − 1) x(k) t(k)/c(k)` satisfies `z(k + 1) − z(k) = t(k)` at every `k` with
+  `p(k) c(k) c(k + 1) ≠ 0`. Indefinite hypergeometric summation is thereby a finite linear system.
 - **Zeilberger's theorem.** For a proper hypergeometric term
   `F(n, k) = P(n, k) ∏ (aᵢn + bᵢk + cᵢ)!/∏ (uᵢn + vᵢk + wᵢ)! · zᵏ` there are polynomials
   `a₀(n), …, a_J(n)`, not all zero, and a rational function `R(n, k)` with the identity of
@@ -37,10 +36,12 @@ for the `n` concerned, which the specialization theorem gives off the curve and 
 checked at the points on it, together with a finite-support or limit hypothesis.
 
 The roadmap rests on Mathlib's polynomials, coprimality, resultants, rising factorials, fraction
-fields and summation filters. The named terminating and non-terminating sums of
-[SpecialFunctionsHypergeometric][SFH] and [SpecialFunctionsGeneralizedHypergeometric][SFGH] use WZ
-pairs and Zeilberger recurrences as proof methods; this roadmap owns the general principles and
-uses those sums only as Checks.
+fields and summation filters. The named sums belong to the special-function roadmaps: the
+Chu–Vandermonde sum to [SpecialFunctionsHypergeometric][SFH], and the terminating and
+non-terminating sums and transformations of [SpecialFunctionsGeneralizedHypergeometric][SFGH],
+which proves several of them by WZ pairs and by recurrences of the kind Zeilberger's theorem
+provides. This roadmap owns the general principles behind those proof methods and uses the named
+sums only as Checks.
 
 ## How to read the build
 
@@ -52,8 +53,8 @@ antidifferences, Gosper's equation, soundness and completeness, degree bounds an
 theorem. Layer 4 introduces rational functions of two variables, bivariate hypergeometric terms
 and proper hypergeometric terms. Layer 5 proves Sister Celine's and Zeilberger's theorems,
 specializes rational telescoping identities to values, and derives the recurrence of a definite
-sum. Layer 6 is the theory of WZ pairs. Layers 1–3 and 4 are independent; Layer 5 uses 4 and
-Layer 6 uses 5.
+sum. Layer 6 is the theory of WZ pairs. Layers 1–3 and 4 are independent, and Layer 5 uses 4.
+The definition and the theorems of Layer 6 use no other layer; only its remarks refer to Layer 5.
 
 ## Conventions
 
@@ -61,7 +62,9 @@ Layer 6 uses 5.
   quantifies over polynomial relations at natural numbers: `IsHypergeometricTerm`,
   `IsGosperSummable`, `HasShiftQuotients` and `IsHypergeometricTerm₂` carry `[CharZero K]`. In
   characteristic `ℓ > 0` the nonzero polynomial `X^ℓ − X` vanishes at every natural number, so
-  every sequence would be a hypergeometric term and Gosper-summable. Statements that are true and
+  every sequence would be a hypergeometric term and Gosper-summable. For the bivariate
+  predicates, which ask for relatively prime pairs, the witness is the relatively prime pair
+  `n^ℓ − n`, `k^ℓ − k`, which vanishes at every point of `ℕ × ℤ` (4.2). Statements that are true and
   meaningful over every field (shifts of polynomials, Gosper and Gosper–Petkovšek forms and their
   existence, Gosper's operator, the soundness identity, factorial ratios, WZ pairs) are stated
   without it. Sequences are `t : ℕ → K`, and a polynomial `p : K[X]` is evaluated at `k : ℕ`
@@ -122,8 +125,8 @@ Layer 6 uses 5.
 **Checks.**
 - The indicator `t` of `{0}` is a hypergeometric term with `p = X`, `q = 0`: `k t(k + 1) = 0`
   for all `k`.
-- `k!` and `C(n, k)` for fixed `n` illustrate the two sides of the dichotomy: `k!` is never
-  `0`, and `C(n, k) = 0` for `k > n`.
+- `k!` is eventually nonzero (never `0`), one side of the dichotomy.
+- `C(n, k)` for fixed `n` is eventually zero (`0` for `k > n`), the other side.
 - Negative control for characteristic `0`: over the field with `5` elements every sequence
   satisfies the relation with `p = X⁵ − X` and `q = 0`, which is why the definition requires
   characteristic `0`. Among them `t(k) = k`, which even satisfies `k t(k + 1) = (k + 1) t(k)`,
@@ -164,7 +167,7 @@ Layer 6 uses 5.
 
 *Needs:* Mathlib `Nat.choose_succ_right_eq`, `ascPochhammer_succ_eval`.
 
-Each with explicit `(p, q)`, over any field:
+Each with explicit `(p, q)`, in characteristic `0`:
 - `isHypergeometricTerm_pow`: `zᵏ`, with `(1, z)`;
 - `isHypergeometricTerm_eval`: `P(k)` for `P : K[X]`, with `(P, P(X + 1))` (with `(1, 0)` if
   `P = 0`);
@@ -205,8 +208,9 @@ hypergeometric terms (Kauers–Paule, p. 96).
   (negative control for the condition on `q`).
 - `p = X − 2`, `q = X − 1`: `q(2) ≠ 0`, but `t(2) = q(1) t(1)/p(1) = 0` is forced anyway, and the
   dimension is `2 = s + 1`.
-- `p = X`, `q = X`: dimension `2`; `p = X(X − 2)`, `q = X(X − 2)(X + 5)`: dimension `3`;
-  `p = X(X − 2)`, `q = 1`: dimension `1` (all on `[0, 40]`).
+- `p = X`, `q = X`: dimension `2` (on `[0, 40]`).
+- `p = X(X − 2)`, `q = X(X − 2)(X + 5)`: dimension `3` (on `[0, 40]`).
+- `p = X(X − 2)`, `q = 1`: dimension `1` (on `[0, 40]`).
 
 ### Dependencies
 
@@ -217,16 +221,17 @@ Mathlib only.
 ### 2.1 Shifts of polynomials and Gosper forms
 
 *Needs:* Mathlib `Polynomial.natDegree_comp`, `Polynomial.leadingCoeff_comp`,
-`Polynomial.isCoprime_iff_aeval_ne_zero`, `Polynomial.resultant_eq_zero_iff`.
+`Polynomial.nextCoeff`, `Polynomial.isCoprime_iff_aeval_ne_zero`,
+`Polynomial.resultant_eq_zero_iff`.
 
-- **The second coefficient of a shift** (`Polynomial.coeff_comp_X_add_C_natDegree_sub_one`).
-  `f(X + r)` has the degree and leading coefficient of `f` (Mathlib's `natDegree_comp` and
-  `leadingCoeff_comp`), and its coefficient of `X^{d−1}`, `d = deg f`, is
-  `f_{d−1} + d r lc(f)`.
+- **The second coefficient of a shift** (`Polynomial.nextCoeff_comp_X_add_C`). `f(X + r)` has
+  the degree and leading coefficient of `f` (Mathlib's `natDegree_comp` and `leadingCoeff_comp`),
+  and its `nextCoeff` (Mathlib's `Polynomial.nextCoeff`: the coefficient of `X^{d−1}`,
+  `d = deg f`, for `d ≥ 1`, and `0` for constants) is `nextCoeff f + d r lc(f)`.
 - **Finitely many bad shifts** (`Polynomial.finite_setOf_not_isCoprime_comp_X_add_C`). In
   characteristic `0`, for `f, g ≠ 0` the set of `h ∈ ℕ` with `gcd(f(X), g(X + h)) ≠ 1` is finite.
   Route: by `Polynomial.isCoprime_iff_aeval_ne_zero` a common factor gives roots `α` of `f` and
-  `β` of `g` in a splitting field with `β + h = α`, and each of the finitely many pairs fixes `h`.
+  `β` of `g` in a splitting field with `β = α + h`, and each of the finitely many pairs fixes `h`.
   Equivalently (`Polynomial.resultant_eq_zero_iff`) these are the `h` at which the resultant of
   `f(X)` and `g(X + h)` vanishes, the set computed in Step 2.1 of Gosper's algorithm
   (Petkovšek–Wilf–Zeilberger, p. 82).
@@ -239,8 +244,20 @@ Mathlib only.
 - `f = X`, `g = X − 3`: the only `h ≤ 50` with `gcd(f, g(X + h)) ≠ 1` is `h = 3`.
 - Negative control for characteristic `0`: over the field with `5` elements, `X` and `X + h`
   share a factor for every `h ≡ 0 (mod 5)`, an infinite set.
-- Random tests of the second-coefficient formula (200 polynomials of degree `≤ 6` over `ℚ`),
-  including constants, where both sides are the constant term.
+- Second coefficient: for `f = X³ + 2X² + 5` and `r = 3`, the coefficient of `X²` in `f(X + 3)`
+  is `11 = 2 + 3 · 3 · 1`.
+- Negative control for the factor `d` in the second coefficient: with `(d − 1) r` in place of
+  `d r` the same instance would give `2 + 2 · 3 = 8 ≠ 11`.
+- Second coefficient of a constant: for `f = 7` both sides are `0`. With `coeff (d − 1)` in place
+  of `nextCoeff` both sides would be the constant term `7` (`d − 1 = 0` in `ℕ`).
+- `IsGosperForm (X(X + 1)) (X + 3) 1 X ((X + 1)(X + 2))`: the identity
+  `(X + 3) · X · (X + 1)(X + 2) = X(X + 1) · (X + 2)(X + 3)` holds and `1` is shift-coprime to
+  everything.
+- Negative control for shift-coprimality: `a = X + 3`, `b = X(X + 1)`, `c = 1` satisfy the
+  identity for `q/p = (X + 3)/(X(X + 1))`, but `a` and `b(X + h)` share the factor `X + 3` at
+  `h = 2` and `h = 3`, so this is not a Gosper form.
+- Negative control for `c ≠ 0`: `a = b = 1`, `c = 0` satisfy the identity and shift-coprimality
+  for every `p`, `q`.
 
 ### 2.2 Existence
 
@@ -259,10 +276,14 @@ Mathlib only.
 **Checks.**
 - Petkovšek–Wilf–Zeilberger, Example 5.3.2, p. 85: `r = (X + 3)/(X(X + 1))` has the
   Gosper–Petkovšek form `a = 1`, `b = X`, `c = (X + 1)(X + 2)`.
+- `q/p = (X + 1)/1` (the term `k!`) has the Gosper–Petkovšek form `a = X + 1`, `b = c = 1`.
+- Negative control for monicity: `a = X + 1`, `b = 1`, `c = 2` satisfy the identity
+  `(X + 1) · 1 · 2 = 1 · (X + 1) · 2` and all coprimality conditions, so they form a Gosper form,
+  but not a Gosper–Petkovšek form, since `c` is not monic.
 
 ### 2.3 Divisibility and uniqueness
 
-*Needs:* 2.1, 2.2.
+*Needs:* 2.1, 2.2; Mathlib `Polynomial.isCoprime_iff_aeval_ne_zero`.
 
 - **Lemma** (`dvd_of_mul_comp_eq`; Petkovšek–Wilf–Zeilberger, Lemma 5.3.1, p. 84). In
   characteristic `0`, if `c ≠ 0`, `gcd(a, c) = gcd(b, c(X + 1)) = 1`, `A`, `B` are shift-coprime
@@ -278,8 +299,9 @@ Mathlib only.
   Gosper form of `q/p`; so its degree is least.
 
 **Checks.**
-- Petkovšek–Wilf–Zeilberger, p. 86: for `r = (X + 3)/(X(X + 1))` and `k = 4`, `A = X − 4`,
-  `B = X(X − 3)`, `C = (X + 1)(X + 2)(X − 4)` is a Gosper form but not a Gosper–Petkovšek form
+- Petkovšek–Wilf–Zeilberger, p. 86, gives for `r = (X + 3)/(X(X + 1))` a family of Gosper forms
+  with a parameter `k ≥ 1`; at `k = 4`, `A = X − 4`, `B = X(X − 3)`,
+  `C = (X + 1)(X + 2)(X − 4)` is a Gosper form but not a Gosper–Petkovšek form
   (`gcd(A, C) = X − 4`), and `c = (X + 1)(X + 2)` divides `C`.
 
 ### Dependencies
@@ -314,7 +336,7 @@ Mathlib only.
 
 ### 3.2 Rationality of the antidifference
 
-*Needs:* 3.1.
+*Needs:* 3.1; Mathlib `Polynomial.eq_zero_of_infinite_isRoot`.
 
 - **Theorem** (`IsHypergeometricTerm.exists_eval_mul_eq_eval_mul`; Petkovšek–Wilf–Zeilberger,
   (5.2.1), p. 77; Kauers–Paule, Section 5.4, p. 99). In characteristic `0`, if `z` is a
@@ -330,7 +352,7 @@ Mathlib only.
 
 ### 3.3 Gosper's equation
 
-*Needs:* 2.1, 3.2; Mathlib `Polynomial.taylor_apply`.
+*Needs:* 2.1, 3.2; Mathlib `Polynomial.taylor_apply`, `Polynomial.isCoprime_iff_aeval_ne_zero`.
 
 - **The operator** (`gosperOp`, with `gosperOp_apply`): `x ↦ a · x(X + 1) − b(X − 1) · x`,
   a `K`-linear map built from Mathlib's `taylor 1`.
@@ -372,10 +394,12 @@ The reduction (pp. 77–78): a hypergeometric solution `z = y t` of `z(k + 1) �
   polynomial solution of degree `≤ 1`, the bound of 3.5, so `k!` is not Gosper-summable.
 - `t(k) = k · k!` (Example 5.5.2, p. 89): `a = X + 1`, `b = 1`, `c = X`, `x = 1`, `z(k) = k!`;
   `∑_{k<6} k · k! = 719 = 6! − 1`.
-- `t(k) = (4k + 1) k!/(2k + 1)!` (Example 5.2.1, p. 80): `p = 2(4X + 1)(2X + 3)`, `q = 4X + 5`,
-  Gosper form `a = 1`, `b = 2(2X + 3)`, `c = 4X + 1`, solution `x = −1`, and
-  `z(k) = −2 k!/(2k)!`: `z(0), …, z(3) = −2, −1, −1/6, −1/60`, and `z(k + 1) − z(k) = t(k)` for
-  `k < 12`.
+- `t(k) = (4k + 1) k!/(2k + 1)!` (Example 5.2.1, p. 80): `p = 2(4X + 1)(2X + 3)`, `q = 4X + 5`
+  has the Gosper form `a = 1`, `b = 2(2X + 3)`, `c = 4X + 1`.
+- Example 5.2.1: Gosper's equation has the solution `x = −1`, and soundness gives
+  `z(k) = −2 k!/(2k)!`.
+- Example 5.2.1: `z(0), …, z(3) = −2, −1, −1/6, −1/60`.
+- Example 5.2.1: `z(k + 1) − z(k) = t(k)` for `k < 12`.
 - `t(k) = (−1)ᵏ C(1/2, k)` over `ℚ` (Kauers–Paule, p. 102, with `m = 1/2`): `a = X − 1/2`,
   `b = X + 1`, `c = 1`, `x = −2`, `z(k) = −2k t(k)`; `∑_{k<5} t(k) = 35/128 = z(5) − z(0)`,
   which is `C(−1/2, 4)`.
@@ -390,15 +414,16 @@ The reduction (pp. 77–78): a hypergeometric solution `z = y t` of `z(k + 1) �
 
 ### 3.5 Degree bounds and the decision theorem
 
-*Needs:* 2.1, 3.3, 3.4; Mathlib `Polynomial.degreeLT`.
+*Needs:* 2.1, 3.3, 3.4; Mathlib `Polynomial.degreeLT`, `Polynomial.nextCoeff`.
 
 - **Case 1** (`natDegree_add_max_of_gosperOp_eq`; Petkovšek–Wilf–Zeilberger, Section 5.4,
   pp. 86–87). If `x ≠ 0`, `gosperOp a b x = c` and `deg a ≠ deg b` or `lc a ≠ lc b`, then
   `deg x + max(deg a, deg b) = deg c` and `c ≠ 0`: the leading terms do not cancel.
 - **Case 2** (`natDegree_cases_of_gosperOp_eq`; p. 87). If `x ≠ 0`, `deg a = deg b` and
   `lc a = lc b = λ`, then either `deg x + deg a = deg c + 1` and `c ≠ 0`, or
-  `deg x · λ = B − A`, where `A` and `B` are the coefficients of `X^{deg a − 1}` in `a` and in
-  `b(X − 1)` ((5.4.1)–(5.4.3)). Route: expand to the second-highest coefficient with 2.1.
+  `deg x · λ = B − A`, where `A = nextCoeff a` and `B = nextCoeff (b(X − 1))`, the coefficients
+  of `X^{deg a − 1}` in `a` and in `b(X − 1)` when `deg a ≥ 1` ((5.4.1)–(5.4.3)), and `0` when
+  `deg a = 0`. Route: expand to the second-highest coefficient with 2.1.
 - **The bound** (`gosperDegreeBound`, `natDegree_le_gosperDegreeBound`): for `a ≠ 0` in
   characteristic `0`, every solution has degree at most `max(deg c + 1, d₀)`, where `d₀` is the
   natural number with `d₀ λ = B − A` if there is one and `0` otherwise. This coarsens the
@@ -421,11 +446,20 @@ system.
 
 **Checks.**
 - Example 5.4.1, p. 88: `a = X`, `b = X + 2`, `c = 1`; the solutions are `x = CX − 1` for all `C`,
-  of degrees `0` and `1`, both candidates of Case 2; the bound is `1` and the kernel is the span
-  of `X`.
+  of degrees `0` and `1`, both candidates of Case 2.
+- Example 5.4.1: `A = 0`, `B = 1`, `λ = 1`, so `d₀ = 1` and the bound is `max(0 + 1, 1) = 1`.
+- Example 5.4.1: the kernel of `gosperOp X (X + 2)` is the span of `X`.
 - `a = b = 1`: the kernel of `x ↦ x(X + 1) − x` is the constants.
-- 400 random triples over `ℚ` (degrees `≤ 3` for `a`, `b`, `≤ 4` for `x`, `c = gosperOp a b x`,
-  a third of them constructed with `B − A = dλ`): the case statements and the bound hold in all.
+- Case 1: `gosperOp X² X (X + 1) = X³ + X² + 1`, and `deg x + max(deg a, deg b) = 3 = deg c`.
+- Case 2, first alternative: `gosperOp (X + 1) (X + 3) X² = X² + 3X + 1`, and
+  `deg x + deg a = 3 = deg c + 1`.
+- Case 2, second alternative: `gosperOp (X + 1) (X + 3) X = 1`; here `A = 1`, `B = 2`, `λ = 1`,
+  and `deg x · λ = 1 = B − A`; the bound `max(0 + 1, 1) = 1` is attained.
+- `gosperOp X (X + 3) (X² + X + 1) = −2`: here `A = 0`, `B = 2`, `λ = 1`, so `d₀ = 2` and
+  `gosperDegreeBound X (X + 3) (−2) = max(0 + 1, 2) = 2`, attained by `x`.
+- Negative control for the sign convention of `gosperDegreeBound`: with `A − B = −2` in place of
+  `B − A` there is no `d₀ ∈ ℕ`, and the bound would be `1 < deg x = 2`.
+- The kernel of `gosperOp X (X + 3)` is the span of `X(X + 1)`, of degree `d₀ = 2`.
 - Negative control for `a ≠ 0` in the bound: `gosperOp 0 0 = 0`, so every `x` solves the
   equation with `c = 0`.
 
@@ -452,21 +486,40 @@ Layers 1 and 2.
   identically.
 
 **Checks.**
-- `shift 1 0 (n/k) = (n + 1)/k` and `shift 0 0 (n/k) = n/k`;
-  `shift 1 2 (shift 3 (−1) R) = shift 4 1 R` for `R = nk/(n + k)`.
+- `shift 1 0 (n/k) = (n + 1)/k`.
+- `shift 0 0 (n/k) = n/k`.
+- `shift 1 2 (shift 3 (−1) R) = shift 4 1 R` for `R = nk/(n + k)`.
+- `polyShift 1 0 (nk) = (n + 1)k`.
+- `polyShift 2 (−1) (n² + k) = n² + 4n + k + 3`.
+- Negative control for the direction of `polyShift`: `polyShift 1 0 n = n + 1`, not `n − 1`.
+- `polyShift 0 0 (nk) = nk`.
 - `polyN (X² + 1) = n² + 1` is fixed by `shift 0 1`; negative control: `n/k` is not, as
   `n/(k + 1) ≠ n/k`.
 - `evalNK 2 (−1) (nk + 1) = −1`.
+- `evalNK 0 (−2) (k²) = 4`: negative values of `k` are cast from `ℤ`.
+- Negative control for the order of the coordinates: `evalNK 2 (−1) (n − k) = 3`; with `n` and
+  `k` swapped it would be `−3`.
+- `polyN X = n`, not `k`.
+- `polyN (X(X + 1)) = n(n + 1)`: `polyN` is multiplicative.
 
 ### 4.2 Bivariate hypergeometric terms
 
-*Needs:* 4.1.
+*Needs:* 4.1; Mathlib `IsRelPrime`.
 
-- **Shift quotients** (`HasShiftQuotients`; Kauers–Paule, p. 93). `F : ℕ → ℤ → K` has the shift
-  quotients `u, v ∈ RatFunc₂ K` if there are representations `u = P₁/Q₁`, `v = P₂/Q₂` with
+- **Shift quotients** (`HasShiftQuotients`; adapted from Kauers–Paule, p. 93: cleared, with reduced
+  representations, and with `k ∈ ℤ` where Kauers–Paule take `n, k ∈ ℕ`). `F : ℕ → ℤ → K` has the
+  shift quotients `u, v ∈ RatFunc₂ K` if there are reduced representations `u = P₁/Q₁`, `v = P₂/Q₂`
+  (`IsRelPrime P₁ Q₁` and `IsRelPrime P₂ Q₂` in the factorial ring `MvPolynomial (Fin 2) K`) with
   `Q₁(n, k) F(n + 1, k) = P₁(n, k) F(n, k)` and `Q₂(n, k) F(n, k + 1) = P₂(n, k) F(n, k)` at every
   `(n, k)`. `F` is a **bivariate hypergeometric term** (`IsHypergeometricTerm₂`) if it has shift
-  quotients.
+  quotients. Kauers–Paule ask for `F(n + 1, k) = u(n, k) F(n, k)` wherever `u(n, k)` is defined, and
+  likewise for `v`. A reduced representation is unique up to a unit. In characteristic `0`, where
+  distinct lattice points are distinct points of `K²`, two relatively prime polynomials in two
+  variables have finitely many common zeros, so the cleared relations constrain `F` at all but
+  finitely many points; this is a remark, not a target. On the rest of the zero curve of `Q₁` they
+  say `F(n, k) = 0`, which Kauers–Paule do not require, and likewise for `Q₂`. Without reducedness a
+  common factor of `P₁` and `Q₁` could vanish on a whole line, where the relation reads `0 = 0`
+  (Checks).
 - **Compatibility** (`HasShiftQuotients.compat`; Kauers–Paule, p. 93). If the nonzero values of
   `F` lie on no algebraic curve (for every `D ≠ 0` some `(n, k)` has `F(n, k) ≠ 0` and
   `D(n, k) ≠ 0`), then `u(n, k + 1) v(n, k) = v(n + 1, k) u(n, k)`. Route: at a point where `F` and
@@ -476,12 +529,25 @@ Layers 1 and 2.
 **Checks.**
 - `F(n, k) = C(n, k)` (zero for `k < 0` or `k > n`) has the shift quotients
   `u = (n + 1)/(n − k + 1)`, `v = (n − k)/(k + 1)`, with the relations at every `(n, k) ∈ ℕ × ℤ`
-  (checked for `n ≤ 8`, `−4 ≤ k ≤ 12`), and they satisfy the compatibility identity. Its nonzero
-  values `0 ≤ k ≤ n` lie on no algebraic curve.
+  (checked for `n ≤ 8`, `−4 ≤ k ≤ 12`).
+- These `u`, `v` satisfy the compatibility identity.
+- The nonzero values `0 ≤ k ≤ n` of `C(n, k)` lie on no algebraic curve.
+- Negative control for `[CharZero K]`: over the field with `ℓ` elements, `P₁ = P₂ = n^ℓ − n`
+  and `Q₁ = Q₂ = k^ℓ − k` are relatively prime (products of distinct linear factors in `n` and
+  in `k`) and vanish at every point of `ℕ × ℤ`, so without `[CharZero K]` every `F` would have
+  the shift quotients `u = v = (n^ℓ − n)/(k^ℓ − k)`.
 - Negative control for the density hypothesis of `compat`: `F = 0` has every pair `(u, v)` as
   shift quotients, among them `u = k`, `v = 1`, for which `u(n, k + 1) v = k + 1 ≠ k = v u`.
 - `1/(n² + k² + 1)` is a bivariate hypergeometric term that is not proper
   (Petkovšek–Wilf–Zeilberger, p. 65; Kauers–Paule, p. 94).
+- Negative control for reducedness: over `ℚ`, `F(n, k) = [n = 0] g(k)` with `g(k) = k! + 1` for
+  `k ≥ 0` and `g(k) = 1` for `k < 0` is not a bivariate hypergeometric term. At `n = 0` the second
+  relation reads `Q₂(0, k) g(k + 1) = P₂(0, k) g(k)`. A relation
+  `T(k) ((k + 1)! + 1) = S(k) (k! + 1)` for all `k ≥ 0` reads `k! ((k + 1) T − S)(k) = (S − T)(k)`,
+  so by growth `S = (X + 1) T` and then `X T = 0`: `S = T = 0`. Hence `P₂(0, ·)` and `Q₂(0, ·)`
+  vanish, and `n` divides both `P₂` and `Q₂`, against `IsRelPrime P₂ Q₂`.
+- Without `IsRelPrime` the same `F`, and every `[n = 0] g(k)`, would qualify with `u = v = 1`
+  and `P₁ = Q₁ = P₂ = Q₂ = n`: both relations read `0 = 0`.
 
 ### 4.3 Proper hypergeometric terms
 
@@ -507,10 +573,31 @@ A function `F : ℕ → ℤ → K` realizes the data when `HasShiftQuotients F (
 **Checks.**
 - The data `P = 1`, numerator `(1, 0, 0)`, denominators `(0, 1, 0)`, `(1, −1, 0)`, base `1` (that
   is, `n!/(k!(n − k)!)`) have `ρ(1, 0) = (n + 1)/(n − k + 1)` and `ρ(0, 1) = (n − k)/(k + 1)`, the
-  shift quotients of 4.2, so `C(n, k)` realizes them; `ρ(2, 1) = ρ(1, 1)(n + 1, k) ρ(1, 0)`.
+  shift quotients of 4.2, so `C(n, k)` realizes them.
+- The functions that realize the binomial data are exactly the multiples `c C(n, k)`, `c ∈ K`:
+  the second relation at `k = −1` gives `F(n, −1) = 0`, then `F(n, k) = 0` for `k < 0` and for
+  `k > n`, and `F(n, k) = C(n, k) F(n, 0)` for `0 ≤ k ≤ n`; the first relation at `k = 0` gives
+  `F(n + 1, 0) = F(n, 0)`.
+- For the binomial data, `ρ(2, 1) = ρ(1, 1)(n + 1, k) ρ(1, 0)`.
+- The data `P = 1`, numerator `(1, 1, 0)`, denominators `(1, 0, 0)`, `(0, 1, 0)`, base `1` (that
+  is, `(n + k)!/(n! k!)`) have `ρ(1, 0) = (n + k + 1)/(n + 1)` and `ρ(0, 1) = (n + k + 1)/(k + 1)`,
+  and `C(n + k, k)`, zero for `k < 0`, realizes them (checked for `n < 10`, `−14 ≤ k < 12`): the
+  denominator `k!` gives the zero at `k = −1`.
+- Negative control for "realizes": the data `P = 1`, numerator `(1, 1, 0)`, no denominator,
+  base `1` (that is, `(n + k)!`) have `ρ(1, 0) = ρ(0, 1) = n + k + 1`, so a realizing `F` has
+  `F(n, k + 1) = (n + k + 1) F(n, k)` and `F(n + 1, k) = (n + k + 1) F(n, k)` on `ℕ × ℤ`. At
+  `k = −n − 1` the first gives `F(n, −n) = 0`, hence `F(n, k) = 0` whenever `n + k ≥ 0`. The
+  function equal to `(n + k)!` for `n + k ≥ 0` and to `0` elsewhere does not realize the data: at
+  `k = −n − 1` the relation reads `1 = 0 · 0`. A numerator factorial whose boundary no
+  denominator factorial cancels excludes the classical term.
+- `linearForm (1, −1, 0) = n − k`.
+- `evalNK 1 (−1) (linearForm (2, 3, 5)) = 2 − 3 + 5 = 4`.
+- Negative control for the order of the entries of `linearForm`: `linearForm (1, 0, 0) = n`,
+  not `k`.
 - Negative control for the sign convention of `factorialRatio`: `(ℓ − 1)!/ℓ! = 1/ℓ`, and
-  `factorialRatio ℓ (−1) = 1/ℓ`, not `ℓ`. Further, `factorialRatio ℓ 2 = (ℓ + 1)(ℓ + 2)` and
-  `factorialRatio ℓ 3 = factorialRatio ℓ (−2) · factorialRatio (ℓ − 2) 5`.
+  `factorialRatio ℓ (−1) = 1/ℓ`, not `ℓ`.
+- `factorialRatio ℓ 2 = (ℓ + 1)(ℓ + 2)`.
+- `factorialRatio ℓ 3 = factorialRatio ℓ (−2) · factorialRatio (ℓ − 2) 5`.
 - Negative control for the hypothesis on `ℓ`: at the integer `ℓ = −1`, `factorialRatio (−1) 1`
   is `0`.
 - Negative control for `z ≠ 0` in `shiftRatio_ne_zero`: for `P = 1`, no factorials and `z = 0`,
@@ -527,21 +614,27 @@ Mathlib only.
 *Needs:* 4.3; Mathlib `MvPolynomial.degreeOf`.
 
 - **Theorem** (`ProperHypergeometricTerm.exists_annihilator`; Petkovšek–Wilf–Zeilberger,
-  Theorem 4.4.1, p. 65). In characteristic `0`, for `P ≠ 0`, let `α` (`nWeight`) and `β`
+  Theorem 4.4.1, p. 65). In characteristic `0`, let `α` (`nWeight`) and `β`
   (`kWeight`) be the sums of `|aᵢ|, |uᵢ|` and of `|bᵢ|, |vᵢ|`, `I = 2α + 1` and
   `J = deg_k P + 2β(2α + 1)`. There are polynomials `c_{ij}(n)`, `i ≤ I`, `j ≤ J`, not all zero,
   with `∑_{i,j} c_{ij}(n) ρ(j, i) = 0`: the operator `∑ c_{ij}(n) Nʲ Kⁱ` annihilates `F`. Route
   (Section 4.3–4.4): over the box the ratios `ρ(j, i)` have a common denominator, and their
   numerators are polynomials in `k` over `K[n]` of degree at most
   `M = deg_k P + 2(αJ + βI)`; since `(I + 1)(J + 1) > M + 1`, they are linearly dependent over
-  `K(n)`. Petkovšek–Wilf–Zeilberger state the theorem with backward shifts and the other
-  explicit bounds (4.4.3); the bounds here are those of this counting argument.
+  `K(n)`. For `P = 0` every `ρ(j, i)` is `0` and `c_{00} = 1` will do.
+  Petkovšek–Wilf–Zeilberger state the theorem with backward shifts and the other explicit bounds
+  (4.4.3); the bounds here are those of this counting argument.
 
 **Checks.**
 - Pascal's rule `C(n + 1, k + 1) − C(n, k + 1) − C(n, k) = 0` on `ℕ × ℤ` is an annihilator of
-  `C(n, k)` with `I = J = 1`; for the binomial data of 4.3, `nWeight = 2` (from `(1, 0, 0)` and
-  `(1, −1, 0)`) and `kWeight = 2` (from `(0, 1, 0)` and `(1, −1, 0)`), so the theorem allows
-  `I = 5`, `J = 20`.
+  `C(n, k)` with `I = J = 1`.
+- For the binomial data of 4.3, `nWeight = 2` (from `(1, 0, 0)` and `(1, −1, 0)`).
+- For the binomial data of 4.3, `kWeight = 2` (from `(0, 1, 0)` and `(1, −1, 0)`).
+- For the binomial data the theorem allows `I = 5`, `J = 20`.
+- For data without factorials, `nWeight = kWeight = 0`, so `I = 1` and `J = deg_k P`.
+- Negative control for the absolute values in `nWeight`: for `n!/(k − n)!` (numerator
+  `(1, 0, 0)`, denominator `(−1, 1, 0)`), `nWeight = 2`, while the signed sum is `0`.
+- For `n!/(k − n)!`, `kWeight = 1`.
 - Negative control for the absolute values in `kWeight`: with signed coefficients the
   `k`-weight of the binomial data would be `0`, giving `J = 0`; but `ρ(0, 0), …, ρ(0, 5)` are
   linearly independent over `K(n)`, so no annihilator with `J = 0` and `I ≤ 5` exists.
@@ -551,14 +644,15 @@ Mathlib only.
 *Needs:* 4.1, 4.3, 5.1.
 
 - **Theorem** (`ProperHypergeometricTerm.exists_telescoper_of_annihilator`;
-  Petkovšek–Wilf–Zeilberger, proof of Theorem 6.2.1, pp. 107–108). In characteristic `0`, for
-  `P ≠ 0`, a nonzero annihilating operator gives `a₀(n), …, a_J(n)`, not all zero, and `R` with
+  Petkovšek–Wilf–Zeilberger, proof of Theorem 6.2.1, pp. 107–108). In characteristic `0`, a
+  nonzero annihilating operator gives `a₀(n), …, a_J(n)`, not all zero, and `R` with
   `∑ⱼ aⱼ(n) ρ(j, 0) = R(n, k + 1) ρ(0, 1) − R(n, k)`. Route, by induction on the degree in `K`:
   write `L = A(N) + (K − 1) B(N, K)` with `A(N) = L(N, 1)`. If `A ≠ 0`, take `G = −BF`, that is
   `R = −∑ b_{ij}(n) ρ(j, i)`. If `A = 0`, then `L = (K − 1) L'` and `h = L'F/F` satisfies
   `h(n, k + 1) ρ(0, 1) = h`; if `h = 0`, `L'` is an annihilator of lower degree in `K`; otherwise
   `h(n + 1, k) ρ(1, 0)/h` is invariant under the `k`-shift, hence `p(n)/q(n)` by 4.1, and
-  `(q(n) N − p(n)) L'` is a nonzero annihilator of lower degree in `K`.
+  `(q(n) N − p(n)) L'` is a nonzero annihilator of lower degree in `K`. For `P = 0`, `a = (1)` and
+  `R = 0`.
 
 ### 5.3 Zeilberger's theorem
 
@@ -569,8 +663,7 @@ Mathlib only.
   hypergeometric term has a telescoper: `J`, `a₀(n), …, a_J(n)` not all zero and `R ∈ RatFunc₂ K`
   with `∑ⱼ aⱼ(n) ρ(j, 0) = R(n, k + 1) ρ(0, 1) − R(n, k)`. This is an identity of rational
   functions, the formal quotient of `∑ⱼ aⱼ(n) F(n + j, k) = G(n, k + 1) − G(n, k)`, `G = RF`, by
-  `F(n, k)`; its values are the subject of 5.4. Route: 5.1 and 5.2; for `P = 0`, `a = (1)` and
-  `R = 0`.
+  `F(n, k)`; its values are the subject of 5.4. Route: 5.1 and 5.2.
 
 ### 5.4 Certificates at the values
 
@@ -601,7 +694,8 @@ For `J = 1`, `a₀ = −1`, `a₁ = 1` this is the certificate check of the WZ m
 
 ### 5.5 Recurrences for definite sums
 
-*Needs:* Mathlib `Function.HasFiniteSupport`, `finsum_sum_comm`, `finsum_comp_equiv`.
+*Needs:* 4.3, 5.3, 5.4 (for the paragraph after the theorem); Mathlib
+`Function.HasFiniteSupport`, `finsum_sum_comm`, `finsum_comp_equiv`.
 
 - **Theorem** (`sum_mul_finsum_eq_zero_of_telescoping`; Petkovšek–Wilf–Zeilberger,
   (6.1.3)–(6.1.4), pp. 104–105). Over a commutative ring, if
@@ -614,7 +708,9 @@ holds for every `k ∈ ℤ`: at an `n` with `D(n, k) ≠ 0` for all `k`, the spe
 `G(n, k) = U(n, k) F(n, k)/V(n, k)` qualifies; at the other `n` the identity is a separate
 hypothesis, to be verified at the finitely many `k` on the curve (or for a corrected `G`), as in
 the Checks below. The finite support of `F(n + j, ·)` and `G(n, ·)` is a hypothesis in either
-case.
+case. A classical term that does not realize its data, such as `(n + k)!` extended by zero
+(Checks of 4.3), is outside 5.4, and the value identity is then verified for it directly at every
+`k`; the theorem asks for nothing else.
 
 **Checks.**
 - `∑ₖ C(n, k) = 2ⁿ` from `a = (2, −1)` with the corrected `G(n, k) = C(n, k − 1)` of 5.4, which
@@ -622,9 +718,9 @@ case.
   `2 f(n) − f(n + 1) = 0`.
 - Vandermonde: `(n + 1) C(n + 1, k)² − 2(2n + 1) C(n, k)² = G(n, k + 1) − G(n, k)` with
   `G(n, k) = −(3n − 2k + 3) C(n, k − 1)²` on `ℕ × ℤ` (with the opposite sign it fails), so
-  `f(n) = ∑ₖ C(n, k)²` satisfies `(n + 1) f(n + 1) = 2(2n + 1) f(n)`, `f(n) = C(2n, n)`. This is
-  the case `b = −n`, `c = 1` of the Chu–Vandermonde sum of [SpecialFunctionsHypergeometric][SFH]
-  4.2 (Tau Ceti's `TauCeti.sum_neg_one_pow_mul_choose_ascPochhammer`).
+  `f(n) = ∑ₖ C(n, k)²` satisfies `(n + 1) f(n + 1) = 2(2n + 1) f(n)`; with `f(0) = 1` this gives
+  `f(n) = C(2n, n)`, the case `b = −n`, `c = 1` of the Chu–Vandermonde sum of
+  [SpecialFunctionsHypergeometric][SFH] 4.2.
 - Franel numbers `f(n) = ∑ₖ C(n, k)³ = 1, 2, 10, 56, 346, 2252, …` satisfy the order-`2`
   recurrence `(n + 2)² f(n + 2) = (7n² + 21n + 16) f(n + 1) + 8(n + 1)² f(n)` for `n ≤ 12`.
 
@@ -636,7 +732,7 @@ Layer 4; Mathlib.
 
 ### 6.1 WZ pairs
 
-*Needs:* 5.4.
+*Needs:* none for the definition; 5.3, 5.4 for the remark on telescopers only.
 
 - **Definition** (`IsWZPair`; Petkovšek–Wilf–Zeilberger, (7.1.2), p. 124), for `F G : ℕ → ℤ → E`
   with values in an additive commutative group: `F(n + 1, k) − F(n, k) = G(n, k + 1) − G(n, k)`
@@ -657,8 +753,8 @@ Layer 4; Mathlib.
 
 ### 6.2 The certification theorem
 
-*Needs:* 6.1; Mathlib `SummationFilter.symmetricIcc`, `SummationFilter.hasSum_symmetricIcc_iff`,
-`Finset.sum_Ico_eq_sub`, `tendsto_nhds_unique`.
+*Needs:* 6.1; 5.5 for the remark on finite support only; Mathlib `SummationFilter.symmetricIcc`,
+`SummationFilter.hasSum_symmetricIcc_iff`, `Finset.sum_Ico_eq_sub`, `tendsto_nhds_unique`.
 
 - **Symmetric form** (`IsWZPair.hasSum_symmetricIcc_eq`; Petkovšek–Wilf–Zeilberger,
   Theorem 7.1.1, (7.1.7), p. 127, under (G1), p. 126). In a Hausdorff topological additive
@@ -671,16 +767,16 @@ Layer 4; Mathlib.
 - **One-sided form** (`tendsto_sum_range_sub_of_wz`). For `F G : ℕ → ℕ → E` with the WZ equation
   at all `n, k ∈ ℕ`, `G(n, k) → 0` as `k → ∞` and `∑_{k<N} F(n, k) → S(n)`,
   `S(n + 1) − S(n) = −G(n, 0)`. This is the form used for sums over `k ≥ 0` whose boundary term
-  at `k = 0` does not vanish, as in the first-order recurrences of
-  [SpecialFunctionsGeneralizedHypergeometric][SFGH] 6.4.
+  at `k = 0` does not vanish.
 
 **Checks.**
 - Example 7.1.1: `∑ₖ F(n, k) = 1` for `n ≤ 5`, as the theorem gives from `n = 0`.
-- One-sided: `F(n, k) = C(n, k)/2ⁿ`, `G(n, k) = −C(n, k − 1)/2^{n+1}` on `ℕ × ℕ` has
-  `G(n, 0) = 0` and `S(n) = 1`; the shifted pair `F(n, k + 1)`, `G(n, k + 1)` has
-  `S(n) = 1 − 2^{−n}` and `S(n + 1) − S(n) = 2^{−n−1}`, which is `−G(n, 1)`, the boundary term
-  `−G'(n, 0)` of the shifted pair. Negative control: the conclusion `S(n + 1) = S(n)` of the
-  two-sided form fails for it.
+- One-sided: on `ℕ × ℕ`, `F(n, k) = C(n, k)/2ⁿ` with `G(n, 0) = 0` and
+  `G(n, k) = −C(n, k − 1)/2^{n+1}` for `k ≥ 1` is a WZ pair with `S(n) = 1`.
+- One-sided, boundary term: the shifted pair `F'(n, k) = F(n, k + 1)`, `G'(n, k) = G(n, k + 1)`
+  has `S'(n) = 1 − 2^{−n}` and `S'(n + 1) − S'(n) = 2^{−n−1} = −G'(n, 0)`.
+- Negative control for the boundary term: the conclusion `S'(n + 1) = S'(n)` of the two-sided
+  form fails for the shifted pair.
 
 ### 6.3 The companion identity
 
@@ -702,15 +798,19 @@ Layer 4; Mathlib.
 
 ### Dependencies
 
-Layer 5.
+Mathlib only for the definition and the theorems; Layer 5 for the remarks of 6.1 and 6.2.
 
 ## Downstream consumers
 
-- [SpecialFunctionsGeneralizedHypergeometric][SFGH] 4.3–4.5 and 6.4 prove named terminating
-  sums and transformations by WZ pairs and Zeilberger recurrences, and Watson's and Whipple's sums
-  through first-order recurrences in a parameter. It carries out those steps itself and is a
-  border (see "Scope and ownership"); it could consume the certification theorems of 6.2 and the
-  specialization theorem of 5.4, the general statements behind those steps.
+- [SpecialFunctionsGeneralizedHypergeometric][SFGH] proves the terminating Dixon, Watson and
+  Džrbasjan sums (4.4) by WZ pairs, with a WZ pair as one of two routes to Dougall's terminating
+  sum (4.3), Whipple's terminating
+  `₇F₆` transformation (4.5) and a coefficient identity of the square of a Gauss function (5.1)
+  by recurrences found by Zeilberger's algorithm, and Watson's and Whipple's non-terminating sums
+  (6.4) through WZ pairs for a shift of a parameter. It carries out those steps itself and is a
+  border (see "Scope and ownership"); it could consume the certification theorems of 6.2, the
+  specialization theorem of 5.4 and the recurrence theorem of 5.5, the general statements behind
+  those steps.
 - Roadmaps on hypergeometric identities in several variables, `q`-analogues and the summation
   algorithms (see "Beyond this roadmap") start from the vocabulary of Layers 1, 4 and 6.
 
@@ -718,8 +818,11 @@ Layer 5.
 
 The roadmap is complete when Tau Ceti proves every target above. `Suggested.lean` states the
 headlines that carry a Lean name, each with every conclusion the README attaches to it; it is not
-an exhaustive acceptance test, and the other headlines are targets of the same standing, stated
-in prose.
+an exhaustive acceptance test, and the other targets are of the same standing, stated in prose.
+Five API lemmas are proved there: `RatFunc₂.polyShift_injective`, and `gosperOp_apply`,
+`isHypergeometricTerm_pow`, `isHypergeometricTerm_factorial` and
+`isHypergeometricTerm_ascPochhammer_eval`, which hold by unfolding a definition. The other
+declarations with a Lean name are the targets.
 
 Owned here:
 - hypergeometric terms of one variable with their eventual behaviour, closure properties,
@@ -739,13 +842,17 @@ Not owned here:
 - the named sums: Gauss's sum and the Chu–Vandermonde sum
   ([SpecialFunctionsHypergeometric][SFH] 4.2), the Pfaff–Saalschütz, Dougall, Dixon, Watson and
   Džrbasjan sums and the terminating transformations, with their WZ pairs and recurrences
-  ([SpecialFunctionsGeneralizedHypergeometric][SFGH] 4.1–4.5), and the non-terminating sums of its
-  Layer 6. They appear here only in Checks.
+  ([SpecialFunctionsGeneralizedHypergeometric][SFGH] 4.1–4.5), the coefficient identities of its
+  5.1 proved by such recurrences, and the non-terminating sums of its Layer 6, with the WZ pairs
+  in a parameter of its 6.4. They appear here only in Checks.
 - finite telescoping and summation by parts (Mathlib's `Finset.sum_range_sub`), and the closed
   forms of sums of falling powers.
-- the rationality of generating functions of sequences with constant-coefficient recurrences and
-  D-finite series and P-recursive sequences in general, which other roadmaps treat; Layer 5
-  produces P-recursive sums but proves no closure property of P-recursive sequences.
+- rational generating functions of sequences with constant-coefficient recurrences
+  ([ClassicalArithmeticCompletion][CAC] 2.59), the D-finite power series of Tau Ceti with their
+  closure properties, and P-recursive sequences in general, which the roadmap
+  HadamardProductsAndDFiniteSeries defines in its 5.1, with their closure properties and their
+  equivalence with D-finite series; Layer 5 produces P-recursive sums but proves no closure
+  property of P-recursive sequences.
 
 **The boundary in one sentence:** this roadmap owns the general theory of hypergeometric terms
 and the existence, decision and certification theorems of Gosper, Zeilberger, Sister Celine and
@@ -757,7 +864,8 @@ Wilf–Zeilberger, and no particular hypergeometric identity.
 
 - Polynomials over a field: `Polynomial.eq_zero_of_infinite_isRoot` (a polynomial over a domain
   with infinitely many roots is `0`; used in 1.1, 3.2), `Polynomial.natDegree_comp` and
-  `Polynomial.leadingCoeff_comp` (2.1), `Polynomial.isCoprime_iff_aeval_ne_zero` (coprimality as
+  `Polynomial.leadingCoeff_comp` (2.1), `Polynomial.nextCoeff` (2.1, 3.5),
+  `Polynomial.isCoprime_iff_aeval_ne_zero` (coprimality as
   the absence of common roots in every domain over `K`; 2.1, 2.3, 3.3),
   `Polynomial.resultant_eq_zero_iff` (2.1), `Polynomial.taylor_apply` (the shift as a linear map;
   3.3), `Polynomial.degreeLT` (3.5).
@@ -768,49 +876,44 @@ Wilf–Zeilberger, and no particular hypergeometric identity.
   `finsum_comp_equiv` (5.5), `SummationFilter.symmetricIcc` and
   `SummationFilter.hasSum_symmetricIcc_iff` (6.2), `tendsto_nhds_unique` (6.2, 6.3).
 - Two variables: `IsFractionRing.liftAlgHom`, `IsFractionRing.div_surjective` (4.1),
-  `MvPolynomial.degreeOf` (5.1), `LinearMap.pi` (1.4).
+  `IsRelPrime` (4.2), `MvPolynomial.degreeOf` (5.1).
+- Linear algebra: `LinearMap.pi` (1.4).
 
 ### From Tau Ceti
 
-The pinned Tau Ceti has no hypergeometric terms, Gosper forms, telescopers or WZ pairs.
-`TauCeti.sum_neg_one_pow_mul_choose_ascPochhammer`, the Chu–Vandermonde identity with
-denominators cleared over a commutative ring, gives the closed form in the Vandermonde Check of
-5.5.
+The pinned Tau Ceti has no hypergeometric terms, Gosper forms, telescopers or WZ pairs, and no
+target or route here uses a Tau Ceti declaration.
 
 ### From [SpecialFunctionsHypergeometric][SFH]
 
-4.2: the Chu–Vandermonde sum `₂F₁(−n, b; c; 1) = (c − b)ₙ/(c)ₙ` for `(c)ₙ ≠ 0`, the source of the
-closed form `C(2n, n)` in the Check of 5.5 (no route uses it).
-
-### From [SpecialFunctionsGeneralizedHypergeometric][SFGH]
-
-Its sections 4.3–4.5 and 6.4 are consumers and borders (see "Scope and ownership"); no route here
-uses them.
+4.2: the Chu–Vandermonde sum `₂F₁(−n, b; c; 1) = (c − b)ₙ/(c)ₙ` for `(c)ₙ ≠ 0`, of which the
+closed form `C(2n, n)` in the Vandermonde Check of 5.5 is a case (no route uses it).
 
 ## Beyond this roadmap
 
 - **Zeilberger's algorithm.** The parametrized Gosper algorithm over `K(n)` that finds the
-  telescoper of 5.3 (Petkovšek–Wilf–Zeilberger, Section 6.3, pp. 108–112; Kauers–Paule,
-  Section 5.5, pp. 103–106), and its termination by 5.3.
+  telescoper of 5.3 (Petkovšek–Wilf–Zeilberger, Section 6.3, pp. 108–111; Kauers–Paule,
+  Section 5.5, pp. 103–107), and its termination by 5.3.
 - **Petkovšek's algorithm Hyper.** Hypergeometric solutions of linear recurrences with polynomial
   coefficients, and with it closed forms of definite sums (Petkovšek–Wilf–Zeilberger,
   Chapter 8).
 - **Multivariate and `q`-analogues.** Sister Celine's theorem for proper terms in several
   variables (Petkovšek–Wilf–Zeilberger, Theorem 4.5.1) and `q`-proper hypergeometric terms, with
   `q`-Gosper and `q`-Zeilberger.
-- **Spinoffs of the WZ method.** Dual identities and the further free identities of
-  Petkovšek–Wilf–Zeilberger, Section 7.3, and the discovery of new identities (Section 7.4).
+- **Spinoffs of the WZ method.** The dual identities and the definite sums made indefinite of
+  Petkovšek–Wilf–Zeilberger, Section 7.3, and the discovery of new hypergeometric identities
+  (Section 7.4).
 
 ## Prior formalization
 
-[lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache-2.0), by the author of this roadmap, at commit
-8341dcc, proves without `sorry` the GAPS statements behind Layers 3, 5 and 6, written to those
-statements and not to this design:
+[lean-COMB][COMB] (Apache-2.0), by the author of this roadmap, at commit 8341dcc, proves without
+`sorry` statements behind Layers 3–6, written independently of this design; it is a source, not
+the specification:
 - COMB/Hypergeometric/Gosper.lean: the definition COMB.IsHypergeometricTerm (the same relation,
   over every field, where this roadmap requires characteristic 0), rationality
   COMB.IsHypergeometricTerm.exists_eval_mul_eq_eval_mul (with the telescoping equation for all k),
-  the Gosper–Petkovšek representation COMB.Gosper.exists_representation
-  (with the ratio written p/q and a ≠ 0 in place of the Gosper-form predicates), soundness
+  the Gosper–Petkovšek representation COMB.Gosper.exists_representation (for p, q ≠ 0, with the
+  ratio written p/q and a ≠ 0 in place of the Gosper-form predicates), soundness
   COMB.Gosper.sub_eq_of_eq (assuming c(k) ≠ 0 for every k), polynomiality
   COMB.Gosper.natDegree_eq_zero_of_eq, completeness COMB.Gosper.exists_polynomial_solution, and the
   weaker degree statement COMB.Gosper.natDegree_le_or_eq (deg x ≤ deg c + 1 or the Case 2b
@@ -843,8 +946,10 @@ the author.
   (6.1.4), p. 105; Theorem 6.2.1, pp. 107–108; Example 7.1.1 and (7.1.2), p. 124; (F1), (G1),
   (G2), p. 126; Theorem 7.1.1, p. 127.
 - M. Kauers, P. Paule, *The Concrete Tetrahedron*, Texts and Monographs in Symbolic Computation,
-  Springer, 2011: Section 5.2, pp. 90–94; Section 5.3, p. 94; p. 96; Section 5.4, pp. 98–102;
+  Springer, 2011: Section 5.2, pp. 90–94; Section 5.3, p. 94; p. 96; Section 5.4, pp. 98–103;
   Theorem 5.1, p. 107.
 
 [SFH]: ../SpecialFunctionsHypergeometric/README.md
 [SFGH]: ../SpecialFunctionsGeneralizedHypergeometric/README.md
+[CAC]: ../ClassicalArithmeticCompletion/README.md
+[COMB]: https://github.com/bjbraams/lean-COMB

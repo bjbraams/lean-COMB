@@ -1,0 +1,49 @@
+Roadmap: SymbolicMethodAndCombinatorialClasses (Combinatorics: the Symbolic Method and Combinatorial Classes)
+This PR adds the roadmap `SymbolicMethodAndCombinatorialClasses`. It defines unlabelled and labelled combinatorial classes with their admissible constructions and proves the symbolic method: the sum and product rules, `SEQ`, `MSET` and `PSET` in product and exponential form, unordered pairs `MSET₂`, the cycle construction with the necklace count by Burnside's lemma, and the labelled product, `SEQ`, `SET` (by block products and as `exp A`) and `CYC`. It applies the unlabelled side to trees (Pólya's equation, the dissymmetry theorem, Otter's formula), and it collects the inversion formulas (subset, binomial and Möbius inversion with finite principal ideals and no bottom element, the Möbius function `μ(m, n) = μ(n/m)` of the divisor poset, stated on Tau Ceti's `TauCeti.RamificationIndex`), rational generating functions over every nontrivial commutative ring with the polynomial case over a field of characteristic `0` and `P(1) = d! · lead f` for `f` of degree exactly `d` over every commutative ring, and Catalan families (triangulations, `231`-avoiding permutations, standard Young tableaux of shape `(n, n)`, Narayana numbers by peaks with their generating function).
+
+The organization follows the subject, not any one text. The content is drawn from Flajolet–Sedgewick (*Analytic Combinatorics*, Chapters I–II and the tree formulas of Chapters I and VII), Stanley (*Enumerative Combinatorics* 1 and 2, 2nd eds., for inversion, Möbius functions, rational series and the compositional formula), Stanley (*Catalan Numbers*), Bergeron–Labelle–Leroux (*Combinatorial Species and Tree-like Structures*, §4.1, for the dissymmetry theorem and Otter's formula), Aigner (*A Course in Enumeration*), Graham–Knuth–Patashnik and Kauers–Paule. Headlines that restate a source result cite it by number with its printed page; corollaries and adaptations carry a proof route.
+
+There are six layers:
+1. Inversion formulas: subset and binomial inversion, products of exponential generating functions, derangements (prose), Möbius inversion with finite principal ideals, the intervals and the Möbius function of the divisor poset.
+2. Rational generating functions over a nontrivial commutative ring, the closed form over a field of characteristic `0` (prose), the polynomial case (the value `P(1)` over every commutative ring, more general than Stanley's statement over `ℂ`; the exact-degree criterion in characteristic `0`, prose).
+3. Unlabelled classes: sums and products, `SEQ`, `MSET`, `PSET`, `MSET₂`, `CYC`, necklaces.
+4. Labelled classes: sums and labelled products, `SEQ`, `SET`, `CYC`, the compositional formula (prose).
+5. Unlabelled trees: the four tree classes, Pólya's equation, dissymmetry, Otter's formula.
+6. Catalan families and Narayana numbers.
+
+No roadmap on main consumes this one.
+
+**Suppliers.**
+
+On main:
+- [PoissonApproximation](https://github.com/TauCetiProject/TauCetiRoadmap/tree/main/TauCetiRoadmap/PoissonApproximation) 4.2 (permutations with `j` fixed points), for the prose corollary of 1.3.
+- [ClassicalArithmeticCompletion](https://github.com/TauCetiProject/TauCetiRoadmap/tree/main/TauCetiRoadmap/ClassicalArithmeticCompletion) 2.27 (`LinearRecurrence.ofMonic`, local copy; its characteristic polynomial), for 2.1 and 2.2; 2.59 (Stanley's Theorem 4.1.1 over `ℂ`) and 2.26 (the rationality predicate) mark the boundary of 2.1 and are not used by its route.
+- [RungeKuttaOrderTheoryAndBSeries](https://github.com/TauCetiProject/TauCetiRoadmap/tree/main/TauCetiRoadmap/RungeKuttaOrderTheoryAndBSeries) 2.3 (Butcher tree counts and their product form), for the prose corollary and Checks of 5.2.
+- [ExponentialFormulaAndLabelledStructures](https://github.com/TauCetiProject/TauCetiRoadmap/tree/main/TauCetiRoadmap/ExponentialFormulaAndLabelledStructures) 1.1: the definitions `egf` and `blockProductSum` (verbatim local copies) and the exponential formula with `k` blocks and in full, for 4.1, 4.3, 4.4 and 4.5. Its 2.3 (permutations with restricted cycle lengths) owns the derangement series `(1 − x) · egf D = e^{−x}`, which is only a Check of 1.3 here. Section numbers and the two copies are checked against the text on main.
+
+The roadmap consumes no open pull request.
+
+Named in Scope as nearby owners, with no route using them: BellPolynomialsAndRiordanArrays (#4358; its 5.1, the Faà di Bruno formula with partial Bell polynomials over every commutative ring, has the compositional formula of 4.5 as its set-partition form over a `ℚ`-algebra; 4.5 stays here as a prose corollary of the exponential formula), MobiusFunctionsOfLattices (#3906), TransferMatrixMethod (#3904), RiffleShufflesAndFiniteFieldPolynomials (#3453); on main AnalyticCombinatoricsSingularityAnalysis 3.3 and 5.2 (singularity analysis and tree functions `y = z φ(y)`), SymmetricFunctions 4.7 (cycle index and Pólya's theorem), ClassicalArithmeticCompletion 2.39 (Eulerian numbers and Worpitzky's identity), CombinatoricsOfWords 4.1, ArithmeticDynamics 3.15, AlgebraicTopologyPartII 3.1–3.3, AssociationSchemes, MarkovRandomFieldsAndAutoModels 2.1 (subset inversion in a route), BienaymeGaltonWatsonTrees 2.6, RandomWalkFluctuationTheory 1.3.
+
+From Tau Ceti at the pin: `TauCeti.RamificationIndex` with `TauCeti.RamificationIndex.le_iff_dvd` (the carrier of 1.5; FormalLaurentPuiseux on main uses it as its ramification indices), `IncidenceAlgebra.sum_Iic_sum_Iic_mu_mul`, `LinearRecurrence.isSolution_iff_exists_eq_sum_eval_mul_pow`, `PowerSeries.logOf_mul`, `PowerSeries.subst_exp_logOf`, `PowerSeries.logOf_one_sub_C_mul_X`, `PowerSeries.hasProd_expand` and `PowerSeries.coeff_tprod_expand` (possible route tools in 3.3), `TauCeti.standardCount` with `TauCeti.standardCount_mul_prod_hookLength`, and `TauCeti.NoncrossingPartition.card_fin_mul_card_parts_eq` (Checks of 6.4).
+
+**Counts.** 31 Lean-named headline theorems, all admitted (31 `sorry` declarations); 1 proved helper lemma (`TauCeti.RamificationIndex.mem_divisors`); 40 owned definitions and structures and 3 instances on `TauCeti.RamificationIndex` (`DecidableEq`, `DecidableLE`, `LocallyFiniteOrder`), with real bodies and no `sorry`, plus 3 local copies (`egf`, `blockProductSum`, `LinearRecurrence.ofMonic`).
+
+**Compilation.** `Suggested.lean` compiles at Mathlib `1b1ccf4` and Tau Ceti `2fd255d` with only `sorry` warnings, also with `autoImplicit false`. It imports `Mathlib` and `TauCeti.Algebra.LinearRecurrence.ClosedForm`, `TauCeti.Combinatorics.Enumerative.IncidenceAlgebra`, `TauCeti.Combinatorics.NoncrossingPartition.Narayana`, `TauCeti.Combinatorics.Young.HookLength.Formula`, `TauCeti.RingTheory.LaurentSeries.RamificationIndex`, `TauCeti.RingTheory.PowerSeries.Expand` and `TauCeti.RingTheory.PowerSeries.Log`, all at the pin. Its namespace is `TauCetiRoadmap.SymbolicMethodAndCombinatorialClasses`.
+
+**Related Tau Ceti work after the pin.** The roadmap does not rest on any of this:
+- `YoungDiagram.rect` (`TauCeti/Combinatorics/Young/Rect/Basic.lean`), the rectangular Young diagram; 6.3 owns a definition of the same name and shape, so the swap is a deletion.
+- `PowerSeries.logOf_prod` (`TauCeti/RingTheory/PowerSeries/Log/Basic.lean`), the logarithm of a finite product; the route of 3.3 uses `PowerSeries.logOf_mul` by induction instead.
+- `PowerSeries.subst_exp_eq_map_of_hasProd` (`TauCeti/RingTheory/PowerSeries/EulerTransform.lean`), the integer form of the Euler transform, which is the `MSET` translation of 3.3 and 5.2 over `ℤ`.
+- Lyndon words and primitive necklaces (`TauCeti/Combinatorics/Words/Necklace.lean`, `TauCeti/Combinatorics/Words/Lyndon/Count.lean`, with `sum_divisors_mul_card_isLyndon`); compare the necklace count of 3.5, which counts all cycles.
+- `TauCeti.PlaneTree` (`TauCeti/Combinatorics/Tree/Plane.lean`).
+
+**Ownership.** No roadmap on main or in an open PR owns the symbolic method for classes, the unlabelled tree formulas, Narayana numbers by peaks, pattern avoidance or triangulations. The divisor poset is Tau Ceti's `TauCeti.RamificationIndex` (partial order and bottom element); 1.5 owns only what the pin lacks, the decidability and `LocallyFiniteOrder` instances and the Möbius function, and defines no second type. ClassicalArithmeticCompletion 2.59 owns Stanley's Theorem 4.1.1 over `ℂ`; 2.1 here is its (i) ⇔ (ii) over every nontrivial commutative ring, which contains the `ℂ` case, and the Scope says so. TransferMatrixMethod (#3904) says in its Scope that CombinatoricsOfWords owns the count of necklaces, but CombinatoricsOfWords 4.1 owns the Lyndon count and leaves the count of all necklaces to others; 3.5 here owns it.
+
+**Prior formalization.** Most headlines are proved without `sorry` in my project [lean-COMB](https://github.com/bjbraams/lean-COMB) (Apache 2.0), commit `8341dcc`, modules `COMB/GeneratingFunctions/` and `COMB/Catalan/`, in a form written to its own gap list; the README cites it as a source and lists the differences, and the roadmap is written to be implemented afresh.
+
+The README is the roadmap; `Suggested.lean` gives suggested forms.
+
+**Review and AI assistance.** :robot: I chose the scope and the sources, and I reviewed the roadmap. Claude Opus 5.5 (Claude Code) surveyed Mathlib, Tau Ceti, lean-COMB and the neighbouring roadmaps and open PRs, located the source results in local copies of the cited texts and checked the locators against the printed pages, drafted the README and `Suggested.lean`, checked each statement at small cases, and recomputed every number in the Checks by enumeration and from the series (Python scripts in the working notes). Compilation checks that the interfaces elaborate; it does not establish the admitted targets. The lean-COMB project was developed with extensive help from Claude.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

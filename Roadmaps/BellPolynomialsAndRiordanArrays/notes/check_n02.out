@@ -1,0 +1,10 @@
+action Fib [1, 1, 2, 3, 5, 8, 13]
+d(g(h)) [1, 1, 2, 3, 6, 11] d(h(g)) [1, 1, 2, 3, 5, 6]
+expmul 3 1 -6 -6
+  wrong order -6
+expmul 4 2 12 12
+  wrong order 12
+expmul 4 1 0 0
+  wrong order -24
+col0 [2, 1, 0, 0, 0, 0] col1 [0, 2, 6, 6, 0, 0]
+egf0 t + 2 egf1 t**3 + 3*t**2 + 2*t ratio t**2 + t

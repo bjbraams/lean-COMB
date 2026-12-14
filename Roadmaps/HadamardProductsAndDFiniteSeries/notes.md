@@ -120,3 +120,24 @@ All twelve findings were checked against the sources and accepted; none was reje
   a product member), `hadamardBilin` (a bilinear instance) and `diagonalLinearMap` (a linear
   instance), all recomputed in `notes/checks.py`.
 - F12: the copied definition sits under "Copied from ClassicalArithmeticCompletion §2.26".
+
+## Retarget to the submission pins (2026-12-06)
+
+- Pins: Mathlib 1b1ccf4, Tau Ceti 2fd255d. At 2fd255d `PowerSeries.IsDFinite` exists, in the single
+  module `TauCeti/RingTheory/PowerSeries/DFinite.lean` (add, neg, sub, mul, derivative,
+  iterate_derivative, tower_top, polynomial, algebraMap, zero, one, exp, the two criteria); it is
+  consumed, not redefined. Absent at the pin: `isDFinite_iff_pRecursive`, `isDFinite_mk_pow`,
+  `dfiniteOrder`, `dfiniteOrder_le`, `IsDFinite.exists_minimal_equation` (all in the later
+  `DFinite/Basic.lean`, `DFinite/Order.lean`); Mathlib `Transcendental.of_not_isUnit` is absent at
+  1b1ccf4 (replaced by `IsAlgebraic.isIntegral` + `IsIntegral.isUnit`).
+- Owned now: `PowerSeries.isDFinite_iff_isPRecursive` (5.1, EC2 Prop. 6.4.3 p. 204; Stanley's proof
+  works over every field and every k-algebra K: the top coefficient is a sum of c_ij times monic
+  polynomials of distinct degrees; the converse uses the falling-factorial basis and the
+  differentiation trick of EC2 Prop. 6.4.1 (iii)⇒(i), p. 203).
+- `dfiniteOrder` is owned by DAT §5.1 on main ("Define dfiniteOrder k f as the least order"), so it
+  is not defined here; the order bounds are restated as existence of an equation of order at most
+  `r + s`, `r s`, `P.natDegree` (`exists_equation_add_le`, `exists_equation_mul_le`,
+  `exists_equation_le_natDegree`), which is Melczer Prop. 2.15(1)(2) p. 61 verbatim in form.
+- `isDFinite_mk_pow` dropped: partial sums now by a direct recurrence; rescaling via 5.1.
+- Namespace `TauCetiRoadmap.HadamardProductsAndDFiniteSeries`; 51 sorry; 7 owned definitions plus
+  the copy of CAC §2.26.
